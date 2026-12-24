@@ -14,7 +14,7 @@ header{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 16px
 #chat{flex:1;min-height:0;display:flex;flex-direction:column}#log{flex:1;min-height:0;overflow-y:auto;padding:18px 16px 8px}
 #chat.new{justify-content:center;padding-bottom:12vh}#chat.new #log{flex:none;overflow:visible;padding-bottom:22px}#hello{display:none;text-align:center;font-size:34px;line-height:1.25}#chat.new #hello{display:block}
 .m{max-width:748px;margin:0 auto 22px}.m em{display:block;font-style:normal;white-space:pre-wrap;word-break:break-word}
-.u{display:flex;justify-content:flex-end}.u em{max-width:86%;background:var(--hi);border-radius:16px;padding:9px 16px}.m em{font-size:15px}.a em{line-height:1.7}
+.u{display:flex;justify-content:flex-end}.u em{max-width:86%;background:var(--hi);border-radius:16px;padding:9px 16px}.m em{font-size:15px}.a em{line-height:1.7}.a em b{font-weight:700}
 .w em:empty::before{content:attr(data-s);color:var(--dim);font:14px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}.w em::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ac);margin-left:7px;animation:pu 1.1s ease-in-out infinite}
 #dock{width:100%;max-width:780px;margin:0 auto;padding:0 14px 10px}.box{display:block;background:var(--box);border:1px solid var(--line);border-radius:20px;padding:13px 12px 10px 17px;box-shadow:var(--sh);cursor:text}.box:focus-within{border-color:var(--dim)}
 textarea{display:block;width:100%;font:inherit;color:var(--tx);background:none;border:0;outline:0;padding:1px 0;resize:none}::placeholder{color:var(--dim)}
@@ -42,11 +42,12 @@ function salute(){const h=new Date().getHours(),n=me&&me.name?', '+me.name+'님'
 function down(){const l=$('log');l.scrollTop=l.scrollHeight}
 function fit(){$('chat').classList.toggle('new',!$('log').querySelector('.m'));const g=$('go');g.classList.toggle('stop',busy);g.setAttribute('aria-label',busy?'중단':'보내기');g.disabled=!busy&&!$('q').value.trim()}
 function wipe(){for(const m of[...$('log').querySelectorAll('.m')])m.remove();fit()}
-function add(c,t){const r=document.createElement('div'),e=document.createElement('em');r.className='m '+c;e.textContent=t;r.append(e);$('log').append(r);fit();down();return e}
+function rich(e,t,live){e.textContent='';const p=t.split(/\*\*(?=\S)([^*\n]*?\S)\*\*/);if(live){const z=p[p.length-1],i=z.lastIndexOf('**'),b=i<0?'':z.slice(i+2).replace(/\*$/,'');if(b&&/^\S/.test(b)&&!b.includes('\n')){p[p.length-1]=z.slice(0,i);p.push(b)}else p[p.length-1]=z.replace(/\*{1,2}$/,'')}for(let i=0;i<p.length;i++){if(!p[i])continue;if(i%2){const b=document.createElement('b');b.textContent=p[i];e.append(b)}else e.append(p[i])}}
+function add(c,t){const r=document.createElement('div'),e=document.createElement('em');r.className='m '+c;if(c=='a')rich(e,t);else e.textContent=t;r.append(e);$('log').append(r);fit();down();return e}
 function grow(){const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,200)+'px';fit()}
 function side(on){$('side').classList.toggle('open',on);show('shade',on)}
 async function st(){let s;try{s=await(await fetch('/s')).json()}catch(e){$('ok').textContent='● 닿지 않음';$('ok').className='bad';$('st').textContent=NAME+'에 닿지 않습니다. 서비스가 돌아가는 컴퓨터가 꺼져 있을 수 있어요.';return}
- if(s.theme)document.documentElement.className=s.theme;
+ if(s.theme){document.documentElement.className=s.theme;const m=n=>document.querySelector('meta[name="'+n+'"]');m('theme-color').content=s.theme=='light'?'#faf9f5':'#262624';m('color-scheme').content=s.theme}
  $('ver').textContent='ver 0.'+s.svr;$('ok').textContent='● 연결됨';$('ok').className='';$('st').textContent=s.busy?'연습 중이라 답이 늦을 수 있어요':'';$('info').textContent=s.wait&&!busy?'앞선 물음 '+s.wait+'개':'';
  const u=s.user,was=!!me&&me.ok===true,on=!!u&&u.ok===true;me=u;show('gate',!on);show('chat',on);show('side',on);show('menu',on);show('gl',!u&&s.login);show('out2',!!u&&!on);
  $('gm').textContent=on?'':!u?(s.login?'Google 계정으로 로그인해 주세요. 관리자의 승인이 필요할 수 있습니다.':'아직 로그인이 준비되지 않았습니다.'):u.ok===false?u.email+' 계정은 사용할 수 없습니다.':u.email+' 계정으로 로그인했습니다. 관리자의 승인을 기다리는 중입니다. 승인되면 이 화면이 저절로 바뀝니다.';
@@ -64,9 +65,9 @@ async function ask(){const q=$('q').value.trim();if(!q||busy)return;busy=true;ct
   if(r.status==401||r.status==403){row.remove();await st();return}
   if(!r.ok){let m='';try{m=(await r.json()).msg}catch(e){}el.textContent=m||'답을 받지 못했습니다('+r.status+').';return}
   cid=r.headers.get('X-Chat')||cid;const rd=r.body.getReader(),dc=new TextDecoder();
-  for(;;){const{done,value}=await rd.read();if(done)break;raw=(raw+dc.decode(value,{stream:true})).replace(/\x01/g,'').replace(/\x02([a-z])/g,(m,k)=>{if(SAY[k]){s=SAY[k];tell()}return''});if(raw.endsWith('\x02'))continue;t+=raw;raw='';const i=t.lastIndexOf('\x00');if(i>=0)t=t.slice(i+1);el.textContent=t;down()}
-  if(!t)el.textContent='답이 비었습니다.';lists()
- }catch(e){if(ctl.signal.aborted){if(t)el.textContent=t;else row.remove();setTimeout(lists,1500)}else el.textContent=(t?t+'\n':'')+'연결이 끊겼습니다.'}finally{clearInterval(tm);row.classList.remove('w');busy=false;fit();down()}}
+  for(;;){const{done,value}=await rd.read();if(done)break;raw=(raw+dc.decode(value,{stream:true})).replace(/\x01/g,'').replace(/\x02([a-z])/g,(m,k)=>{if(SAY[k]){s=SAY[k];tell()}return''});if(raw.endsWith('\x02'))continue;t+=raw;raw='';const i=t.lastIndexOf('\x00');if(i>=0)t=t.slice(i+1);rich(el,t,1);down()}
+  if(t)rich(el,t);else el.textContent='답이 비었습니다.';lists()
+ }catch(e){if(ctl.signal.aborted){if(t)rich(el,t);else row.remove();setTimeout(lists,1500)}else rich(el,(t?t+'\n':'')+'연결이 끊겼습니다.')}finally{clearInterval(tm);row.classList.remove('w');busy=false;fit();down()}}
 async function boot(){const h=location.hash;if(h.includes('id_token=')||h.includes('error=')){const p=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname);
   if(p.get('id_token')){try{const r=await post('/auth',{id_token:p.get('id_token'),state:p.get('state')||''});if(!r.ok)$('ge').textContent=(await r.json()).msg||'로그인하지 못했습니다.'}catch(e){$('ge').textContent='연결이 끊겼습니다. 다시 로그인해 주세요.'}}}
  st();setInterval(()=>{if(!busy)st()},15000)}
