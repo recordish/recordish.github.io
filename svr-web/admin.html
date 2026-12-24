@@ -9,7 +9,7 @@ h2{margin:22px 0 2px;font-size:15px;font-weight:600}#st,#pst{padding:0 0 4px;fon
 .who{flex:1;min-width:200px}.who b{display:block;font-weight:600}.who span{display:block;font-size:13px;color:var(--dim);word-break:break-all}
 .tag{font-size:12.5px;color:var(--dim);white-space:nowrap}.wait .tag{color:var(--ac)}.yes .tag{color:var(--ok)}.no .tag{color:var(--bad)}
 button{font:inherit;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border:1px solid var(--tx);border-radius:9px;padding:6px 14px;cursor:pointer}button.ghost{background:none;color:var(--dim);border-color:var(--line);font-weight:400}button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div><h2>화면 모드</h2><div class="u"><div class="who"><b>화면 색</b><span>대화 화면과 관리 화면, 모든 사용자에게 적용됩니다.</span></div><button id="td">다크</button><button id="tl">라이트</button></div></div>
+</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div><h2>화면 모드</h2><div class="u"><div class="who"><b>화면 색</b><span>대화 화면과 관리 화면, 모든 사용자에게 적용됩니다.</span></div><button id="td">다크</button><button id="tl">라이트</button></div><h2>성인용 모드</h2><div class="u"><div class="who"><b>성인 독자를 위한 소설 모드</b><span>켜면 승인된 모든 계정이 대화마다 성인용 스위치를 켤 수 있습니다. 성인 인증은 아직 없습니다. 미성년자, 실존 인물, 협박은 쓰지 않고, 성인용 대화는 클라우드 기록과 학습에 쓰지 않습니다.</span></div><button id="ao">켬</button><button id="ax">끔</button></div></div>
 <script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 async function set(id,ok){try{await fetch('/admin/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ok})})}catch(e){}load()}
@@ -29,5 +29,8 @@ async function pclist(){let r;try{const x=await fetch('/admin/devices');if(!x.ok
 function tdraw(m){$('td').className=m=='dark'?'':'ghost';$('tl').className=m=='light'?'':'ghost';document.documentElement.className=m}
 async function theme(m){try{const r=await fetch('/admin/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m})});if((await r.json()).ok)tdraw(m)}catch(e){}}
 $('td').onclick=()=>theme('dark');$('tl').onclick=()=>theme('light');tdraw('dark');
+function adraw(on){$('ao').className=on?'':'ghost';$('ax').className=on?'ghost':''}
+async function adset(on){try{const r=await fetch('/admin/adult',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on})});if((await r.json()).ok)adraw(on)}catch(e){}}
+$('ao').onclick=()=>adset(true);$('ax').onclick=()=>adset(false);adraw('%ADULT%'=='1');
 load();pclist();setInterval(load,15000);setInterval(pclist,60000);
 </script></body></html>
