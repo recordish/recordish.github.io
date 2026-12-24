@@ -8,8 +8,9 @@ h2{margin:22px 0 2px;font-size:15px;font-weight:600}#st,#pst{padding:0 0 4px;fon
 .u{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:13px 16px;margin-top:10px;background:var(--box);border:1px solid var(--line);border-radius:14px}.u.wait{border-color:var(--ac)}
 .who{flex:1;min-width:200px}.who b{display:block;font-weight:600}.who span{display:block;font-size:13px;color:var(--dim);word-break:break-all}
 .tag{font-size:12.5px;color:var(--dim);white-space:nowrap}.wait .tag{color:var(--ac)}.yes .tag{color:var(--ok)}.no .tag{color:var(--bad)}
+textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:0;resize:vertical}textarea:focus{border-color:var(--ac)}#rs{margin-left:auto}
 button{font:inherit;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border:1px solid var(--tx);border-radius:9px;padding:6px 14px;cursor:pointer}button.ghost{background:none;color:var(--dim);border-color:var(--line);font-weight:400}button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div><h2>화면 모드</h2><div class="u"><div class="who"><b>화면 색</b><span>대화 화면과 관리 화면, 모든 사용자에게 적용됩니다.</span></div><button id="td">다크</button><button id="tl">라이트</button></div></div>
+</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div><h2>화면 모드</h2><div class="u"><div class="who"><b>화면 색</b><span>대화 화면과 관리 화면, 모든 사용자에게 적용됩니다.</span></div><button id="td">다크</button><button id="tl">라이트</button></div><h2>기본 규칙</h2><div class="u"><textarea id="ru" rows="7" maxlength="300" aria-label="기본 규칙"></textarea><button id="rs">저장</button></div></div>
 <script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 async function set(id,ok){try{await fetch('/admin/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ok})})}catch(e){}load()}
@@ -29,5 +30,7 @@ async function pclist(){let r;try{const x=await fetch('/admin/devices');if(!x.ok
 function tdraw(m){$('td').className=m=='dark'?'':'ghost';$('tl').className=m=='light'?'':'ghost';document.documentElement.className=m;const t=n=>document.querySelector('meta[name="'+n+'"]');t('theme-color').content=m=='light'?'#faf9f5':'#262624';t('color-scheme').content=m}
 async function theme(m){try{const r=await fetch('/admin/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m})});if((await r.json()).ok)tdraw(m)}catch(e){}}
 $('td').onclick=()=>theme('dark');$('tl').onclick=()=>theme('light');tdraw('dark');
-load();pclist();setInterval(load,15000);setInterval(pclist,60000);
+async function rget(){try{const r=await fetch('/admin/rules');if(r.ok)$('ru').value=(await r.json()).rules}catch(e){}}
+async function rset(){const b=$('rs');let ok=false;try{const r=await fetch('/admin/rules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rules:$('ru').value})});ok=r.ok}catch(e){}b.textContent=ok?'저장됨':'저장 못 함';setTimeout(()=>{b.textContent='저장'},2500)}
+$('rs').onclick=rset;rget();load();pclist();setInterval(load,15000);setInterval(pclist,60000);
 </script></body></html>
