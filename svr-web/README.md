@@ -1,6 +1,6 @@
 # svr-web
 
-Recordish AI 대화 화면의 사본입니다(보관용). ver 0.31 기준.
+Recordish AI 대화 화면의 사본입니다(보관용). ver 0.33 기준.
 
 - 실제 화면은 SVR 프로그램이 직접 내줍니다. 이 폴더의 파일은 그 화면과 같은 내용입니다.
 - `index.html`은 대화 화면(구글 로그인, 대화 목록, 대화), `admin.html`은 관리자 페이지(계정 승인, 기록을 보내는 PC 승인, 화면 색 고르기), `favicon.svg`는 브라우저 탭에 뜨는 그림, `manifest.webmanifest`는 크롬에서 앱으로 설치했을 때 주소창 없이 열리게 하는 안내문, `icon-192.png`와 `icon-512.png`는 설치한 앱의 그림입니다.
