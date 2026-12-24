@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>Recordish AI 관리</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;background:#0e1420}
+body{color:#dfe6f2;font:16px/1.65 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+#col{max-width:820px;margin:0 auto;padding-bottom:40px}header{display:flex;align-items:baseline;gap:10px;padding:14px 16px 12px;border-bottom:1px solid #253046}h1{margin:0;font-size:17px;letter-spacing:.14em;color:#f2b84b;white-space:nowrap}header span{font-size:12.5px;color:#8090a8}header a{margin-left:auto;font-size:13.5px;color:#8090a8}
+#st{padding:14px 16px 4px;font-size:13px;color:#8090a8}#list{padding:0 12px}
+.u{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px;margin-top:10px;background:#151d2c;border:1px solid #253046;border-radius:10px}.u.wait{border-color:#f2b84b}
+.who{flex:1;min-width:200px}.who b{display:block;font-weight:600}.who span{display:block;font-size:13px;color:#8090a8;word-break:break-all}
+.tag{font-size:12.5px;color:#8090a8;white-space:nowrap}.wait .tag{color:#f2b84b}.yes .tag{color:#63d39b}.no .tag{color:#ff8a7a}
+button{font:inherit;font-size:13.5px;font-weight:700;color:#0e1420;background:#f2b84b;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}button.ghost{background:none;color:#8090a8;border:1px solid #253046;font-weight:400}button:focus-visible,a:focus-visible{outline:2px solid #dfe6f2;outline-offset:2px}
+</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><div id="st">불러오는 중…</div><div id="list"></div></div>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function set(id,ok){try{await fetch('/admin/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ok})})}catch(e){}load()}
+async function load(){let us;try{const r=await fetch('/admin/users');if(!r.ok){$('st').textContent='관리자 계정으로 로그인해야 볼 수 있습니다.';$('list').textContent='';return}us=await r.json()}catch(e){$('st').textContent='연결이 끊겼습니다.';return}
+ const ord=u=>u.admin?3:u.ok===null?0:u.ok?1:2;us.sort((a,b)=>ord(a)-ord(b)||(a.t<b.t?1:-1));$('st').textContent='계정 '+us.length+'개 · 승인 대기 '+us.filter(u=>u.ok===null&&!u.admin).length+'개';const l=$('list');l.textContent='';
+ for(const u of us){const k=u.admin?'yes':u.ok===null?'wait':u.ok?'yes':'no',d=el('div','u '+k),w=el('div','who');w.append(el('b','',u.name||'(이름 없음)'),el('span','',u.email),el('span','','처음 로그인 '+u.t+' · 대화 '+u.chats+'개'));
+  d.append(w,el('span','tag',u.admin?'관리자':u.ok===null?'승인 대기':u.ok?'승인됨':'막음'));
+  if(!u.admin){if(u.ok!==true){const b=el('button','','승인');b.onclick=()=>set(u.id,true);d.append(b)}if(u.ok!==false){const b=el('button','ghost',u.ok===null?'거절':'막기');b.onclick=()=>set(u.id,false);d.append(b)}}
+  l.append(d)}}
+load();setInterval(load,15000);
+</script></body></html>
