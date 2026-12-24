@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>Recordish AI 관리</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><style>
-:root{color-scheme:light dark;--bg:#faf9f5;--tx:#1f1e1d;--dim:#73726c;--line:#e0ddd1;--box:#fff;--ac:#c96442;--bad:#b53333;--ok:#3c7a4a}
-@media(prefers-color-scheme:dark){:root{--bg:#262624;--tx:#f0eee6;--dim:#a6a39a;--line:#3f3e3a;--box:#30302e;--ac:#d97757;--bad:#f08a7c;--ok:#7fc494}}
+<!DOCTYPE html><html lang="ko" class="dark"><head><meta charset="utf-8"><title>Recordish AI 관리</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#262624"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>
+:root{color-scheme:dark;--bg:#262624;--tx:#f0eee6;--dim:#a6a39a;--line:#3f3e3a;--box:#30302e;--ac:#d97757;--bad:#f08a7c;--ok:#7fc494}
+:root.light{color-scheme:light;--bg:#faf9f5;--tx:#1f1e1d;--dim:#73726c;--line:#e0ddd1;--box:#fff;--ac:#c96442;--bad:#b53333;--ok:#3c7a4a}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg)}
 body{color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 #col{max-width:780px;margin:0 auto;padding:0 16px 40px}header{display:flex;align-items:baseline;gap:10px;padding:18px 0 14px}h1{margin:0;font:500 22px/1.3 ui-serif,Georgia,Cambria,"Times New Roman",Times,serif;white-space:nowrap}header span{font-size:13px;color:var(--dim)}header a{margin-left:auto;font-size:13.5px;color:var(--dim)}
@@ -9,7 +9,7 @@ h2{margin:22px 0 2px;font-size:15px;font-weight:600}#st,#pst{padding:0 0 4px;fon
 .who{flex:1;min-width:200px}.who b{display:block;font-weight:600}.who span{display:block;font-size:13px;color:var(--dim);word-break:break-all}
 .tag{font-size:12.5px;color:var(--dim);white-space:nowrap}.wait .tag{color:var(--ac)}.yes .tag{color:var(--ok)}.no .tag{color:var(--bad)}
 button{font:inherit;font-size:13.5px;font-weight:600;color:var(--bg);background:var(--tx);border:1px solid var(--tx);border-radius:9px;padding:6px 14px;cursor:pointer}button.ghost{background:none;color:var(--dim);border-color:var(--line);font-weight:400}button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div></div>
+</style></head><body><div id="col"><header><h1>Recordish AI</h1><span>관리</span><a href="/">← 대화로</a></header><h2>계정</h2><div id="st">불러오는 중…</div><div id="list"></div><h2>기록을 보내는 PC</h2><div id="pst">불러오는 중…</div><div id="pcs"></div><h2>화면 모드</h2><div class="u"><div class="who"><b>화면 색</b><span>대화 화면과 관리 화면, 모든 사용자에게 적용됩니다.</span></div><button id="td">다크</button><button id="tl">라이트</button></div></div>
 <script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 async function set(id,ok){try{await fetch('/admin/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,ok})})}catch(e){}load()}
@@ -26,5 +26,8 @@ async function pclist(){let r;try{const x=await fetch('/admin/devices');if(!x.ok
   e.append(w,el('span','tag',d.boss?'중심 PC':d.ok===null?'승인 대기':d.ok?'승인됨':'막음'));
   if(!d.boss){if(d.ok!==true){const b=el('button','','승인');b.onclick=()=>pcset(d.id,true);e.append(b)}if(d.ok!==false){const b=el('button','ghost',d.ok===null?'거절':'막기');b.onclick=()=>pcset(d.id,false);e.append(b)}}
   l.append(e)}}
+function tdraw(m){$('td').className=m=='dark'?'':'ghost';$('tl').className=m=='light'?'':'ghost';document.documentElement.className=m}
+async function theme(m){try{const r=await fetch('/admin/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m})});if((await r.json()).ok)tdraw(m)}catch(e){}}
+$('td').onclick=()=>theme('dark');$('tl').onclick=()=>theme('light');tdraw('dark');
 load();pclist();setInterval(load,15000);setInterval(pclist,60000);
 </script></body></html>

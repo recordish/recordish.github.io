@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>Recordish AI</title><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><style>
-:root{color-scheme:light dark;--bg:#faf9f5;--side:#f0eee6;--tx:#1f1e1d;--dim:#73726c;--line:#e0ddd1;--box:#fff;--hi:#e8e6dc;--ac:#c96442;--bad:#b53333;--ok:#3c7a4a;--sh:0 4px 20px rgba(0,0,0,.07)}
-@media(prefers-color-scheme:dark){:root{--bg:#262624;--side:#1f1e1d;--tx:#f0eee6;--dim:#a6a39a;--line:#3f3e3a;--box:#30302e;--hi:#3a3936;--ac:#d97757;--bad:#f08a7c;--ok:#7fc494;--sh:0 4px 20px rgba(0,0,0,.25)}}
+<!DOCTYPE html><html lang="ko" class="dark"><head><meta charset="utf-8"><title>Recordish AI</title><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#262624"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>
+:root{color-scheme:dark;--bg:#262624;--side:#1f1e1d;--tx:#f0eee6;--dim:#a6a39a;--line:#3f3e3a;--box:#30302e;--hi:#3a3936;--ac:#d97757;--bad:#f08a7c;--ok:#7fc494;--sh:0 4px 20px rgba(0,0,0,.25)}
+:root.light{color-scheme:light;--bg:#faf9f5;--side:#f0eee6;--tx:#1f1e1d;--dim:#73726c;--line:#e0ddd1;--box:#fff;--hi:#e8e6dc;--ac:#c96442;--bad:#b53333;--ok:#3c7a4a;--sh:0 4px 20px rgba(0,0,0,.07)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg)}
 body{display:flex;color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 h1,#hello,#gh,.a em{font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif}.hide{display:none!important}
@@ -47,9 +47,10 @@ function add(c,t){const r=document.createElement('div'),e=document.createElement
 function grow(){const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,200)+'px';fit()}
 function side(on){$('side').classList.toggle('open',on);show('shade',on)}
 async function st(){let s;try{s=await(await fetch('/s')).json()}catch(e){$('ok').textContent='● 닿지 않음';$('ok').className='bad';$('st').textContent=NAME+'에 닿지 않습니다. 서비스가 돌아가는 컴퓨터가 꺼져 있을 수 있어요.';return}
+ if(s.theme)document.documentElement.className=s.theme;
  $('ver').textContent='ver 0.'+s.svr;$('ok').textContent='● 연결됨';$('ok').className='';$('st').textContent=s.busy?'연습 중이라 답이 늦을 수 있어요':'';$('info').textContent=s.wait&&!busy?'앞선 물음 '+s.wait+'개':'';
  const u=s.user,was=!!me&&me.ok===true,on=!!u&&u.ok===true;me=u;show('gate',!on);show('chat',on);show('side',on);show('menu',on);show('gl',!u&&s.login);show('out2',!!u&&!on);
- $('gm').textContent=on?'':!u?(s.login?'Google 계정으로 로그인해 주세요. 처음 로그인하면 관리자의 승인을 기다립니다.':'아직 로그인이 준비되지 않았습니다.'):u.ok===false?u.email+' 계정은 사용할 수 없습니다.':u.email+' 계정으로 로그인했습니다. 관리자의 승인을 기다리는 중입니다. 승인되면 이 화면이 저절로 바뀝니다.';
+ $('gm').textContent=on?'':!u?(s.login?'Google 계정으로 로그인해 주세요. 관리자의 승인이 필요할 수 있습니다.':'아직 로그인이 준비되지 않았습니다.'):u.ok===false?u.email+' 계정은 사용할 수 없습니다.':u.email+' 계정으로 로그인했습니다. 관리자의 승인을 기다리는 중입니다. 승인되면 이 화면이 저절로 바뀝니다.';
  if(on){$('me').textContent=u.name||u.email;$('me').title=u.email;$('av').textContent=(u.name||u.email||'?').slice(0,1).toUpperCase();show('adm',!!u.admin);$('adm').textContent='관리'+(u.pending?' · 승인 대기 '+u.pending+'명':'');salute();if(!was)lists()}else side(false)}
 async function lists(){try{const r=await fetch('/chats');if(!r.ok)return;chats=await r.json()}catch(e){return}draw()}
 function draw(){const l=$('list');l.textContent='';for(const c of chats){const d=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button');d.className='c'+(c.id===cid?' on':'');a.className='t';a.textContent=c.title||'(제목 없음)';a.onclick=()=>openChat(c.id);x.className='x';x.textContent='✕';x.title='이 대화 지우기';
