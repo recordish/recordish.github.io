@@ -1,89 +1,98 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>SVR</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#F2F1F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14162B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FAF9F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262624" media="(prefers-color-scheme: dark)">
 <style>
-:root{--bg:#F2F1F8;--surface:#FFFFFF;--ink:#1B1D3A;--muted:#62648A;--line:#D9D8EA;--hi:#FFD84D;--hi-ink:#1B1D3A;--act:#2F33A8;--act-ink:#FFFFFF;--ok:#1E9E6A;--busy:#C98A00;--down:#D23B3B;--err:#B3261E}
-@media (prefers-color-scheme:dark){:root{--bg:#14162B;--surface:#1F2240;--ink:#ECEBFA;--muted:#A3A5C9;--line:#32366A;--act:#9A9EFF;--act-ink:#14162B;--ok:#4CD39B;--busy:#FFC53D;--down:#FF7B72;--err:#FF8A80}}
+:root{--bg:#FAF9F5;--surface:#FFFFFF;--bubble:#F0EEE6;--ink:#1F1E1D;--muted:#73726C;--line:#E3E1D8;--act:#C6613F;--act-ink:#FFFFFF;--btn:#1F1E1D;--btn-ink:#FAF9F5;--ok:#4E9A6B;--busy:#C98A00;--down:#C4453A;--err:#B3261E;--lift:0 4px 20px rgba(0,0,0,.05);
+  --sans:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --serif:ui-serif,"Iowan Old Style",Georgia,"Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",serif}
+@media (prefers-color-scheme:dark){:root{--bg:#262624;--surface:#30302E;--bubble:#1A1A18;--ink:#F5F4EF;--muted:#A6A39A;--line:#45443F;--act:#D97757;--btn:#F5F4EF;--btn-ink:#1F1E1D;--ok:#7BC49A;--busy:#E5B454;--down:#F08A80;--err:#F5A199;--lift:0 4px 20px rgba(0,0,0,.25)}}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
 .hide{display:none!important}
 .col{width:100%;max-width:720px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.chip{flex:none;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* 머리: 이름, 판, 상태 */
-.top{flex:none;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+/* 머리 */
+.top{flex:none;padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
 .top .col{position:relative;display:flex;align-items:center;gap:10px}
-.mark{font-size:22px;font-weight:900;letter-spacing:-.04em;line-height:1}
-.ver{font-size:13px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;background:var(--hi);color:var(--hi-ink);font-variant-numeric:tabular-nums}
-.ver:empty{display:none}
+.mark{font:600 21px/1 var(--serif);letter-spacing:-.01em}
 .state{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);min-width:0}
 .state span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .state[data-s=ok] .dot{background:var(--ok)}
 .state[data-s=busy] .dot{background:var(--busy)}
 .state[data-s=down] .dot{background:var(--down)}
-.icon{flex:none;width:40px;height:40px;margin:-4px -8px -4px 0;border:0;border-radius:50%;background:none;display:grid;place-items:center}
+.icon{flex:none;width:40px;height:40px;margin:-4px -8px -4px 0;border:0;border-radius:10px;background:none;display:grid;place-items:center}
 .icon svg{width:20px;height:20px;fill:currentColor}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
-.menu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:9px;background:none}
-.menu button:hover{background:var(--bg)}
-.note{flex:none;padding:8px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:220px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--lift)}
+.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;font-size:15px}
+.note{flex:none;padding:6px 16px 10px;font-size:13px;color:var(--muted);text-align:center}
 
-/* 가운데: 대화 */
-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+/* 대화 */
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 16px}
+.fill{height:100%}
 #chat{min-height:100%;display:flex;flex-direction:column}
-.empty{margin-top:auto;padding:24px 0 8px}
-.empty h2{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
-.empty p{margin:0 0 20px;color:var(--muted);max-width:26em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-#log{display:flex;flex-direction:column;gap:10px}
-.m{max-width:86%;padding:10px 14px;white-space:pre-wrap}
-.u{align-self:flex-end;background:var(--hi);color:var(--hi-ink);border-radius:18px 18px 4px 18px}
-.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:4px 18px 18px 18px}
-.a.err{color:var(--err)}
-.a.wait{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.dots{display:flex;gap:4px}
-.dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25;animation:think 1.2s infinite}
-.dots i:nth-child(2){animation-delay:.2s}
-.dots i:nth-child(3){animation-delay:.4s}
-@keyframes think{0%,60%,100%{opacity:.25}30%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+.empty{margin:auto 0;padding:24px 0;text-align:center}
+.empty .chip{width:34px;height:34px}
+.empty h2{margin:14px 0 8px;font:400 30px/1.25 var(--serif);letter-spacing:-.01em}
+.empty p{margin:0 auto 22px;color:var(--muted);font-size:15px;max-width:24em}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chips button{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px}
+#log{display:flex;flex-direction:column;gap:18px;padding-top:8px}
+.m{white-space:pre-wrap}
+.u{align-self:flex-end;max-width:85%;padding:10px 16px;background:var(--bubble);border-radius:18px}
+.a{align-self:stretch;font:16.5px/1.7 var(--serif);padding:0 2px}
+.a.err .txt{color:var(--err);font-family:var(--sans);font-size:15px}
+.a.wait{display:flex;align-items:center;gap:10px;color:var(--muted);font:14px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.a.wait .chip{width:22px;height:22px;animation:think 1.6s ease-in-out infinite}
+@keyframes think{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.a.wait .chip{animation:none}}
+.acts{display:flex;gap:2px;margin:6px 0 0 -8px}
+.act{width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--muted);display:grid;place-items:center}
+.act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* 아래: 적는 칸 */
-.bar{flex:none;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-.bar .col{display:flex;align-items:flex-end;gap:8px}
-textarea,input{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);width:100%}
-textarea:focus,input:focus{outline:none;border-color:var(--act)}
+/* 적는 칸 */
+.bar{flex:none;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--lift);padding:12px 12px 10px 16px}
+.box:focus-within{border-color:var(--muted)}
+#q{display:block;width:100%;min-height:28px;max-height:160px;padding:0;border:0;background:none;resize:none;font:inherit;color:var(--ink)}
+#q:focus{outline:none}
 ::placeholder{color:var(--muted);opacity:1}
-#q{flex:1;min-height:46px;max-height:160px;padding:9px 16px;border-radius:23px;resize:none;display:block}
-#go{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--act);color:var(--act-ink);display:grid;place-items:center}
-#go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#go:disabled{opacity:.35;cursor:default}
+.row{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:8px}
+.ver{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#go{flex:none;width:36px;height:36px;border:0;border-radius:10px;background:var(--act);color:var(--act-ink);display:grid;place-items:center}
+#go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#go:disabled{opacity:.4;cursor:default}
+.fine{margin:8px 0 0;text-align:center;font-size:12px;color:var(--muted)}
 
+@media (hover:hover){.icon:hover{background:var(--bubble)}.menu button:hover{background:var(--bubble)}.chips button:hover{background:var(--bubble)}.act:hover{background:var(--bubble);color:var(--ink)}}
 /* 열쇠 */
-.gate{max-width:380px;margin:0 auto;padding-top:12vh}
-.gate h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
-.gate p{margin:0 0 18px;color:var(--muted)}
-.gate input{padding:12px 14px;border-radius:12px;margin-bottom:10px}
-#kb{width:100%;padding:12px;border:0;border-radius:12px;background:var(--act);color:var(--act-ink);font-weight:700}
+.gate{max-width:360px;margin:0 auto;padding-top:10vh;text-align:center}
+.gate .chip{width:34px;height:34px}
+.gate h2{margin:14px 0 8px;font:400 28px/1.25 var(--serif);letter-spacing:-.01em}
+.gate p{margin:0 0 20px;color:var(--muted);font-size:15px}
+.gate input{display:block;width:100%;padding:12px 14px;margin-bottom:10px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.gate input:focus{outline:none;border-color:var(--muted)}
+#kb{width:100%;padding:12px;border:0;border-radius:12px;background:var(--btn);color:var(--btn-ink);font-weight:600}
 #ge{min-height:1.6em;margin-top:10px;font-size:14px;color:var(--err)}
 </style></head>
 <body>
 <header class="top"><div class="col">
-  <span class="mark">SVR</span><span class="ver" id="ver"></span>
+  <span class="mark">SVR</span>
   <div class="state" id="state" role="status"><span class="dot"></span><span id="st">확인하는 중</span></div>
-  <button id="menuBtn" class="icon hide" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></button>
+  <button id="menuBtn" class="icon hide" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg></button>
   <div id="menu" class="menu hide"><button id="fresh" type="button">새 대화 시작</button><button id="out" type="button">이 기기에서 열쇠 지우기</button></div>
 </div></header>
 <div id="note" class="note hide"></div>
 
-<main id="main"><div class="col" style="height:100%">
+<main id="main"><div class="col fill">
   <section id="gate" class="gate hide">
+    <svg class="chip" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg>
     <h2 id="gt"></h2><p id="gm"></p>
     <input id="k" type="password" autocomplete="off" placeholder="열쇠" aria-label="열쇠">
     <input id="k2" type="password" autocomplete="off" placeholder="열쇠 한 번 더" aria-label="열쇠 한 번 더" class="hide">
@@ -92,7 +101,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--act)}
   </section>
   <section id="chat" class="hide">
     <div id="empty" class="empty">
-      <h2>무엇을 물어볼까요?</h2>
+      <svg class="chip" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg>
+      <h2 id="hello">무엇을 물어볼까요?</h2>
       <p>작은 컴퓨터 한 대가 한 번에 한 사람씩 답합니다. 답이 나오기까지 30초쯤 걸릴 수 있어요.</p>
       <div class="chips"><button type="button">오늘 며칠이야?</button><button type="button">128 곱하기 46은?</button><button type="button">'고맙습니다'를 영어로</button></div>
     </div>
@@ -101,22 +111,36 @@ textarea:focus,input:focus{outline:none;border-color:var(--act)}
 </div></main>
 
 <footer id="bar" class="bar hide"><div class="col">
-  <textarea id="q" rows="1" maxlength="2000" placeholder="물어볼 말을 적어 주세요" aria-label="물어볼 말"></textarea>
-  <button id="go" type="button" aria-label="보내기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
+  <div class="box">
+    <textarea id="q" rows="1" maxlength="2000" placeholder="SVR에게 물어보기" aria-label="물어볼 말"></textarea>
+    <div class="row"><span class="ver" id="ver"></span>
+      <button id="go" type="button" aria-label="보내기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button></div>
+  </div>
+  <p class="fine">SVR은 실수할 수 있어요. 중요한 내용은 다시 확인해 주세요.</p>
 </div></footer>
 
+<template id="tChip"><svg class="chip" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg></template>
+<template id="tCopy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg></template>
+<template id="tDone"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg></template>
+
 <script>
-const $=i=>document.getElementById(i),show=(i,on)=>$(i).classList.toggle('hide',!on);
+const $=i=>document.getElementById(i),show=(i,on)=>$(i).classList.toggle('hide',!on),tpl=i=>$(i).content.firstElementChild.cloneNode(true);
 let key=localStorage.getItem('svr-key')||'',ms=[],busy=false,setup=false;
 const coarse=matchMedia('(pointer:coarse)').matches,main=$('main');
-const ver=n=>{n=Number(n);return isFinite(n)&&n>0?'v'+(n/100).toFixed(2):''};
+const ver=n=>{n=Number(n);return isFinite(n)&&n>0?'SVR v'+(n/100).toFixed(2):''};
 const near=()=>main.scrollHeight-main.scrollTop-main.clientHeight<90;
 const bottom=()=>{main.scrollTop=main.scrollHeight};
+function hello(){const h=new Date().getHours();$('hello').textContent=h>=5&&h<12?'좋은 아침이에요':h>=12&&h<18?'좋은 오후예요':'좋은 저녁이에요'}
 function add(c,t){const e=document.createElement('div');e.className='m '+c;e.textContent=t;$('log').append(e);show('empty',false);bottom();return e}
 function state(s,label,note){$('state').dataset.s=s;$('st').textContent=label;$('note').textContent=note||'';show('note',!!note)}
 function closeMenu(){show('menu',false);$('menuBtn').setAttribute('aria-expanded','false')}
-function clearTalk(){ms=[];$('log').textContent='';show('empty',true)}
-function grow(){const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight+3,160)+'px'}
+function clearTalk(){ms=[];$('log').textContent='';hello();show('empty',true)}
+function grow(){const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'}
+function copyBtn(el,text){if(!navigator.clipboard)return;const row=document.createElement('div'),b=document.createElement('button');
+  row.className='acts';b.type='button';b.className='act';b.setAttribute('aria-label','답 복사');b.append(tpl('tCopy'));
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){return}b.replaceChildren(tpl('tDone'));b.setAttribute('aria-label','복사됨');
+    setTimeout(()=>{b.replaceChildren(tpl('tCopy'));b.setAttribute('aria-label','답 복사')},1500)};
+  row.append(b);el.append(row)}
 
 async function st(){let s;
   try{const r=await fetch('/s');if(!r.ok)throw 0;s=await r.json()}
@@ -150,20 +174,20 @@ $('out').onclick=()=>{closeMenu();key='';localStorage.removeItem('svr-key');if(!
 
 async function ask(pre){const q=(typeof pre==='string'?pre:$('q').value).trim();if(!q||busy)return;
   busy=true;$('go').disabled=true;$('q').value='';grow();add('u',q);ms.push({role:'user',content:q});
-  const el=add('a wait',''),dots=document.createElement('span'),lab=document.createElement('span'),t0=Date.now();
-  dots.className='dots';dots.append(document.createElement('i'),document.createElement('i'),document.createElement('i'));
-  lab.textContent='생각하는 중';el.append(dots,lab);
+  const el=add('a wait',''),lab=document.createElement('span'),t0=Date.now();let txt=null;
+  lab.textContent='생각하는 중';el.append(tpl('tChip'),lab);
   const tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);lab.textContent='생각하는 중 '+s+'초'+(s>=20?', 작은 컴퓨터라 조금 걸려요':'')},1000);
-  const say=(msg,err)=>{clearInterval(tick);el.classList.remove('wait');el.classList.toggle('err',!!err);el.textContent=msg};
-  let t='',got=false;
+  const say=(msg,err)=>{clearInterval(tick);if(!txt){el.textContent='';el.classList.remove('wait');txt=document.createElement('div');txt.className='txt';el.append(txt)}
+    el.classList.toggle('err',!!err);txt.textContent=msg};
+  let t='';
   try{const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,messages:ms.slice(-6)})});
     if(r.status==401){let j={};try{j=await r.json()}catch(e){}ms.pop();clearInterval(tick);el.remove();if(!ms.length)show('empty',true);key='';localStorage.removeItem('svr-key');await st();$('ge').textContent=j.msg||'';return}
     if(!r.ok){say('답을 받지 못했습니다('+r.status+').',1);ms.pop();return}
     const rd=r.body.getReader(),dc=new TextDecoder();
     for(;;){const{done,value}=await rd.read();if(done)break;
       t+=dc.decode(value,{stream:true}).replace(/\x01/g,'');const i=t.lastIndexOf('\x00');if(i>=0)t=t.slice(i+1);
-      if(t||got){const stick=near();got=true;say(t||'…');if(stick)bottom()}}
-    if(t)ms.push({role:'assistant',content:t});else{say('답이 비었습니다.',1);ms.pop()}
+      if(t||txt){const stick=near();say(t||'…');if(stick)bottom()}}
+    if(t){ms.push({role:'assistant',content:t});const stick=near();copyBtn(el,t);if(stick)bottom()}else{say('답이 비었습니다.',1);ms.pop()}
   }catch(e){if(t){say(t+'\n연결이 끊겼습니다.');ms.push({role:'assistant',content:t})}else{say('연결이 끊겼습니다.',1);ms.pop()}}
   finally{clearInterval(tick);busy=false;$('go').disabled=false;st()}}
 
@@ -171,5 +195,5 @@ $('go').onclick=()=>ask();
 $('q').oninput=grow;
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(e.ctrlKey||e.metaKey||(!coarse&&!e.shiftKey))){e.preventDefault();ask()}};
 document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>ask(b.textContent));
-st();setInterval(()=>{if(!busy)st()},15000);
+hello();st();setInterval(()=>{if(!busy)st()},15000);
 </script></body></html>
