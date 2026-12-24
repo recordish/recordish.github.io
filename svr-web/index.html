@@ -10,11 +10,11 @@ header{display:flex;align-items:baseline;gap:10px;padding:14px 16px 12px;border-
 .row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#151d2c;border:1px solid #253046;border-radius:10px}.row:focus-within{border-color:#f2b84b}.row b{color:#f2b84b}.ask{margin:0 12px;align-items:flex-end}.ask b{padding-bottom:5px}
 textarea,input{flex:1;min-width:0;font:inherit;font-size:16px;color:#dfe6f2;background:none;border:0;outline:0;padding:4px 0;resize:none}input{letter-spacing:.2em}::placeholder{color:#8090a8;letter-spacing:0}
 button{font:inherit;font-size:13.5px;font-weight:700;color:#0e1420;background:#f2b84b;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}button:disabled{background:#5a6478}button:focus-visible{outline:2px solid #dfe6f2;outline-offset:2px}
-#foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 13px;font-size:12px;color:#8090a8}#out{background:none;color:#8090a8;font-size:12px;font-weight:400;padding:2px 0}
+#foot{min-height:14px;padding:7px 16px;font-size:12px;color:#8090a8}
 @keyframes bl{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.w em::after{animation:none}}
 </style></head><body><header><h1>SVR</h1><span id="ver"></span><span id="ok">확인하는 중…</span></header><div id="st"></div>
 <div id="gate" class="hide"><div id="gm"></div><label class="row" id="r1"><b>&gt;</b><input id="k" type="password" autocomplete="off" placeholder="열쇠"></label><label class="row hide" id="r2"><b>&gt;</b><input id="k2" type="password" autocomplete="off" placeholder="열쇠 한 번 더"></label><button id="kb">확인</button><div id="ge"></div></div>
-<div id="chat" class="hide"><div id="log"></div><label class="row ask"><b>&gt;</b><textarea id="q" rows="1" maxlength="2000" enterkeyhint="send" placeholder="물어볼 말"></textarea><button id="go">보내기</button></label><div id="foot"><span id="info"></span><button id="out" type="button">열쇠 지우기</button></div></div>
+<div id="chat" class="hide"><div id="log"></div><label class="row ask"><b>&gt;</b><textarea id="q" rows="1" maxlength="2000" enterkeyhint="send" placeholder="물어볼 말"></textarea><button id="go">보내기</button></label><div id="foot"><span id="info"></span></div></div>
 <script>
 const $=i=>document.getElementById(i),show=(i,on)=>$(i).classList.toggle('hide',!on);let key=localStorage.getItem('svr-key')||'',ms=[],busy=false,setup=false,sh=false;
 function down(){const l=$('log');l.scrollTop=l.scrollHeight}
@@ -29,7 +29,6 @@ $('kb').onclick=async()=>{const k=$('k').value;$('ge').textContent='';if(setup){
   if(!j.ok){$('ge').textContent=j.msg||'열쇠를 정하지 못했습니다.';return}}
  if(!k)return;key=k;localStorage.setItem('svr-key',k);$('k').value=$('k2').value='';st()};
 $('k').onkeydown=$('k2').onkeydown=e=>{if(e.key==='Enter')$('kb').click()};
-$('out').onclick=()=>{key='';localStorage.removeItem('svr-key');st()};
 async function ask(){const q=$('q').value.trim();if(!q||busy)return;busy=true;$('go').disabled=true;$('q').value='';grow();add('u',q);ms.push({role:'user',content:q});const el=add('a',''),row=el.parentNode;row.classList.add('w');let t='';
  try{const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,messages:ms.slice(-6)})});
   if(r.status==401){const j=await r.json();ms.pop();row.remove();key='';localStorage.removeItem('svr-key');await st();$('ge').textContent=j.msg||'';return}
