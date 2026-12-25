@@ -1,7 +1,8 @@
-// 내 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt }
+// 내 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt, joinedAt }
 // - name: 공개 메모에 표시되는 이름. 없으면(null) 기본값 = "Running Wolf" 같은 영어 이름 (utils/defaultName.js)
 // - visitCount: 접속 횟수 (앱을 열 때마다 1, 같은 창에서 새로고침은 세지 않음)
 // - lastVisitAt: 이번 접속 시각 / prevVisitAt: 그 전 접속 시각 (마이페이지의 "마지막 접속")
+// - joinedAt: 가입 시각 (관리자 페이지용, 한 번 적으면 바뀌지 않음)
 import { collection, doc, getDoc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
 import { natureName } from '../utils/defaultName'
@@ -28,6 +29,19 @@ export async function getAuthorName(user) {
   return profile?.name || defaultName(user)
 }
 
+// 가입 시각이 아직 없으면 적어 둡니다.
+// 보안 규칙이 아직 새 버전이 아니면 거부되므로, 실패해도 다른 기능에 영향이 없게 따로 저장합니다.
+async function recordJoinedAt(user, profile) {
+  const joinedAt = new Date(user.metadata.creationTime).getTime()
+  if (profile.joinedAt || !joinedAt) return
+  try {
+    await setDoc(profileRef(user.uid), { joinedAt }, { merge: true })
+    if (cache.uid === user.uid) cache = { uid: user.uid, data: { ...cache.data, joinedAt } }
+  } catch (e) {
+    console.warn('가입일을 기록하지 못했습니다:', e)
+  }
+}
+
 // 앱을 열 때 한 번: 접속 횟수 +1, 이번/이전 접속 시각 기록
 export async function recordVisit(user) {
   const profile = await loadProfile(user)
@@ -38,7 +52,10 @@ export async function recordVisit(user) {
   } catch {
     // 저장소를 못 쓰면 매번 새 접속으로 셉니다
   }
-  if (counted) return profile
+  if (counted) {
+    recordJoinedAt(user, profile)
+    return profile
+  }
   const next = {
     visitCount: (profile.visitCount ?? 0) + 1,
     lastVisitAt: Date.now(),
@@ -51,6 +68,7 @@ export async function recordVisit(user) {
     // 무시
   }
   cache = { uid: user.uid, data: { ...profile, ...next } }
+  recordJoinedAt(user, profile)
   return cache.data
 }
 

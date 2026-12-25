@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { checkAdmin } from '../services/adminService'
 import { deleteAccount, isEmailUser, logout } from '../services/authService'
 import { defaultName, NAME_MAX, updateName, validateName } from '../services/profileService'
 import { getBlocked, unblockUser } from '../services/safetyService'
@@ -24,6 +25,16 @@ export default function AccountPage() {
     getBlocked(user)
       .then(setBlocked)
       .catch(() => setBlocked([]))
+  }, [user])
+
+  // 운영자 계정이면 관리자 페이지 링크를 보여줍니다
+  const [admin, setAdmin] = useState(false)
+  useEffect(() => {
+    let alive = true
+    checkAdmin(user).then((ok) => alive && setAdmin(ok))
+    return () => {
+      alive = false
+    }
   }, [user])
 
   const handleUnblock = async (b) => {
@@ -168,6 +179,8 @@ export default function AccountPage() {
           </ul>
         )}
       </section>
+
+      {admin && <Link to="/admin">관리자 페이지 (가입자 현황)</Link>}
 
       <button type="button" onClick={handleLogout}>로그아웃</button>
 

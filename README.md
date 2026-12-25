@@ -45,6 +45,15 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
   - 계정·데이터 삭제 안내: https://recordishapp.com/privacy.html#delete
   - ⚠️ **문의 이메일이 아직 "(준비 중)"입니다. 출시 전에 채워야 합니다**
 
+## 관리자 페이지 (`#/admin`)
+
+운영자 계정으로 로그인하면 마이페이지에 **관리자 페이지** 링크가 보입니다. 가입자 수, 최근 7일 신규 가입·접속 수, 사람별 가입일·마지막 접속·접속 횟수를 보여줍니다 (보기 전용, 이메일과 비공개 메모는 나오지 않음).
+
+- **운영자 정하기**: Firestore `admins/{uid}` 문서를 Firebase 콘솔에서 만듭니다. UID는 Authentication → 사용자에서 복사하고, 필드는 없어도 됩니다
+- **순서**: `firestore.rules` 게시 → `admins/{uid}` 만들기 → 사이트 배포
+- **가입일**은 앱을 열 때 프로필에 한 번 기록됩니다. 이 기능 전에 가입한 Google 계정은 다시 접속해야 채워집니다 (초대 가입은 `members`의 기록을 씀)
+- 프로필이 있는 계정만 나옵니다. 로그인만 하고 기록이 저장되지 않은 계정은 Firebase 콘솔에서 확인합니다
+
 ## 테스터 초대 가입 (`#/invite`)
 
 일반 사용자는 Google로 로그인하고, **테스터는 초대 코드로 이메일 계정을 만들어** 쓸 수 있습니다. 메뉴에는 보이지 않는 화면입니다.
@@ -179,6 +188,7 @@ recordish.github.io/
     ├── services/               # 데이터/인증 접근 계층
     │   ├── memoService.js      #   메모 CRUD, 공개 메모 페이지, 하루 글자 사용량
     │   ├── profileService.js   #   이름, 접속 횟수·시각 (profiles/{uid})
+    │   ├── adminService.js     #   운영자 확인, 가입자 현황 (관리자 페이지)
     │   └── authService.js      #   Google 로그인, 초대 코드 가입·이메일 로그인, 로그아웃, 계정 삭제
     ├── contexts/
     │   └── AuthContext.jsx     # 로그인 사용자 전역 상태
@@ -202,6 +212,7 @@ recordish.github.io/
     └── pages/                  # 라우트 단위 화면
         ├── FeedPage.jsx        #   공개메모 전체(#/feed) · 나만보기(#/mine) · 내가 쓴 공개메모(#/public)
         ├── AccountPage.jsx     #   마이페이지: 내 정보, 이름, 이용 기록, 로그아웃, 계정 삭제 (#/account)
+        ├── AdminPage.jsx       #   관리자 페이지: 가입자 현황 (#/admin, 운영자만)
         ├── InvitePage.jsx      #   테스터 초대 가입 · 이메일 로그인 (#/invite, 메뉴에 없음)
         ├── LoginPage.jsx       #   로그인 (#/login)
         └── NotFoundPage.jsx
@@ -217,10 +228,11 @@ recordish.github.io/
 | `prefs/{uid}` | `{ blocked: [{ uid, name }], termsAt }` — 내가 차단한 사용자, 커뮤니티 규칙 동의 시각 (본인만) |
 | `reports/{메모ID}_{uid}` | `{ memoId, memoUid, reporterUid, reason, createdAt }` — 신고 (신고한 본인과 운영자만) |
 | `banned/{uid}` | 운영자가 콘솔에서 만드는 이용 제한 (있으면 글쓰기 불가) |
+| `admins/{uid}` | 운영자가 콘솔에서 만드는 운영자 표시 (있으면 관리자 페이지를 볼 수 있음) |
 | `usage/{uid}` | `{ day: 20261102, chars: 1234, pubs: 1 }` — 오늘(한국 시간) 쓴 글자 수, 공개한 메모 수 |
 | `invites/{코드}` | `{ maxUses, uses }` — 테스터 초대 코드 (운영자가 콘솔에서 만듦) |
 | `members/{uid}` | `{ code, joinedAt }` — 초대 코드로 가입한 기록 |
-| `profiles/{uid}` | `{ name, visitCount, lastVisitAt, prevVisitAt }` — 이름(null이면 기본값), 접속 횟수, 이번·이전 접속 시각 |
+| `profiles/{uid}` | `{ name, visitCount, lastVisitAt, prevVisitAt, joinedAt }` — 이름(null이면 기본값), 접속 횟수, 이번·이전 접속 시각, 가입 시각 |
 
 - **나만보기 / 공개메모**: `uid == 내 uid` && `isPublic == false / true`로 전부 불러와 브라우저에서 최신순으로 정렬합니다 (`getMyMemos`)
 - **정렬**: 모든 목록은 **작성 시각(`createdAt`) 최신순**입니다. 수정해도 순서가 바뀌지 않고, 시간도 작성 시각으로 보여줍니다(수정한 메모에는 "· 수정됨")
@@ -240,7 +252,7 @@ recordish.github.io/
   - 글자 수 10,000자, 공개 수 2개를 넘을 수 없고, 같은 날 안에서는 둘 다 줄일 수 없습니다
   - 메모를 쓰거나 늘릴 때는 같은 batch에서 사용량이 정확히 그만큼 늘어나야 합니다
   - 공개로 새로 쓰거나 비공개를 공개로 바꿀 때는 같은 batch에서 공개 수가 정확히 1 늘어나야 합니다
-- 프로필(`profiles/{uid}`)은 본인만 읽고 쓰고 지울 수 있습니다. 정해진 필드만 허용하고, 이름은 null 또는 1~20자 문자열, 메모의 작성자 이름도 20자 이하만 허용합니다
+- 프로필(`profiles/{uid}`)은 본인만 쓰고 지울 수 있고, 읽기는 본인과 운영자(`admins/{uid}`)만 할 수 있습니다. 운영자도 남의 비공개 메모는 읽을 수 없습니다. 정해진 필드만 허용하고, 이름은 null 또는 1~20자 문자열, 메모의 작성자 이름도 20자 이하만 허용합니다
 - 예전 저장 위치(`users/{uid}/memos`)는 본인 읽기/삭제만 허용합니다
 
 ## Firebase 설정

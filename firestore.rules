@@ -17,6 +17,18 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/banned/$(request.auth.uid));
     }
 
+    // 운영자: admins/{uid} 문서가 있는 계정 (운영자가 Firebase 콘솔에서 만듦)
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---------- 운영자: admins/{uid} = {} (내용은 비어 있어도 됨) ----------
+    // 본인이 운영자인지만 확인할 수 있고, 아무도 만들거나 지울 수 없습니다(콘솔에서만).
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
     // ---------- 이용 제한: banned/{uid} = { reason, at } (운영자가 Firebase 콘솔에서 만듦) ----------
     // 본인은 제한됐는지만 확인할 수 있고, 아무도 만들거나 지울 수 없습니다(콘솔에서만).
     match /banned/{uid} {
@@ -69,8 +81,10 @@ service cloud.firestore {
 
     // ---------- 초대 가입 기록: members/{uid} = { code, joinedAt } ----------
     // 이메일 계정 본인이, 같은 batch에서 그 코드의 사용 횟수를 1 올릴 때만 만들 수 있습니다 (수정 불가).
+    // 운영자는 읽기만 할 수 있습니다(관리자 페이지의 가입일·가입 방법).
     match /members/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
         && request.auth.token.firebase.sign_in_provider == 'password'
         && request.resource.data.keys().hasOnly(['code', 'joinedAt'])
@@ -99,20 +113,25 @@ service cloud.firestore {
                 && request.resource.data.get('pubs', 0) >= resource.data.get('pubs', 0)));
     }
 
-    // ---------- 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt } ----------
-    // 본인만 읽고 쓰고 지울 수 있습니다. 이름은 비우거나(null = 기본값) 1~20자 문자열입니다.
+    // ---------- 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt, joinedAt } ----------
+    // 본인만 쓰고 지울 수 있고, 읽기는 본인과 운영자만 할 수 있습니다. 가입일(joinedAt)은 한 번 적으면 바꿀 수 없습니다. 이름은 비우거나(null = 기본값) 1~20자 문자열입니다.
     match /profiles/{uid} {
       function validProfile(d) {
-        return d.keys().hasOnly(['name', 'visitCount', 'lastVisitAt', 'prevVisitAt'])
+        return d.keys().hasOnly(['name', 'visitCount', 'lastVisitAt', 'prevVisitAt', 'joinedAt'])
           && (d.get('name', null) == null
               || (d.name is string && d.name.size() >= 1 && d.name.size() <= 20))
           && d.get('visitCount', 0) is int
           && (d.get('lastVisitAt', null) == null || d.lastVisitAt is number)
-          && (d.get('prevVisitAt', null) == null || d.prevVisitAt is number);
+          && (d.get('prevVisitAt', null) == null || d.prevVisitAt is number)
+          && (d.get('joinedAt', null) == null
+              || (d.joinedAt is number && d.joinedAt <= request.time.toMillis() + 600000));
       }
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid && isMember()
-        && validProfile(request.resource.data);
+        && validProfile(request.resource.data)
+        && (resource == null || resource.data.get('joinedAt', null) == null
+            || request.resource.data.get('joinedAt', null) == resource.data.joinedAt);
     }
 
     // ---------- 메모 ----------

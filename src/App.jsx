@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { isFirebaseConfigured } from './firebase/config'
 import AccountPage from './pages/AccountPage'
+import AdminPage from './pages/AdminPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import FeedPage from './pages/FeedPage'
@@ -30,6 +31,8 @@ export default function App() {
             <Route path="/mine" element={<ProtectedRoute><FeedPage key="mine" mode="mine" /></ProtectedRoute>} />
             <Route path="/public" element={<ProtectedRoute><FeedPage key="public" mode="public" /></ProtectedRoute>} />
             <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+            {/* 운영자 전용: 가입자 현황 (운영자에게만 마이페이지에 링크가 보임) */}
+            <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
             <Route path="/login" element={<LoginPage />} />
             {/* 테스터용 숨은 화면: 초대 코드 가입 / 이메일 로그인 (메뉴에 없음) */}
             <Route path="/invite" element={<InvitePage />} />
