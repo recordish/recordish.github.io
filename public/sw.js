@@ -27,7 +27,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => caches.match(OFFLINE_URL)))
+    // redirect: 'manual' — 주소 이동(/admin → /admin/)은 브라우저가 직접 따라가게 넘깁니다 (여기서 따라가면 오류가 남)
+    event.respondWith(fetch(request.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' }).catch(() => caches.match(OFFLINE_URL)))
     return
   }
 
