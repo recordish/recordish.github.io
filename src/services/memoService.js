@@ -10,7 +10,8 @@
 //     보안 규칙(firestore.rules)이 서버에서도 같은 계산을 검사합니다.
 // - 그 외(로컬 모드): 브라우저 localStorage (글자 제한 없음)
 //
-// 첫 화면을 빠르게 띄우려고 가벼운 Firestore Lite 를 씁니다 (오프라인 저장·실시간 갱신 없음).
+// 첫 화면을 빠르게 띄우려고 가벼운 Firestore Lite 를 씁니다 (자체 오프라인 저장·실시간 갱신 없음).
+// 비공개 메모는 받을 때마다 localStorage 에 사본을 두고, 인터넷이 끊기면 그 사본을 보여줍니다 (offlineMemos.js).
 // 실시간 갱신(onSnapshot)이 필요해지면 'firebase/firestore' 로 되돌리면 됩니다.
 import {
   collection,
@@ -27,6 +28,7 @@ import {
   writeBatch,
 } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
+import { patchCopy, saveCopy } from './offlineMemos'
 import { getAuthorName, profileRef } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
@@ -126,7 +128,9 @@ export async function getMyMemos(user, isPublic) {
     const snap = await getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic)))
     const memos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
     await syncAuthorName(user, memos)
-    return memos.sort(byNewest)
+    memos.sort(byNewest)
+    if (!isPublic) saveCopy(user.uid, memos)
+    return memos
   }
   if (db) return [] // Firebase 모드인데 로그인 전
   return readAll().filter((m) => m.isPublic === isPublic).sort(byNewest)
@@ -160,17 +164,19 @@ export async function createMemo(user, { content, isPublic = false }) {
   const id = crypto.randomUUID()
   if (isCloud(user)) {
     const usage = await chargeUsage(user, charCount(content), isPublic ? 1 : 0)
-    const batch = writeBatch(db)
-    batch.set(doc(memosCol(), id), {
+    const memo = {
       uid: user.uid,
       authorName: await authorNameOf(user),
       content,
       isPublic,
       createdAt: now,
       updatedAt: now,
-    })
+    }
+    const batch = writeBatch(db)
+    batch.set(doc(memosCol(), id), memo)
     if (usage) batch.set(usageRef(user.uid), usage)
     await batch.commit()
+    if (!isPublic) patchCopy(user.uid, id, memo)
     return
   }
   writeAll([{ id, content, isPublic, createdAt: now, updatedAt: now }, ...readAll()])
@@ -186,9 +192,11 @@ export async function updateMemo(user, id, { content, isPublic }) {
     const nowPublic = isPublic && before.data()?.isPublic !== true ? 1 : 0
     const usage = await chargeUsage(user, added, nowPublic)
     const batch = writeBatch(db)
-    batch.update(ref, { content, isPublic, authorName: await authorNameOf(user), updatedAt })
+    const changes = { content, isPublic, authorName: await authorNameOf(user), updatedAt }
+    batch.update(ref, changes)
     if (usage) batch.set(usageRef(user.uid), usage)
     await batch.commit()
+    patchCopy(user.uid, id, isPublic ? null : { ...before.data(), ...changes })
     return
   }
   writeAll(readAll().map((m) => (m.id === id ? { ...m, content, isPublic, updatedAt } : m)))
@@ -197,6 +205,7 @@ export async function updateMemo(user, id, { content, isPublic }) {
 export async function deleteMemo(user, id) {
   if (isCloud(user)) {
     await deleteDoc(doc(memosCol(), id))
+    patchCopy(user.uid, id, null)
     return
   }
   writeAll(readAll().filter((m) => m.id !== id))

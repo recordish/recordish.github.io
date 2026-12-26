@@ -9,6 +9,7 @@ import { useDialog } from '../hooks/useDialog'
 import { useFeed } from '../hooks/useMemos'
 import { getPublicCountToday } from '../services/memoService'
 import { agreeTerms, hasAgreedTerms, REPORT_REASONS } from '../services/safetyService'
+import { fullDateTime } from '../utils/relativeTime'
 import { DAILY_PUBLIC_LIMIT } from '../utils/text'
 
 // hasEditor: 메모 입력창을 보여줄지 (공개메모 화면은 목록만)
@@ -21,7 +22,7 @@ const PAGES = {
 
 // mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
 export default function FeedPage({ mode }) {
-  const { memos, loading, loadingMore, error, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
+  const { memos, loading, loadingMore, error, offlineAt, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
   const { user, loading: authLoading } = useAuth()
   const isGuest = isFirebaseConfigured && !authLoading && !user
   const canWrite = !isFirebaseConfigured || Boolean(user)
@@ -152,6 +153,9 @@ export default function FeedPage({ mode }) {
       {/* 화면 제목은 상단 아이콘·선택 버튼이 대신하므로 눈에 안 보이게(화면 읽기 프로그램에는 읽히게) 둡니다 */}
       <h2 className={page.subtabs || page.hideTitle ? 'sr-only' : 'page-title'}>{page.title}</h2>
       {error && <p className="error">메모를 불러오지 못했습니다: {error}</p>}
+      {offlineAt && (
+        <p className="notice">서버에 연결되지 않아 이 기기에 저장된 메모를 보여드려요. 읽기만 할 수 있어요. ({fullDateTime(offlineAt)} 기준)</p>
+      )}
       {!revealed ? (
         <div className="more">
           <button type="button" onClick={() => setRevealed(true)}>더보기</button>

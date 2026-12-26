@@ -76,7 +76,9 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
 ## 앱 (PWA / 안드로이드)
 
 - **PWA**: `public/manifest.webmanifest`(앱 이름·아이콘·색), `public/sw.js`(서비스 워커), `public/offline.html`(오프라인 안내)
-  - 화면(HTML)은 항상 최신을 네트워크에서 받고, 인터넷이 끊기면 오프라인 안내를 보여줍니다
+  - 화면(HTML)은 항상 최신을 네트워크에서 받고, 인터넷이 끊기면 마지막으로 받은 앱 화면을(없으면 오프라인 안내를) 보여줍니다
+  - **오프라인 읽기**: 나만보기 목록을 받을 때마다 비공개 메모 사본을 `localStorage`(`recordish:offline:{uid}`)에 저장하고, 서버에 연결되지 않으면 그 사본을 보여줍니다 (읽기 전용, `src/services/offlineMemos.js`)
+    - 암호화하지 않은 사본이라 로그아웃·계정 삭제 때 지웁니다. 나만보기를 한 번도 연 적 없는 기기에는 사본이 없습니다
   - `/assets/*`(버전이 붙은 빌드 파일)만 기기에 저장해 다시 씁니다. Firebase 요청은 건드리지 않습니다
   - 서비스 워커는 배포 빌드에서만 등록됩니다 (`src/main.jsx`)
 - **아이콘**: `public/icons/` (192·512 일반, 512 maskable, 180 iPhone)

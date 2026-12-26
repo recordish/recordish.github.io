@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { friendlySaveError } from '../utils/updateCheck'
+import { friendlySaveError, OFFLINE_MESSAGE } from '../utils/updateCheck'
 import { useAuth } from '../contexts/AuthContext'
 import * as memoService from '../services/memoService'
+import { loadCopy } from '../services/offlineMemos'
 import * as safety from '../services/safetyService'
 
 // 화면별 메모 목록
@@ -18,6 +19,8 @@ export function useFeed(mode) {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
+  // 서버에서 못 받아 이 기기의 사본을 보여주는 중이면 사본을 저장한 시각, 아니면 null (나만보기만)
+  const [offlineAt, setOfflineAt] = useState(null)
   // 전체 화면에서 숨길 것: 내가 차단한 사용자의 메모, 내가 신고한 메모
   const [filter, setFilter] = useState({ blockedUids: new Set(), reportedIds: new Set() })
 
@@ -38,19 +41,34 @@ export function useFeed(mode) {
     setNext(page.next)
     setPrivateMemos(mine)
     setError('')
+    setOfflineAt(null)
   }
   const reload = async () => apply(await fetchFirst())
 
   useEffect(() => {
     let active = true
-    fetchFirst()
-      .then((data) => active && apply(data))
-      .catch((e) => active && setError(e.message))
-      .finally(() => active && setLoading(false))
+    const load = () =>
+      fetchFirst()
+        .then((data) => active && apply(data))
+        .catch((e) => {
+          if (!active) return
+          const copy = mode === 'mine' && user ? loadCopy(user.uid) : null
+          if (copy) {
+            setPrivateMemos(copy.memos)
+            setOfflineAt(copy.savedAt)
+          } else {
+            setError(navigator.onLine ? e.message : OFFLINE_MESSAGE)
+          }
+        })
+        .finally(() => active && setLoading(false))
+    load()
+    // 인터넷이 다시 연결되면 최신 목록으로 바꿉니다
+    window.addEventListener('online', load)
     return () => {
       active = false
+      window.removeEventListener('online', load)
     }
-  }, [fetchFirst])
+  }, [fetchFirst, mode, user])
 
   const loadMore = useCallback(async () => {
     if (!next || loadingMore) return
@@ -95,6 +113,7 @@ export function useFeed(mode) {
     loading,
     loadingMore,
     error,
+    offlineAt,
     hasMore: Boolean(next),
     loadMore,
     addMemo: (data) => run(() => memoService.createMemo(user, data)),

@@ -22,6 +22,7 @@ import {
 import { doc, getDoc, increment, writeBatch } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
 import { deleteAllMyData } from './memoService'
+import { clearCopies } from './offlineMemos'
 import { clearProfileCache } from './profileService'
 import { clearSafetyCache } from './safetyService'
 
@@ -43,12 +44,15 @@ export function subscribeAuth(callback) {
     if (signingUp) return
     // 초대 코드 없이 만든 이메일 계정은 로그인시키지 않습니다 (데이터는 규칙이 따로 막음)
     if (user && isEmailUser(user)) {
-      const member = await getDoc(memberRef(user.uid)).catch(() => null)
-      if (!member?.exists()) {
+      // 인터넷이 끊겨 확인하지 못했을 때는 로그아웃시키지 않습니다 (오프라인에서도 내 메모를 읽을 수 있게)
+      const member = navigator.onLine ? await getDoc(memberRef(user.uid)).catch(() => null) : null
+      if (member && !member.exists()) {
         await signOut(auth)
         return
       }
     }
+    // 로그인한 사람 것만 남기고 이 기기의 오프라인 사본을 지웁니다 (로그인이 풀렸으면 전부)
+    clearCopies(user?.uid)
     callback(user)
   })
   return () => {
@@ -149,6 +153,7 @@ export async function loginWithEmail(email, password) {
 }
 
 export async function logout() {
+  clearCopies()
   clearProfileCache()
   clearSafetyCache()
   nativeGoogleLogout()
@@ -177,6 +182,7 @@ export async function deleteAccount() {
     }
     await deleteUser(user)
   }
+  clearCopies()
   clearProfileCache()
   clearSafetyCache()
   nativeGoogleLogout()
