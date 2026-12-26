@@ -24,6 +24,7 @@ import { auth, db } from '../firebase/config'
 import { deleteAllMyData } from './memoService'
 import { clearProfileCache } from './profileService'
 import { clearSafetyCache } from './safetyService'
+import { t } from '../i18n'
 
 const memberRef = (uid) => doc(db, 'members', uid)
 const inviteRef = (code) => doc(db, 'invites', code)
@@ -64,14 +65,14 @@ const GOOGLE_WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID
 let socialLoginReady = null
 
 async function nativeGoogleIdToken() {
-  if (!GOOGLE_WEB_CLIENT_ID) throw new Error('앱 로그인 설정(웹 클라이언트 ID)이 아직 없어요. 운영자에게 알려 주세요.')
+  if (!GOOGLE_WEB_CLIENT_ID) throw new Error(t('앱 로그인 설정(웹 클라이언트 ID)이 아직 없어요. 운영자에게 알려 주세요.'))
   const { SocialLogin } = await import('@capgo/capacitor-social-login')
   socialLoginReady ??= SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID } })
   await socialLoginReady
   // scopes 는 넘기지 않습니다: 기본값이 이미 email·profile·openid 이고, 넘기면 MainActivity 를 바꿔야 한다는 오류가 납니다
   const res = await SocialLogin.login({ provider: 'google', options: {} })
   const idToken = res?.result?.idToken
-  if (!idToken) throw new Error('Google 로그인을 마치지 못했어요. 다시 시도해 주세요.')
+  if (!idToken) throw new Error(t('Google 로그인을 마치지 못했어요. 다시 시도해 주세요.'))
   return idToken
 }
 
@@ -83,7 +84,7 @@ function nativeGoogleLogout() {
 }
 
 export async function loginWithGoogle() {
-  if (!auth) throw new Error('Firebase가 아직 설정되지 않았습니다. .env.local을 확인하세요.')
+  if (!auth) throw new Error(t('Firebase가 아직 설정되지 않았습니다. .env.local을 확인하세요.'))
   if (isApp) return signInWithCredential(auth, GoogleAuthProvider.credential(await nativeGoogleIdToken()))
   return signInWithPopup(auth, new GoogleAuthProvider())
 }
@@ -91,14 +92,14 @@ export async function loginWithGoogle() {
 // Firebase 오류를 알기 쉬운 문장으로
 function friendly(e) {
   const messages = {
-    'auth/email-already-in-use': '이미 가입된 이메일이에요. "이메일 로그인"으로 들어가 주세요.',
-    'auth/invalid-email': '이메일 주소 형식이 올바르지 않아요.',
-    'auth/weak-password': '비밀번호는 6자 이상이어야 해요.',
-    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요.',
-    'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않아요.',
-    'auth/user-not-found': '이메일 또는 비밀번호가 맞지 않아요.',
-    'auth/too-many-requests': '시도가 너무 많아요. 잠시 후 다시 해 주세요.',
-    'auth/operation-not-allowed': '이메일 로그인이 아직 켜져 있지 않아요. 운영자에게 알려 주세요.',
+    'auth/email-already-in-use': t('이미 가입된 이메일이에요. "이메일 로그인"으로 들어가 주세요.'),
+    'auth/invalid-email': t('이메일 주소 형식이 올바르지 않아요.'),
+    'auth/weak-password': t('비밀번호는 6자 이상이어야 해요.'),
+    'auth/invalid-credential': t('이메일 또는 비밀번호가 맞지 않아요.'),
+    'auth/wrong-password': t('이메일 또는 비밀번호가 맞지 않아요.'),
+    'auth/user-not-found': t('이메일 또는 비밀번호가 맞지 않아요.'),
+    'auth/too-many-requests': t('시도가 너무 많아요. 잠시 후 다시 해 주세요.'),
+    'auth/operation-not-allowed': t('이메일 로그인이 아직 켜져 있지 않아요. 운영자에게 알려 주세요.'),
   }
   return new Error(messages[e.code] ?? e.message)
 }
@@ -109,7 +110,7 @@ export const normalizeCode = (code) => code.trim().toUpperCase()
 // 저장이 실패하면 방금 만든 계정을 지워서, 코드 없는 계정이 남지 않게 합니다.
 export async function signUpWithInvite(rawCode, email, password) {
   const code = normalizeCode(rawCode)
-  if (!code) throw new Error('초대 코드를 입력해 주세요.')
+  if (!code) throw new Error(t('초대 코드를 입력해 주세요.'))
   signingUp = true
   let user = null
   try {
@@ -119,9 +120,9 @@ export async function signUpWithInvite(rawCode, email, password) {
       throw friendly(e)
     }
     const invite = await getDoc(inviteRef(code)).catch(() => null)
-    if (!invite?.exists()) throw new Error('초대 코드가 올바르지 않아요.')
+    if (!invite?.exists()) throw new Error(t('초대 코드가 올바르지 않아요.'))
     const { uses = 0, maxUses = 0 } = invite.data()
-    if (uses >= maxUses) throw new Error('이미 모두 사용된 초대 코드예요.')
+    if (uses >= maxUses) throw new Error(t('이미 모두 사용된 초대 코드예요.'))
     const batch = writeBatch(db)
     batch.set(memberRef(user.uid), { code, joinedAt: Date.now() })
     batch.update(inviteRef(code), { uses: increment(1) })
@@ -131,7 +132,7 @@ export async function signUpWithInvite(rawCode, email, password) {
     listeners.forEach((cb) => cb(auth.currentUser))
   } catch (e) {
     if (user) await deleteUser(user).catch(() => {})
-    throw e.code?.startsWith?.('permission') ? new Error('초대 코드를 사용할 수 없어요.') : e
+    throw e.code?.startsWith?.('permission') ? new Error(t('초대 코드를 사용할 수 없어요.')) : e
   } finally {
     signingUp = false
   }
@@ -141,7 +142,7 @@ export async function loginWithEmail(email, password) {
   try {
     const { user } = await signInWithEmailAndPassword(auth, email.trim(), password)
     const member = await getDoc(memberRef(user.uid)).catch(() => null)
-    if (!member?.exists()) throw new Error('초대 코드로 가입한 계정이 아니에요.')
+    if (!member?.exists()) throw new Error(t('초대 코드로 가입한 계정이 아니에요.'))
     return user
   } catch (e) {
     throw e.code ? friendly(e) : e
@@ -160,15 +161,15 @@ export async function logout() {
 // (Google 계정은 Google 로그인 창, 이메일 계정은 비밀번호 입력).
 export async function deleteAccount() {
   const user = auth?.currentUser
-  if (!user) throw new Error('로그인한 상태에서만 탈퇴할 수 있습니다.')
+  if (!user) throw new Error(t('로그인한 상태에서만 탈퇴할 수 있습니다.'))
   await deleteAllMyData(user)
   try {
     await deleteUser(user)
   } catch (e) {
     if (e.code !== 'auth/requires-recent-login') throw e
     if (isEmailUser(user)) {
-      const password = prompt('보안을 위해 비밀번호를 한 번 더 입력해 주세요.')
-      if (!password) throw new Error('비밀번호를 입력하지 않아 계정을 삭제하지 못했어요.')
+      const password = prompt(t('보안을 위해 비밀번호를 한 번 더 입력해 주세요.'))
+      if (!password) throw new Error(t('비밀번호를 입력하지 않아 계정을 삭제하지 못했어요.'))
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password))
     } else if (isApp) {
       await reauthenticateWithCredential(user, GoogleAuthProvider.credential(await nativeGoogleIdToken()))

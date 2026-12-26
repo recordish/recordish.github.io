@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import GoogleSignInButton from '../components/GoogleSignInButton'
+import LanguageSelect from '../components/LanguageSelect'
 import { useAuth } from '../contexts/AuthContext'
 import { loginWithGoogle } from '../services/authService'
+import { legalUrl, rich, t } from '../i18n'
 
 export default function LoginPage() {
   const { user } = useAuth()
@@ -25,12 +27,13 @@ export default function LoginPage() {
 
   return (
     <div className="login">
-      <h2>로그인</h2>
+      <h2>{t('로그인')}</h2>
       <GoogleSignInButton onClick={handleLogin} disabled={busy} />
       {error && <p className="error">{error}</p>}
       <p className="links">
-        로그인하면 <a href="/terms.html">이용약관</a>과 <a href="/privacy.html">개인정보처리방침</a>에 동의하는 것으로 봅니다.
+        {rich('로그인하면 {0}과 {1}에 동의하는 것으로 봅니다.', <a href={legalUrl('terms')}>{t('이용약관')}</a>, <a href={legalUrl('privacy')}>{t('개인정보처리방침')}</a>)}
       </p>
+      <LanguageSelect />
     </div>
   )
 }

@@ -8,11 +8,12 @@ import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import FeedPage from './pages/FeedPage'
 import InvitePage from './pages/InvitePage'
+import { t } from './i18n'
 
 // 첫 화면(#/): 로그인했으면 나만보기, 로그인 전이면 공개메모 전체
 function Home() {
   const { user, loading } = useAuth()
-  if (loading) return <p className="empty">불러오는 중…</p>
+  if (loading) return <p className="empty">{t('불러오는 중…')}</p>
   return <Navigate to={!isFirebaseConfigured || user ? '/mine' : '/feed'} replace />
 }
 

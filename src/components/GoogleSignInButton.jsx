@@ -1,5 +1,7 @@
 // Google 브랜드 가이드 스타일의 로그인 버튼 (왼쪽에 컬러 G 로고)
-export default function GoogleSignInButton({ onClick, disabled = false, children = 'Google 계정으로 로그인' }) {
+import { t } from '../i18n'
+
+export default function GoogleSignInButton({ onClick, disabled = false, children = t('Google 계정으로 로그인') }) {
   return (
     <button type="button" className="google-btn" onClick={onClick} disabled={disabled}>
       <svg className="google-btn-logo" viewBox="0 0 48 48" aria-hidden="true">

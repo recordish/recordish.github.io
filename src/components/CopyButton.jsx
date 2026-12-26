@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 
 // 메모 내용을 복사하는 버튼 (네모 두 개가 겹친 아이콘). 복사되면 잠깐 체크 표시로 바뀝니다.
 export default function CopyButton({ text }) {
@@ -23,13 +24,13 @@ export default function CopyButton({ text }) {
       area.select()
       const ok = document.execCommand('copy')
       area.remove()
-      if (!ok) return alert('복사하지 못했습니다. 글자를 길게 눌러 직접 복사해 주세요.')
+      if (!ok) return alert(t('복사하지 못했습니다. 글자를 길게 눌러 직접 복사해 주세요.'))
     }
     setCopied(true)
   }
 
   return (
-    <button type="button" className={`icon-button${copied ? ' done' : ''}`} onClick={copy} aria-label={copied ? '복사됨' : '메모 복사'} title={copied ? '복사됨' : '복사'}>
+    <button type="button" className={`icon-button${copied ? ' done' : ''}`} onClick={copy} aria-label={copied ? t('복사됨') : t('메모 복사')} title={copied ? t('복사됨') : t('복사')}>
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         {copied ? (
           <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -40,7 +41,7 @@ export default function CopyButton({ text }) {
           </>
         )}
       </svg>
-      <span className="sr-only" role="status">{copied ? '복사했어요' : ''}</span>
+      <span className="sr-only" role="status">{copied ? t('복사했어요') : ''}</span>
     </button>
   )
 }

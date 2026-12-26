@@ -2,6 +2,8 @@
 // 바뀐 보안 규칙과 맞지 않아 저장이 거부될 수 있습니다. 화면으로 돌아올 때마다 서버의 index.html 이
 // 가리키는 파일 이름(빌드마다 바뀜)을 지금 것과 비교하고, 다르면 새로 불러옵니다.
 // 입력 중인 글이 있으면 날아가지 않도록 새로고침하지 않습니다.
+import { t } from '../i18n'
+
 const currentScript = () => document.querySelector('script[type="module"][src*="/assets/"]')?.getAttribute('src')
 
 export async function isOutdated() {
@@ -39,5 +41,5 @@ export function setupUpdateCheck() {
 export function friendlySaveError(e) {
   const denied = e?.code === 'permission-denied' || /insufficient permissions/i.test(e?.message ?? '')
   if (!denied) return e?.message ?? String(e)
-  return '앱이 새 버전으로 바뀌었을 수 있어요. 앱을 완전히 껐다 켠 뒤(웹은 새로고침) 다시 시도해 주세요.'
+  return t('앱이 새 버전으로 바뀌었을 수 있어요. 앱을 완전히 껐다 켠 뒤(웹은 새로고침) 다시 시도해 주세요.')
 }

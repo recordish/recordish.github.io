@@ -4,6 +4,7 @@ import CopyButton from './CopyButton'
 import MemoContent from './MemoContent'
 import MemoEditor from './MemoEditor'
 import MoreMenu from './MoreMenu'
+import { t } from '../i18n'
 
 // readOnly: 남의 메모처럼 수정/삭제 메뉴 없이 보여줄 때
 // showAuthor: 작성자 번호 표시 (공개 메모)
@@ -19,7 +20,7 @@ export default function MemoItem({ memo, now, onUpdate, onDelete, onReport, onBl
       <li className="memo">
         <MemoEditor
           initial={memo}
-          submitLabel="수정"
+          submitLabel={t('수정##저장 버튼')}
           onCancel={() => setEditing(false)}
           onSubmit={async (data) => {
             const ok = await onUpdate(memo.id, data)
@@ -38,36 +39,36 @@ export default function MemoItem({ memo, now, onUpdate, onDelete, onReport, onBl
       <MemoContent content={memo.content} />
       <div className="meta">
         <span className="info">
-          {showAuthor && <span className="author">{memo.authorName || '익명'}</span>}
+          {showAuthor && <span className="author">{memo.authorName || t('익명')}</span>}
           {!memo.isPublic && (
-            <span className="lock" role="img" aria-label="비공개" title="비공개">
+            <span className="lock" role="img" aria-label={t('비공개')} title={t('비공개')}>
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                 <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
                 <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </span>
           )}
-          <time dateTime={new Date(createdAt).toISOString()} title={`작성 ${fullDateTime(createdAt)}${edited ? `\n수정 ${fullDateTime(memo.updatedAt)}` : ''}`}>
+          <time dateTime={new Date(createdAt).toISOString()} title={t('작성 {0}{1}', fullDateTime(createdAt), edited ? t('\n수정 {0}', fullDateTime(memo.updatedAt)) : '')}>
             {relativeTime(createdAt, now)}
           </time>
-          {edited && <span className="edited">· 수정됨</span>}
+          {edited && <span className="edited">{t('· 수정됨')}</span>}
         </span>
         <span className="memo-actions">
           {!readOnly && (
             <MoreMenu
-              label="메모 메뉴"
+              label={t('메모 메뉴')}
               items={[
-                { label: '수정', onSelect: () => setEditing(true) },
-                { label: '삭제', danger: true, onSelect: () => confirm('삭제할까요?') && onDelete(memo.id) },
+                { label: t('수정'), onSelect: () => setEditing(true) },
+                { label: t('삭제'), danger: true, onSelect: () => confirm(t('삭제할까요?')) && onDelete(memo.id) },
               ]}
             />
           )}
           {readOnly && memo.isPublic && onReport && (
             <MoreMenu
-              label="메모 메뉴"
+              label={t('메모 메뉴')}
               items={[
-                { label: '신고', danger: true, onSelect: () => onReport(memo) },
-                { label: '이 사용자 차단', onSelect: () => onBlock(memo) },
+                { label: t('신고'), danger: true, onSelect: () => onReport(memo) },
+                { label: t('이 사용자 차단'), onSelect: () => onBlock(memo) },
               ]}
             />
           )}

@@ -30,6 +30,7 @@ import { db } from '../firebase/config'
 import { getAuthorName, profileRef } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
+import { t } from '../i18n'
 
 export const PAGE_SIZE = 20
 
@@ -95,11 +96,11 @@ async function chargeUsage(user, addedChars, addedPubs) {
   if (chars === 0 && addedPubs === 0) return null
   const used = await getUsedToday(user)
   if (used.pubs + addedPubs > DAILY_PUBLIC_LIMIT) {
-    throw new DailyLimitError(`공개메모는 하루에 ${DAILY_PUBLIC_LIMIT}개까지만 작성가능합니다`)
+    throw new DailyLimitError(t('공개메모는 하루에 {0}개까지만 작성가능합니다', DAILY_PUBLIC_LIMIT))
   }
   if (used.chars + chars > DAILY_CHAR_LIMIT) {
     // 하루 글자 한도는 사용자에게 숫자나 존재를 밝히지 않습니다 (남용 방지용 내부 제한)
-    throw new DailyLimitError('지금은 이 메모를 저장할 수 없어요. 나중에 다시 시도해 주세요.')
+    throw new DailyLimitError(t('지금은 이 메모를 저장할 수 없어요. 나중에 다시 시도해 주세요.'))
   }
   return { day: todayKey(), chars: used.chars + chars, pubs: used.pubs + addedPubs }
 }

@@ -1,5 +1,6 @@
 // 안드로이드 앱(Capacitor)에서만 하는 일. 웹에서는 아무것도 하지 않습니다.
 import { Capacitor } from '@capacitor/core'
+import { t } from './i18n'
 
 let dialog = null // 열려 있는 "앱을 종료할까요?" 창
 const PRESSES = 3 // 첫 화면에서 뒤로가기를 이만큼 연달아 누르면 종료할지 물어봅니다
@@ -14,10 +15,10 @@ function askExit(App) {
   dialog.className = 'exit-dialog'
   dialog.innerHTML = `
     <div class="exit-dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="exit-dialog-title">
-      <p id="exit-dialog-title">앱을 종료할까요?</p>
+      <p id="exit-dialog-title">${t('앱을 종료할까요?')}</p>
       <div class="exit-dialog-actions">
-        <button type="button" data-answer="no">아니오</button>
-        <button type="button" class="primary" data-answer="yes">예</button>
+        <button type="button" data-answer="no">${t('아니오')}</button>
+        <button type="button" class="primary" data-answer="yes">${t('예')}</button>
       </div>
     </div>`
   dialog.addEventListener('click', (e) => {

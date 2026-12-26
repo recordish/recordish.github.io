@@ -1,6 +1,8 @@
 // 기본 이름: "Running Wolf", "Quiet River" 같은 두 단어 영어 이름
 // 계정 ID(uid)로 정해서 같은 사람은 늘 같은 이름이고, 24 × 24 = 576가지입니다.
 // 모든 조합이 20자 이하(이름 최대 길이)가 되도록 단어를 골랐습니다.
+import { t } from '../i18n'
+
 const FIRST = [
   'Running', 'Dancing', 'Singing', 'Laughing', 'Dreaming', 'Soaring', 'Howling', 'Shining',
   'Wandering', 'Whispering', 'Rising', 'Falling', 'Sleeping', 'Roaring', 'Gentle', 'Brave',
@@ -23,7 +25,7 @@ function hash(text) {
 }
 
 export function natureName(uid) {
-  if (!uid) return '익명'
+  if (!uid) return t('익명')
   const h = hash(uid)
   return `${FIRST[h % FIRST.length]} ${SECOND[Math.floor(h / FIRST.length) % SECOND.length]}`
 }

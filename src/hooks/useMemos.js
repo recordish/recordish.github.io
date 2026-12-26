@@ -3,6 +3,7 @@ import { friendlySaveError } from '../utils/updateCheck'
 import { useAuth } from '../contexts/AuthContext'
 import * as memoService from '../services/memoService'
 import * as safety from '../services/safetyService'
+import { t } from '../i18n'
 
 // 화면별 메모 목록
 // mode: 'all'    → 나와 다른 사람의 공개 메모 (공개메모 전체, /feed)    — 20개씩 "더 보기"
@@ -85,7 +86,7 @@ export function useFeed(mode) {
       await reload()
       return true
     } catch (e) {
-      alert(`저장하지 못했습니다.\n${friendlySaveError(e)}`)
+      alert(t('저장하지 못했습니다.\n{0}', friendlySaveError(e)))
       return false
     }
   }
