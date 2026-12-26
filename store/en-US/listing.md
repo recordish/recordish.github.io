@@ -18,7 +18,7 @@ Private notes for you, plus up to 2 public notes a day to share with everyone.
 Recordish is a simple notes app with a twist: every note is either private or public — you choose with one tap.
 
 ■ Private notes
-Private is the default. Only you can see these notes.
+Only you can see these notes.
 Jot down ideas, to-dos, plans, or anything you want to keep to yourself.
 Your private list stays hidden until you tap to show it, so nobody can peek over your shoulder.
 
