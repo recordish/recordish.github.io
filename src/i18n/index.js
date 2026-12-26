@@ -1,4 +1,4 @@
-// 화면 언어: 한국어(원문) · 영어 · 일본어 · 스페인어
+// 화면 언어: 한국어(원문) · 영어 · 일본어 · 스페인어 · 포르투갈어(브라질) · 인도네시아어
 // - 코드에는 한국어 문구를 그대로 쓰고 t('문구') 로 감쌉니다. 번역은 messages.js 에 있고, 없으면 한국어가 그대로 나옵니다
 // - 값 넣기: t('{0}개 있어요', 3) / 링크 등 화면 요소를 넣을 때: rich('{0}에 동의합니다', <a …/>)
 // - 같은 한국어인데 번역이 달라야 하면 '##설명' 을 붙입니다 ('수정##저장 버튼'). 화면에는 ## 앞부분만 나옵니다
@@ -11,6 +11,8 @@ export const LANGUAGES = [
   { value: 'en', label: 'English' },
   { value: 'ja', label: '日本語' },
   { value: 'es', label: 'Español' },
+  { value: 'pt', label: 'Português (Brasil)' },
+  { value: 'id', label: 'Bahasa Indonesia' },
 ]
 const KEY = 'recordish:lang'
 const supported = (code) => LANGUAGES.some((l) => l.value === code)
@@ -32,7 +34,7 @@ function deviceLanguage() {
 export const lang = savedLanguage() ?? deviceLanguage()
 document.documentElement.lang = lang
 
-const COLUMN = { en: 0, ja: 1, es: 2 }
+const COLUMN = { en: 0, ja: 1, es: 2, pt: 3, id: 4 }
 
 function translate(key) {
   const korean = key.split('##')[0]
