@@ -51,13 +51,15 @@ export default function MemoItem({ memo, now, onUpdate, onDelete, onReport, onBl
             {relativeTime(createdAt, now)}
           </time>
           {edited && <span className="edited">· 수정됨</span>}
+          {memo.pending && <span className="edited">· 올리기 대기 중</span>}
         </span>
         <span className="memo-actions">
           {!readOnly && (
             <MoreMenu
               label="메모 메뉴"
               items={[
-                { label: '수정', onSelect: () => setEditing(true) },
+                // 아직 서버에 없는 메모는 올라간 뒤에 수정할 수 있습니다
+                ...(memo.pending ? [] : [{ label: '수정', onSelect: () => setEditing(true) }]),
                 { label: '삭제', danger: true, onSelect: () => confirm('삭제할까요?') && onDelete(memo.id) },
               ]}
             />

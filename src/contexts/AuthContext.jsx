@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { subscribeAuth } from '../services/authService'
+import { flushQueue } from '../services/memoService'
+import { loadQueue } from '../services/offlineMemos'
 import { recordVisit } from '../services/profileService'
 
 const AuthContext = createContext({ user: null, loading: true, profile: null, setProfile: () => {} })
@@ -24,6 +26,26 @@ export function AuthProvider({ children }) {
       }),
     [],
   )
+
+  // 오프라인에서 한 추가·삭제를 올립니다: 앱을 열 때, 다시 연결될 때, 화면으로 돌아올 때, 켜 둔 동안 30초마다
+  // (올릴 것이 없으면 서버에 아무 요청도 하지 않음). 올린 뒤에는 목록 화면에 알립니다
+  useEffect(() => {
+    if (!user) return
+    const flush = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (await flushQueue(user)) window.dispatchEvent(new Event('recordish:synced'))
+    }
+    flush()
+    window.addEventListener('online', flush)
+    document.addEventListener('visibilitychange', flush)
+    // 서버가 거절한 변경만 남았으면 30초마다 되풀이하지 않습니다
+    const timer = setInterval(() => loadQueue(user.uid).some((o) => !o.error) && flush(), 30 * 1000)
+    return () => {
+      window.removeEventListener('online', flush)
+      document.removeEventListener('visibilitychange', flush)
+      clearInterval(timer)
+    }
+  }, [user])
 
   return <AuthContext.Provider value={{ user, loading, profile, setProfile }}>{children}</AuthContext.Provider>
 }

@@ -12,6 +12,7 @@
 //
 // 첫 화면을 빠르게 띄우려고 가벼운 Firestore Lite 를 씁니다 (자체 오프라인 저장·실시간 갱신 없음).
 // 비공개 메모는 받을 때마다 localStorage 에 사본을 두고, 인터넷이 끊기면 그 사본을 보여줍니다 (offlineMemos.js).
+// 인터넷이 끊겼을 때 한 비공개 메모 추가·삭제는 대기열에 넣었다가, 연결되면 flushQueue 가 서버에 올립니다.
 // 실시간 갱신(onSnapshot)이 필요해지면 'firebase/firestore' 로 되돌리면 됩니다.
 import {
   collection,
@@ -27,8 +28,8 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore/lite'
-import { db } from '../firebase/config'
-import { patchCopy, saveCopy } from './offlineMemos'
+import { auth, db } from '../firebase/config'
+import { loadCopy, loadQueue, patchCopy, putOp, removeOp, saveCopy, withPending } from './offlineMemos'
 import { getAuthorName, profileRef } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
@@ -120,17 +121,96 @@ async function syncAuthorName(user, memos) {
   )
 }
 
+// ---------- 오프라인 대기열 ----------
+// 서버에 닿지 못한 오류인지 (서버가 거절한 것과 구분)
+const isNetworkError = (e) =>
+  !navigator.onLine || e instanceof TypeError || ['unavailable', 'unknown', 'deadline-exceeded', 'auth/network-request-failed'].includes(e?.code)
+
+// 새 메모와 사용량을 함께 저장합니다
+async function commitNewMemo(user, id, { content, isPublic, createdAt }) {
+  const usage = await chargeUsage(user, charCount(content), isPublic ? 1 : 0)
+  const memo = { uid: user.uid, authorName: await authorNameOf(user), content, isPublic, createdAt, updatedAt: createdAt }
+  const batch = writeBatch(db)
+  batch.set(doc(memosCol(), id), memo)
+  if (usage) batch.set(usageRef(user.uid), usage)
+  await batch.commit()
+  if (!isPublic) patchCopy(user.uid, id, memo)
+}
+
+// 서버에 있는 내 메모. 없으면 null (보안 규칙은 없는 문서 읽기를 권한 오류로 돌려줍니다)
+async function getServerMemo(id) {
+  try {
+    const snap = await getDoc(doc(memosCol(), id))
+    return snap.exists() ? snap.data() : null
+  } catch (e) {
+    if (e.code === 'permission-denied') return null
+    throw e
+  }
+}
+
+async function sendOp(user, op) {
+  if (op.type === 'add') {
+    // 전에 보냈는데 응답만 못 받았을 수 있으니, 이미 있으면 다시 쓰지 않습니다
+    if (op.tried && (await getServerMemo(op.id))) return
+    putOp(user.uid, { ...op, tried: true })
+    await commitNewMemo(user, op.id, { content: op.content, isPublic: false, createdAt: op.createdAt })
+    return
+  }
+  // 오프라인에서 지운 뒤 다른 기기에서 고친 메모는 지우지 않고 남깁니다
+  const memo = await getServerMemo(op.id)
+  if (memo && memo.updatedAt === op.updatedAt) await deleteDoc(doc(memosCol(), op.id))
+  if (!memo || memo.updatedAt === op.updatedAt) patchCopy(user.uid, op.id, null)
+}
+
+async function runQueue(user) {
+  const done = new Set()
+  let changed = false
+  for (;;) {
+    // 올리는 동안 대기열이 바뀔 수 있어 매번 다시 읽습니다
+    const op = loadQueue(user.uid).find((o) => !done.has(`${o.type}:${o.id}`))
+    if (!op || auth.currentUser?.uid !== user.uid) return changed
+    done.add(`${op.type}:${op.id}`)
+    try {
+      await sendOp(user, op)
+      removeOp(user.uid, op)
+      changed = true
+    } catch (e) {
+      if (isNetworkError(e)) return changed // 다음에 연결되면 이어서
+      // 서버가 거절(하루 한도, 이용 제한 등): 글을 잃지 않게 남겨 두고 이유를 보여줍니다
+      const current = loadQueue(user.uid).find((o) => o.type === op.type && o.id === op.id)
+      if (current) putOp(user.uid, { ...current, error: e instanceof DailyLimitError ? e.message : '서버가 저장을 거절했어요.' })
+    }
+  }
+}
+
+// 대기 중인 추가·삭제를 서버에 올립니다. 동시에 여러 번 불러도(다른 탭 포함) 한 번에 하나만 돕니다.
+let flushing = null
+export function flushQueue(user) {
+  if (!isCloud(user) || !navigator.onLine || loadQueue(user.uid).length === 0) return Promise.resolve(false)
+  flushing ??= (navigator.locks ? navigator.locks.request('recordish-sync', () => runQueue(user)) : runQueue(user))
+    .catch((e) => {
+      console.warn('오프라인 변경을 올리지 못했습니다:', e)
+      return false
+    })
+    .finally(() => {
+      flushing = null
+    })
+  return flushing
+}
+
 // ---------- 공개 함수 ----------
 // 내 메모 중 공개(isPublic=true) 또는 비공개(false) 전부 (최신순)
 // uid·isPublic 같음 조건 두 개라 따로 색인이 필요 없습니다.
 export async function getMyMemos(user, isPublic) {
   if (isCloud(user)) {
+    if (!isPublic) await flushQueue(user)
     const snap = await getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic)))
     const memos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
     await syncAuthorName(user, memos)
     memos.sort(byNewest)
-    if (!isPublic) saveCopy(user.uid, memos)
-    return memos
+    if (isPublic) return memos
+    saveCopy(user.uid, memos)
+    return withPending(user.uid, memos)
   }
   if (db) return [] // Firebase 모드인데 로그인 전
   return readAll().filter((m) => m.isPublic === isPublic).sort(byNewest)
@@ -163,20 +243,15 @@ export async function createMemo(user, { content, isPublic = false }) {
   const now = Date.now()
   const id = crypto.randomUUID()
   if (isCloud(user)) {
-    const usage = await chargeUsage(user, charCount(content), isPublic ? 1 : 0)
-    const memo = {
-      uid: user.uid,
-      authorName: await authorNameOf(user),
-      content,
-      isPublic,
-      createdAt: now,
-      updatedAt: now,
+    const op = { type: 'add', id, content, createdAt: now }
+    if (!isPublic && !navigator.onLine) return putOp(user.uid, op)
+    try {
+      await commitNewMemo(user, id, { content, isPublic, createdAt: now })
+    } catch (e) {
+      // 공개 메모는 하루 한도와 규칙 동의를 서버에서 확인해야 해서 대기열에 넣지 않습니다
+      if (isPublic || !isNetworkError(e)) throw e
+      putOp(user.uid, { ...op, tried: true })
     }
-    const batch = writeBatch(db)
-    batch.set(doc(memosCol(), id), memo)
-    if (usage) batch.set(usageRef(user.uid), usage)
-    await batch.commit()
-    if (!isPublic) patchCopy(user.uid, id, memo)
     return
   }
   writeAll([{ id, content, isPublic, createdAt: now, updatedAt: now }, ...readAll()])
@@ -204,8 +279,23 @@ export async function updateMemo(user, id, { content, isPublic }) {
 
 export async function deleteMemo(user, id) {
   if (isCloud(user)) {
-    await deleteDoc(doc(memosCol(), id))
-    patchCopy(user.uid, id, null)
+    const waiting = loadQueue(user.uid).find((o) => o.type === 'add' && o.id === id)
+    if (waiting) {
+      // 아직 올리지 않은 메모는 대기열에서 빼면 끝. 보낸 적이 있으면 서버에 있을 수 있어 삭제도 예약합니다
+      if (waiting.tried) putOp(user.uid, { type: 'delete', id, updatedAt: waiting.createdAt })
+      removeOp(user.uid, waiting)
+      return
+    }
+    const copied = loadCopy(user.uid)?.memos.find((m) => m.id === id) // 비공개 메모만 있음
+    const op = copied && { type: 'delete', id, updatedAt: copied.updatedAt }
+    if (op && !navigator.onLine) return putOp(user.uid, op)
+    try {
+      await deleteDoc(doc(memosCol(), id))
+      patchCopy(user.uid, id, null)
+    } catch (e) {
+      if (!op || !isNetworkError(e)) throw e
+      putOp(user.uid, op)
+    }
     return
   }
   writeAll(readAll().filter((m) => m.id !== id))

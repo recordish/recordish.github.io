@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { friendlySaveError, OFFLINE_MESSAGE } from '../utils/updateCheck'
 import { useAuth } from '../contexts/AuthContext'
 import * as memoService from '../services/memoService'
-import { loadCopy } from '../services/offlineMemos'
+import { loadOffline } from '../services/offlineMemos'
 import * as safety from '../services/safetyService'
 
 // 화면별 메모 목록
@@ -19,8 +19,8 @@ export function useFeed(mode) {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
-  // 서버에서 못 받아 이 기기의 사본을 보여주는 중이면 사본을 저장한 시각, 아니면 null (나만보기만)
-  const [offlineAt, setOfflineAt] = useState(null)
+  // 서버에서 못 받아 이 기기의 사본을 보여주는 중이면 { savedAt }, 아니면 null (나만보기만)
+  const [offline, setOffline] = useState(null)
   // 전체 화면에서 숨길 것: 내가 차단한 사용자의 메모, 내가 신고한 메모
   const [filter, setFilter] = useState({ blockedUids: new Set(), reportedIds: new Set() })
 
@@ -41,34 +41,50 @@ export function useFeed(mode) {
     setNext(page.next)
     setPrivateMemos(mine)
     setError('')
-    setOfflineAt(null)
+    setOffline(null)
   }
-  const reload = async () => apply(await fetchFirst())
+  const failed = (e) => {
+    const local = mode === 'mine' && user ? loadOffline(user.uid) : null
+    if (local) {
+      setPrivateMemos(local.memos)
+      setOffline({ savedAt: local.savedAt })
+      setError('')
+    } else {
+      setError(navigator.onLine ? e.message : OFFLINE_MESSAGE)
+    }
+  }
+
+  // 가장 나중에 시작한 불러오기 결과만 화면에 씁니다 (먼저 시작한 것이 늦게 끝나 옛 목록으로 덮는 것 방지)
+  const latest = useRef(0)
+  const load = async () => {
+    const turn = ++latest.current
+    try {
+      const data = await fetchFirst()
+      if (turn === latest.current) apply(data)
+    } catch (e) {
+      if (turn === latest.current) failed(e)
+    } finally {
+      if (turn === latest.current) setLoading(false)
+    }
+  }
+  const loadRef = useRef(load)
+  useEffect(() => {
+    loadRef.current = load
+  })
 
   useEffect(() => {
-    let active = true
-    const load = () =>
-      fetchFirst()
-        .then((data) => active && apply(data))
-        .catch((e) => {
-          if (!active) return
-          const copy = mode === 'mine' && user ? loadCopy(user.uid) : null
-          if (copy) {
-            setPrivateMemos(copy.memos)
-            setOfflineAt(copy.savedAt)
-          } else {
-            setError(navigator.onLine ? e.message : OFFLINE_MESSAGE)
-          }
-        })
-        .finally(() => active && setLoading(false))
-    load()
-    // 인터넷이 다시 연결되면 최신 목록으로 바꿉니다
-    window.addEventListener('online', load)
+    const turns = latest
+    const refresh = () => loadRef.current()
+    refresh()
+    // 인터넷이 다시 연결되거나, 오프라인 변경을 서버에 올린 뒤에는 최신 목록으로 바꿉니다
+    window.addEventListener('online', refresh)
+    window.addEventListener('recordish:synced', refresh)
     return () => {
-      active = false
-      window.removeEventListener('online', load)
+      turns.current++ // 화면을 떠나면 진행 중인 결과는 버립니다
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('recordish:synced', refresh)
     }
-  }, [fetchFirst, mode, user])
+  }, [fetchFirst])
 
   const loadMore = useCallback(async () => {
     if (!next || loadingMore) return
@@ -100,12 +116,13 @@ export function useFeed(mode) {
   const run = async (action) => {
     try {
       await action()
-      await reload()
-      return true
     } catch (e) {
       alert(`저장하지 못했습니다.\n${friendlySaveError(e)}`)
       return false
     }
+    // 저장은 끝났으므로, 목록을 새로 못 받아도 실패로 알리지 않습니다
+    await load()
+    return true
   }
 
   return {
@@ -113,7 +130,7 @@ export function useFeed(mode) {
     loading,
     loadingMore,
     error,
-    offlineAt,
+    offline,
     hasMore: Boolean(next),
     loadMore,
     addMemo: (data) => run(() => memoService.createMemo(user, data)),

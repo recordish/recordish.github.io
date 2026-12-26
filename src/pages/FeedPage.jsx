@@ -22,13 +22,14 @@ const PAGES = {
 
 // mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
 export default function FeedPage({ mode }) {
-  const { memos, loading, loadingMore, error, offlineAt, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
+  const { memos, loading, loadingMore, error, offline, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
   const { user, loading: authLoading } = useAuth()
   const isGuest = isFirebaseConfigured && !authLoading && !user
   const canWrite = !isFirebaseConfigured || Boolean(user)
   const page = PAGES[mode]
   const navigate = useNavigate()
   const [dialog, ask] = useDialog()
+  const stuck = memos.find((m) => m.pendingError)
 
   // 공개 메모를 처음 쓸 때(공개로 새로 쓰기, 비공개→공개) 커뮤니티 규칙 동의를 한 번 받습니다
   const ensureTerms = async () => {
@@ -153,8 +154,13 @@ export default function FeedPage({ mode }) {
       {/* 화면 제목은 상단 아이콘·선택 버튼이 대신하므로 눈에 안 보이게(화면 읽기 프로그램에는 읽히게) 둡니다 */}
       <h2 className={page.subtabs || page.hideTitle ? 'sr-only' : 'page-title'}>{page.title}</h2>
       {error && <p className="error">메모를 불러오지 못했습니다: {error}</p>}
-      {offlineAt && (
-        <p className="notice">서버에 연결되지 않아 이 기기에 저장된 메모를 보여드려요. 읽기만 할 수 있어요. ({fullDateTime(offlineAt)} 기준)</p>
+      {offline ? (
+        <p className="notice">
+          서버에 연결되지 않아 이 기기에 저장된 메모를 보여드려요. 비공개 메모 추가와 삭제는 연결되면 자동으로 반영돼요.
+          {offline.savedAt && ` (${fullDateTime(offline.savedAt)} 기준)`}
+        </p>
+      ) : (
+        stuck && <p className="notice">아직 올리지 못한 메모가 있어요. 이 기기에만 저장되어 있어요. {stuck.pendingError}</p>
       )}
       {!revealed ? (
         <div className="more">

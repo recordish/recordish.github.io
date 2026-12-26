@@ -1,4 +1,4 @@
-// 비공개 메모의 오프라인 사본 (localStorage, 읽기 전용)
+// 비공개 메모의 오프라인 사본과, 오프라인에서 한 추가·삭제 대기열 (localStorage)
 // recordish:offline:{uid} = { savedAt, memos }
 // - 나만보기 목록을 서버에서 받을 때마다 통째로 새로 저장합니다
 // - 암호화하지 않은 사본이므로, 로그아웃·계정 삭제·로그인이 풀렸을 때 바로 지웁니다
@@ -45,4 +45,70 @@ export function clearCopies(keepUid = null) {
   } catch {
     // 저장소를 못 쓰면 지울 것도 없습니다
   }
+}
+
+// ---------- 아직 서버에 올리지 못한 변경 (비공개 메모 추가·삭제) ----------
+// recordish:queue:{uid} = [{ type: 'add', id, content, createdAt, tried?, error? } | { type: 'delete', id, updatedAt }]
+// - tried: 서버로 보낸 적이 있음 (응답만 못 받았을 수 있어, 다시 올리기 전에 이미 있는지 확인)
+// - 아직 저장되지 않은 글이므로 로그인이 저절로 풀렸을 때는 지우지 않고, 직접 로그아웃하거나 계정을 삭제할 때만 지웁니다
+const QUEUE = 'recordish:queue:'
+
+export function loadQueue(uid) {
+  try {
+    const queue = JSON.parse(localStorage.getItem(QUEUE + uid))
+    return Array.isArray(queue) ? queue : []
+  } catch {
+    return []
+  }
+}
+
+function writeQueue(uid, queue) {
+  try {
+    if (queue.length === 0) localStorage.removeItem(QUEUE + uid)
+    else localStorage.setItem(QUEUE + uid, JSON.stringify(queue))
+  } catch {
+    // 사본과 달리 실패를 알려야 합니다 (글이 사라지지 않게)
+    throw new Error('이 기기의 저장 공간이 부족해 저장하지 못했어요.')
+  }
+}
+
+const sameOp = (a, b) => a.type === b.type && a.id === b.id
+
+// 대기열에 넣습니다 (같은 변경이 있으면 바꿈)
+export function putOp(uid, op) {
+  const queue = loadQueue(uid)
+  writeQueue(uid, queue.some((o) => sameOp(o, op)) ? queue.map((o) => (sameOp(o, op) ? op : o)) : [...queue, op])
+}
+
+export function removeOp(uid, op) {
+  writeQueue(uid, loadQueue(uid).filter((o) => !sameOp(o, op)))
+}
+
+export function clearQueue(uid) {
+  try {
+    localStorage.removeItem(QUEUE + uid)
+  } catch {
+    // 무시
+  }
+}
+
+// 서버(또는 사본) 목록에 아직 올리지 못한 추가·삭제를 겹쳐서 보여줍니다
+export function withPending(uid, memos) {
+  const queue = loadQueue(uid)
+  if (queue.length === 0) return memos
+  const deleted = new Set(queue.filter((o) => o.type === 'delete').map((o) => o.id))
+  const known = new Set(memos.map((m) => m.id))
+  const added = queue
+    .filter((o) => o.type === 'add' && !known.has(o.id))
+    .map(({ id, content, createdAt, error }) => ({
+      id, uid, content, isPublic: false, createdAt, updatedAt: createdAt, pending: true, pendingError: error,
+    }))
+  return [...added, ...memos].filter((m) => !deleted.has(m.id))
+}
+
+// 서버에 연결되지 않을 때 보여줄 목록. 사본도 대기 중인 메모도 없으면 null
+export function loadOffline(uid) {
+  const copy = loadCopy(uid)
+  if (!copy && loadQueue(uid).length === 0) return null
+  return { savedAt: copy?.savedAt ?? null, memos: withPending(uid, copy?.memos ?? []) }
 }

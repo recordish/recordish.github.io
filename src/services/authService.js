@@ -22,7 +22,7 @@ import {
 import { doc, getDoc, increment, writeBatch } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
 import { deleteAllMyData } from './memoService'
-import { clearCopies } from './offlineMemos'
+import { clearCopies, clearQueue } from './offlineMemos'
 import { clearProfileCache } from './profileService'
 import { clearSafetyCache } from './safetyService'
 
@@ -154,6 +154,7 @@ export async function loginWithEmail(email, password) {
 
 export async function logout() {
   clearCopies()
+  if (auth?.currentUser) clearQueue(auth.currentUser.uid)
   clearProfileCache()
   clearSafetyCache()
   nativeGoogleLogout()
@@ -183,6 +184,7 @@ export async function deleteAccount() {
     await deleteUser(user)
   }
   clearCopies()
+  clearQueue(user.uid)
   clearProfileCache()
   clearSafetyCache()
   nativeGoogleLogout()

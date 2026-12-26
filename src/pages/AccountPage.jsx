@@ -4,6 +4,8 @@ import { useAuth } from '../contexts/AuthContext'
 import { checkAdmin } from '../services/adminService'
 import { deleteAccount, isEmailUser, logout } from '../services/authService'
 import { defaultName, NAME_MAX, updateName, validateName } from '../services/profileService'
+import { flushQueue } from '../services/memoService'
+import { loadQueue } from '../services/offlineMemos'
 import { getBlocked, unblockUser } from '../services/safetyService'
 import { fullDateTime } from '../utils/relativeTime'
 
@@ -78,6 +80,10 @@ export default function AccountPage() {
   }
 
   const handleLogout = async () => {
+    // 아직 올리지 못한 오프라인 변경은 로그아웃하면 사라지므로, 먼저 올려 보고 남으면 물어봅니다
+    await flushQueue(user)
+    const left = loadQueue(user.uid).length
+    if (left > 0 && !confirm(`아직 서버에 올리지 못한 메모 변경이 ${left}개 있어요.\n지금 로그아웃하면 사라집니다. 그래도 로그아웃할까요?`)) return
     await logout()
     navigate('/', { replace: true })
   }
