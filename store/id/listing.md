@@ -37,7 +37,7 @@ Tanpa tombol suka dan tanpa jumlah pengikut. Hanya catatan singkat dari orang la
 
 Tanpa iklan. Hanya catatan.
 
-Tersedia dalam bahasa Indonesia, Inggris, Jepang, Korea, Portugis, dan Spanyol.
+Tersedia dalam bahasa Indonesia, Inggris, Italia, Jepang, Jerman, Korea, Portugis, Spanyol, Swedia, dan Thai.
 ```
 
 ## 이미지

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#8ec96d" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Integritetspolicy · Recordish</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --text: #1f2328; --muted: #6b7280; --border: #e5e7eb; --link: #3d8526; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111318; --card: #1b1e25; --text: #e6e7ea; --muted: #9aa0aa; --border: #2c3039; --link: #9fd47f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.7;
+      font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h2 { font-size: 17px; margin: 28px 0 8px; }
+    p, li { font-size: 15px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: var(--bg); }
+    p, li, td { overflow-wrap: anywhere; }
+    a { color: var(--link); }
+    .back { display: inline-block; margin-bottom: 16px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Tillbaka till Recordish</a> · <a class="back" href="/terms.sv.html">Användarvillkor</a>
+    <nav aria-label="Language" style="font-size: 14px; margin-bottom: 16px;"><a href="/privacy.html" lang="ko" hreflang="ko">한국어</a> · <a href="/privacy.en.html" lang="en" hreflang="en">English</a> · <a href="/privacy.ja.html" lang="ja" hreflang="ja">日本語</a> · <a href="/privacy.es.html" lang="es" hreflang="es">Español</a> · <a href="/privacy.pt.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a> · <a href="/privacy.id.html" lang="id" hreflang="id">Bahasa Indonesia</a> · <a href="/privacy.de.html" lang="de" hreflang="de">Deutsch</a> · <a href="/privacy.it.html" lang="it" hreflang="it">Italiano</a> · <a href="/privacy.th.html" lang="th" hreflang="th">ไทย</a> · <strong>Svenska</strong></nav>
+    <article>
+      <h1>Integritetspolicy</h1>
+      <p class="meta">Gäller från den 3 januari 2027 (tidigare version: 13 november 2026)<br />Den här översättningen är endast avsedd som hjälp. Om den skiljer sig från det <a href="/privacy.html" lang="ko">koreanska originalet</a> gäller den koreanska versionen.</p>
+
+      <p>Recordish (”Tjänsten”) värnar om dina personuppgifter och behandlar bara det som behövs för att tillhandahålla Tjänsten. Policyn gäller både webbplatsen (https://recordishapp.com) och Android-appen (com.recordish.app).</p>
+
+      <h2>1. Uppgifter vi behandlar</h2>
+      <table>
+        <tr><th>Typ</th><th>Uppgifter</th><th>Hur de samlas in</th></tr>
+        <tr><td>Inloggningsuppgifter</td><td>Google-kontots e-postadress, namn, webbadress till profilbild, unikt användar-id, tidpunkt då du gick med, senaste inloggning</td><td>Samlas in automatiskt via Firebase Authentication när du loggar in med Google</td></tr>
+        <tr><td>Anteckningar</td><td>Anteckningens innehåll, om den är offentlig och när den skrevs eller redigerades</td><td>När du skriver eller redigerar en anteckning</td></tr>
+        <tr><td>Testarkonton</td><td>Om du gick med via en inbjudningskod: e-postadress, lösenord (lagras krypterat av Firebase; den som driver Tjänsten kan inte se det), inbjudningskoden som användes, tidpunkt då du gick med</td><td>När en testare registrerar sig med en inbjudningskod</td></tr>
+        <tr><td>Profil</td><td>Namnet du har valt (annars ett engelskt namn som tilldelas automatiskt)</td><td>När du byter namn på Min sida</td></tr>
+        <tr><td>Anmälningar och blockeringar</td><td>Anteckningar du har anmält med orsak och tidpunkt, användare du har blockerat (konto-id och visningsnamn), när du godkände reglerna för communityn</td><td>När du anmäler, blockerar eller skriver din första offentliga anteckning</td></tr>
+        <tr><td>Aktivitet</td><td>Tidpunkt då du gick med, antal skrivna tecken och offentliga anteckningar per dag (dagssummor), antal besök, tidpunkt för senaste och föregående besök</td><td>Registreras automatiskt när du skriver eller redigerar anteckningar och öppnar appen</td></tr>
+      </table>
+      <p>Vi använder inga annons- eller analysverktyg och har inte åtkomst till enhetsinformation som plats, kontakter eller foton.</p>
+
+      <h2>2. Varför vi använder uppgifterna</h2>
+      <ul>
+        <li>Logga in dig och verifiera din identitet</li>
+        <li>Spara, redigera, ta bort och visa anteckningar</li>
+        <li>Visa författaren till offentliga anteckningar (namnet du har valt eller det automatiska engelska namnet)</li>
+        <li>Visa när du gick med, senaste besök och antal besök på Min sida</li>
+        <li>Granska anmälda anteckningar, ta bort anteckningar som bryter mot reglerna, begränsa konton och dölja anteckningar från blockerade användare</li>
+        <li>Låta den som driver Tjänsten se nya registreringar och användning (namn, datum då du gick med, registreringsmetod, antal besök, tidpunkt för senaste besök)</li>
+        <li>Förhindra missbruk av Tjänsten</li>
+      </ul>
+
+      <h2>3. Vad andra kan se</h2>
+      <p>Alla, även personer som inte är inloggade, kan se anteckningar som du markerar som <strong>offentliga</strong>. Det enda som visas är <strong>anteckningens innehåll, författarens namn (namnet du har valt eller ett automatiskt engelskt namn som Running Wolf) och tidpunkten för redigering</strong>. Om du byter namn ändras det även på offentliga anteckningar som du redan har skrivit. Bara du och den som driver Tjänsten kan se antalet besök och tidpunkterna för dem. Google-kontots e-postadress och namn visas inte för andra användare. Den andra personen får inte veta att du har anmält eller blockerat den. Bara författaren kan se <strong>privata</strong> anteckningar.</p>
+
+      <h2>4. Hur länge vi sparar uppgifterna</h2>
+      <p>Vi sparar personuppgifter <strong>tills du tar bort ditt konto</strong> och tar sedan bort dem utan dröjsmål. Anteckningar som du själv tar bort raderas direkt.</p>
+
+      <h2>5. Behandling hos tredje part och överföring till andra länder</h2>
+      <p>Tjänsten använder Googles molntjänst (Firebase) för datalagring och inloggning, så personuppgifter kan överföras till andra länder.</p>
+      <table>
+        <tr><th>Mottagare</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
+        <tr><th>Länder</th><td>USA och andra länder där Google har datacenter</td></tr>
+        <tr><th>Uppgifter som överförs</th><td>Allt som anges i avsnitt 1</td></tr>
+        <tr><th>När och hur</th><td>Skickas via nätverket när du använder Tjänsten</td></tr>
+        <tr><th>Lagringstid</th><td>Tills du tar bort ditt konto</td></tr>
+      </table>
+      <p>Vi lämnar inte ut personuppgifter till någon annan tredje part utan ditt samtycke, om inte lagen kräver det.</p>
+
+      <h2 id="delete">6. Så tar du bort ditt konto och dina uppgifter</h2>
+      <p><strong>Ta bort själv i appen eller på webbplatsen:</strong></p>
+      <ol>
+        <li>Logga in på Recordish.</li>
+        <li>Tryck på <strong>personikonen</strong> längst upp till höger för att öppna <strong>Min sida</strong>.</li>
+        <li>Tryck på <strong>Ta bort konto</strong> längst ned och bekräfta.</li>
+      </ol>
+      <p>När du tar bort kontot raderas <strong>alla offentliga och privata anteckningar, ditt namn och dina besöksuppgifter, dagssummor för tecken och offentliga anteckningar, uppgifter om anmälningar och blockeringar, ditt godkännande av reglerna, uppgifter om registrering via inbjudan och ditt inloggningskonto</strong> direkt och permanent. Inget sparas.</p>
+      <p><strong>Om du inte kommer åt appen:</strong> Mejla kontakten nedan och ange e-postadressen till Google-kontot som du loggade in med. Vi behandlar din begäran när vi har verifierat din identitet.</p>
+
+      <h2>7. Dina rättigheter</h2>
+      <p>Du kan när som helst se, redigera och ta bort dina anteckningar, se ditt namn och din aktivitet på Min sida och radera alla dina personuppgifter genom att ta bort kontot. Använd kontakten nedan för andra önskemål om tillgång, rättelse eller stoppad behandling av dina uppgifter.</p>
+
+      <h2>8. Lagring i webbläsaren</h2>
+      <p>Vi använder webbläsarens (appens) lagring för att hålla dig inloggad och sparar appfiler på enheten så att sidor läses in snabbare. Vi sparar också en kopia av dina privata anteckningar på den här enheten så att du kan läsa dem offline. Privata anteckningar som du lägger till eller tar bort offline sparas på enheten och förs över till servern när du är ansluten igen. När du loggar ut eller tar bort kontot raderas de från enheten. Logga ut när du är klar om du använder en delad enhet. Vi använder inte kakor för spårning eller reklam.</p>
+
+      <h2>9. Barn</h2>
+      <p>Tjänsten är inte avsedd för barn under 14 år, och vi samlar inte medvetet in deras personuppgifter.</p>
+
+      <h2>10. Kontakt</h2>
+      <p>Ansvarig för integritetsfrågor: den som driver Recordish<br />
+        E-post: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
+
+      <h2>11. Ändringar av policyn</h2>
+      <p>Om policyn ändras meddelar vi det på den här sidan minst 7 dagar innan ändringen börjar gälla.</p>
+    </article>
+  </main>
+</body>
+</html>

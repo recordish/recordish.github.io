@@ -37,7 +37,7 @@ No likes, no follower counts, no endless feed to keep up with. Just a calm strea
 
 No ads. Just notes.
 
-Available in English, Indonesian, Japanese, Korean, Portuguese, and Spanish.
+Available in English, German, Indonesian, Italian, Japanese, Korean, Portuguese, Spanish, Swedish, and Thai.
 ```
 
 ## Images

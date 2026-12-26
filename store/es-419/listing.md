@@ -38,7 +38,7 @@ Sin «me gusta» ni número de seguidores. Solo notas breves de otras personas, 
 
 Sin anuncios. Solo notas.
 
-Disponible en español, inglés, japonés, coreano, portugués e indonesio.
+Disponible en español, alemán, coreano, indonesio, inglés, italiano, japonés, portugués, sueco y tailandés.
 ```
 
 ## 이미지

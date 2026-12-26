@@ -37,7 +37,7 @@ Sem curtidas nem número de seguidores. Só notas curtas de outras pessoas, para
 
 Sem anúncios. Só notas.
 
-Disponível em português, coreano, espanhol, indonésio, inglês e japonês.
+Disponível em português, alemão, coreano, espanhol, indonésio, inglês, italiano, japonês, sueco e tailandês.
 ```
 
 ## 이미지
