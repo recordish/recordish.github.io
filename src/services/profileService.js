@@ -6,6 +6,7 @@
 import { collection, doc, getDoc, getDocs, query, setDoc, where, writeBatch } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
 import { natureName } from '../utils/defaultName'
+import { t } from '../i18n'
 
 export const NAME_MAX = 20
 const profileRef = (uid) => doc(db, 'profiles', uid)
@@ -75,9 +76,9 @@ export async function recordVisit(user) {
 // 이름 확인: 앞뒤 공백 제거, 1~20자, 줄바꿈 불가
 export function validateName(raw) {
   const name = raw.trim()
-  if (!name) return { error: '이름을 입력해 주세요.' }
-  if (/[\r\n]/.test(name)) return { error: '이름에 줄바꿈은 쓸 수 없어요.' }
-  if (name.length > NAME_MAX) return { error: `이름은 ${NAME_MAX}자까지 쓸 수 있어요.` }
+  if (!name) return { error: t('이름을 입력해 주세요.') }
+  if (/[\r\n]/.test(name)) return { error: t('이름에 줄바꿈은 쓸 수 없어요.') }
+  if (name.length > NAME_MAX) return { error: t('이름은 {0}자까지 쓸 수 있어요.', NAME_MAX) }
   return { name }
 }
 

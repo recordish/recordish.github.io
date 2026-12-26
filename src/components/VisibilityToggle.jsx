@@ -1,4 +1,6 @@
 // 비공개(기본) / 공개 선택 버튼 (아이콘은 글자색을 따라감: 고르면 흰색, 아니면 포인트 색)
+import { t } from '../i18n'
+
 const LockIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -14,12 +16,12 @@ const GlobeIcon = () => (
 
 export default function VisibilityToggle({ isPublic, onChange, disabled = false }) {
   return (
-    <div className="visibility" role="radiogroup" aria-label="공개 범위">
+    <div className="visibility" role="radiogroup" aria-label={t('공개 범위')}>
       <button type="button" role="radio" aria-checked={!isPublic} className={!isPublic ? 'on' : ''} disabled={disabled} onClick={() => onChange(false)}>
-        <LockIcon /> 비공개
+        <LockIcon /> {t('비공개')}
       </button>
       <button type="button" role="radio" aria-checked={isPublic} className={isPublic ? 'on' : ''} disabled={disabled} onClick={() => onChange(true)}>
-        <GlobeIcon /> 공개
+        <GlobeIcon /> {t('공개')}
       </button>
     </div>
   )

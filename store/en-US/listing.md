@@ -37,7 +37,7 @@ No likes, no follower counts, no endless feed to keep up with. Just a calm strea
 
 No ads. Just notes.
 
-Note: the app's menus and buttons are currently in Korean.
+Available in English, Japanese, Korean, and Spanish.
 ```
 
 ## Images

@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { t } from '../i18n'
 
 const LINES = 3
-const MORE = '더보기'
+const MORE = t('더보기')
 
 // 메모 본문: 3줄이 넘으면 3번째 줄이 "…글자 … 더보기"로 자연스럽게 끝나도록 글자 단위로 잘라 보여주고,
 // 펼치면 마지막 줄 끝에 "접기"를 붙입니다. 화면 폭이 바뀌면 다시 계산합니다.
@@ -62,7 +63,7 @@ export default function MemoContent({ content }) {
         {cut !== null && expanded && (
           <>
             {' '}
-            <button type="button" className="inline-toggle" aria-expanded="true" onClick={toggle}>접기</button>
+            <button type="button" className="inline-toggle" aria-expanded="true" onClick={toggle}>{t('접기')}</button>
           </>
         )}
       </p>

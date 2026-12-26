@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { t } from '../i18n'
 
 // 점 세 개(⋮) 버튼을 누르면 펼쳐지는 메뉴
 // items: [{ label, onSelect, danger? }]
 // - 메뉴 밖을 누르거나 Esc 를 누르면 닫힙니다
 // - 키보드: ↑/↓ 로 이동, Enter 로 선택
-export default function MoreMenu({ items, label = '더보기' }) {
+export default function MoreMenu({ items, label = t('더보기') }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const buttonRef = useRef(null)

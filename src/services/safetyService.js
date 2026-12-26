@@ -4,13 +4,14 @@
 // - banned/{uid}  ← 운영자가 콘솔에서 만들면 그 계정은 글쓰기가 막힘 (firestore.rules 의 isMember)
 import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
+import { t } from '../i18n'
 
 export const REPORT_REASONS = [
-  { value: 'spam', label: '스팸·광고' },
-  { value: 'abuse', label: '욕설·혐오·괴롭힘' },
-  { value: 'sexual', label: '성적인 내용' },
-  { value: 'privacy', label: '개인정보 노출' },
-  { value: 'other', label: '기타' },
+  { value: 'spam', label: t('스팸·광고') },
+  { value: 'abuse', label: t('욕설·혐오·괴롭힘') },
+  { value: 'sexual', label: t('성적인 내용') },
+  { value: 'privacy', label: t('개인정보 노출') },
+  { value: 'other', label: t('기타') },
 ]
 
 const isCloud = (user) => Boolean(db && user)
@@ -43,7 +44,7 @@ export async function getBlocked(user) {
 export async function blockUser(user, { uid, name }) {
   const blocked = await getBlocked(user)
   if (blocked.some((b) => b.uid === uid)) return blocked
-  if (blocked.length >= 200) throw new Error('차단은 200명까지 할 수 있어요. 마이페이지에서 정리해 주세요.')
+  if (blocked.length >= 200) throw new Error(t('차단은 200명까지 할 수 있어요. 마이페이지에서 정리해 주세요.'))
   return (await savePrefs(user, { blocked: [...blocked, { uid, name: name || '' }] })).blocked
 }
 

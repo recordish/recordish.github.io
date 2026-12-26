@@ -4,6 +4,7 @@
 // - 암호화하지 않은 사본이므로, 로그아웃·계정 삭제·로그인이 풀렸을 때 바로 지웁니다
 // - 저장 공간이 없거나 막혀 있어도 앱은 그대로 동작합니다 (오프라인 읽기만 안 됨)
 import { auth } from '../firebase/config'
+import { t } from '../i18n'
 
 const PREFIX = 'recordish:offline:'
 
@@ -68,7 +69,7 @@ function writeQueue(uid, queue) {
     else localStorage.setItem(QUEUE + uid, JSON.stringify(queue))
   } catch {
     // 사본과 달리 실패를 알려야 합니다 (글이 사라지지 않게)
-    throw new Error('이 기기의 저장 공간이 부족해 저장하지 못했어요.')
+    throw new Error(t('이 기기의 저장 공간이 부족해 저장하지 못했어요.'))
   }
 }
 

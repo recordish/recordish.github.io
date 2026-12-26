@@ -33,6 +33,7 @@ import { loadCopy, loadQueue, patchCopy, putOp, removeOp, saveCopy, withPending 
 import { getAuthorName, profileRef } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
+import { t } from '../i18n'
 
 export const PAGE_SIZE = 20
 
@@ -98,11 +99,11 @@ async function chargeUsage(user, addedChars, addedPubs) {
   if (chars === 0 && addedPubs === 0) return null
   const used = await getUsedToday(user)
   if (used.pubs + addedPubs > DAILY_PUBLIC_LIMIT) {
-    throw new DailyLimitError(`공개메모는 하루에 ${DAILY_PUBLIC_LIMIT}개까지만 작성가능합니다`)
+    throw new DailyLimitError(t('공개메모는 하루에 {0}개까지만 작성가능합니다', DAILY_PUBLIC_LIMIT))
   }
   if (used.chars + chars > DAILY_CHAR_LIMIT) {
     // 하루 글자 한도는 사용자에게 숫자나 존재를 밝히지 않습니다 (남용 방지용 내부 제한)
-    throw new DailyLimitError('지금은 이 메모를 저장할 수 없어요. 나중에 다시 시도해 주세요.')
+    throw new DailyLimitError(t('지금은 이 메모를 저장할 수 없어요. 나중에 다시 시도해 주세요.'))
   }
   return { day: todayKey(), chars: used.chars + chars, pubs: used.pubs + addedPubs }
 }
@@ -178,7 +179,7 @@ async function runQueue(user) {
       if (isNetworkError(e)) return changed // 다음에 연결되면 이어서
       // 서버가 거절(하루 한도, 이용 제한 등): 글을 잃지 않게 남겨 두고 이유를 보여줍니다
       const current = loadQueue(user.uid).find((o) => o.type === op.type && o.id === op.id)
-      if (current) putOp(user.uid, { ...current, error: e instanceof DailyLimitError ? e.message : '서버가 저장을 거절했어요.' })
+      if (current) putOp(user.uid, { ...current, error: e instanceof DailyLimitError ? e.message : t('서버가 저장을 거절했어요.') })
     }
   }
 }

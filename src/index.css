@@ -78,7 +78,7 @@ a { color: var(--primary-text); text-decoration: none; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); }
 .info-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; }
 .info-list dt { color: var(--muted); }
-.info-list dd { margin: 0; word-break: break-all; }
+.info-list dd { margin: 0; overflow-wrap: anywhere; }
 .name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .name-value { font-size: 16px; word-break: break-all; }
 .name-actions { margin-left: auto; display: flex; gap: 8px; }
@@ -253,3 +253,6 @@ button.danger { color: var(--danger); }
 /* 관리자 페이지 (#/admin) */
 .admin-note { margin-top: 10px; }
 .admin-new { margin-left: 8px; font-weight: 400; color: var(--primary-text); border-color: var(--primary-text); }
+
+/* 화면 언어 고르기 */
+.language-select { font: inherit; font-size: 16px; max-width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); }
