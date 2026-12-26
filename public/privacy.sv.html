@@ -47,6 +47,7 @@
         <tr><td>Profil</td><td>Namnet du har valt (annars ett engelskt namn som tilldelas automatiskt)</td><td>När du byter namn på Min sida</td></tr>
         <tr><td>Anmälningar och blockeringar</td><td>Anteckningar du har anmält med orsak och tidpunkt, användare du har blockerat (konto-id och visningsnamn), när du godkände reglerna för communityn</td><td>När du anmäler, blockerar eller skriver din första offentliga anteckning</td></tr>
         <tr><td>Aktivitet</td><td>Tidpunkt då du gick med, antal skrivna tecken och offentliga anteckningar per dag (dagssummor), antal besök, tidpunkt för senaste och föregående besök</td><td>Registreras automatiskt när du skriver eller redigerar anteckningar och öppnar appen</td></tr>
+        <tr><td>Åtkomstloggar</td><td>IP-adress, information om webbläsare och enhet (user agent)</td><td>Registreras automatiskt av säkerhetsskäl av GitHub (webbhotell) och Google Firebase (inloggning) när du besöker webbplatsen eller loggar in</td></tr>
       </table>
       <p>Vi använder inga annons- eller analysverktyg och har inte åtkomst till enhetsinformation som plats, kontakter eller foton.</p>
 
@@ -59,22 +60,30 @@
         <li>Granska anmälda anteckningar, ta bort anteckningar som bryter mot reglerna, begränsa konton och dölja anteckningar från blockerade användare</li>
         <li>Låta den som driver Tjänsten se nya registreringar och användning (namn, datum då du gick med, registreringsmetod, antal besök, tidpunkt för senaste besök)</li>
         <li>Förhindra missbruk av Tjänsten</li>
+        <li>Säkerhet, för att förhindra onormal åtkomst och missbruk av inloggningen</li>
       </ul>
 
       <h2>3. Vad andra kan se</h2>
-      <p>Alla, även personer som inte är inloggade, kan se anteckningar som du markerar som <strong>offentliga</strong>. Det enda som visas är <strong>anteckningens innehåll, författarens namn (namnet du har valt eller ett automatiskt engelskt namn som Running Wolf) och tidpunkten för redigering</strong>. Om du byter namn ändras det även på offentliga anteckningar som du redan har skrivit. Bara du och den som driver Tjänsten kan se antalet besök och tidpunkterna för dem. Google-kontots e-postadress och namn visas inte för andra användare. Den andra personen får inte veta att du har anmält eller blockerat den. Bara författaren kan se <strong>privata</strong> anteckningar.</p>
+      <p>Alla, även personer som inte är inloggade, kan se anteckningar som du markerar som <strong>offentliga</strong>. Det enda som visas är <strong>anteckningens innehåll, författarens namn (namnet du har valt eller ett automatiskt engelskt namn som Running Wolf) och tidpunkten för redigering</strong>. Om du byter namn ändras det även på offentliga anteckningar som du redan har skrivit. Bara du och den som driver Tjänsten kan se antalet besök och tidpunkterna för dem. Google-kontots e-postadress och namn visas inte för andra användare. Den andra personen får inte veta att du har anmält eller blockerat den. <strong>Privata</strong> anteckningar visas inte för andra användare. Den som driver Tjänsten har administratörsbehörighet i systemet och skulle tekniskt kunna komma åt dem, men läser dem inte om det inte är absolut nödvändigt, till exempel för att åtgärda ett fel eller uppfylla en rättslig skyldighet.</p>
 
       <h2>4. Hur länge vi sparar uppgifterna</h2>
       <p>Vi sparar personuppgifter <strong>tills du tar bort ditt konto</strong> och tar sedan bort dem utan dröjsmål. Anteckningar som du själv tar bort raderas direkt.</p>
+      <p>Följande kan dock finnas kvar en tid efter att du har tagit bort en anteckning eller ditt konto:</p>
+      <ul>
+        <li>Kopior i Googles system och säkerhetskopior: raderas inom högst 180 dagar enligt Googles raderingsprocess.</li>
+        <li>IP-adresser som registreras när du loggar in: sparas av Google i några veckor.</li>
+        <li>IP-adresser som registreras när du besöker webbplatsen: sparas av GitHub enligt företagets egen säkerhetspolicy.</li>
+        <li>Andra användares anmälningar om dig, ditt konto-id och visningsnamn i andra användares blockeringslistor samt uppgifter om begränsningar på grund av regelbrott: sparas så länge det behövs för att hantera anmälningar och förhindra missbruk. Uppgifter i en blockeringslista tas bort när den som blockerade dig häver blockeringen eller tar bort sitt konto.</li>
+      </ul>
 
       <h2>5. Behandling hos tredje part och överföring till andra länder</h2>
-      <p>Tjänsten använder Googles molntjänst (Firebase) för datalagring och inloggning, så personuppgifter kan överföras till andra länder.</p>
+      <p>Tjänsten använder Googles molntjänst (Firebase) för datalagring och inloggning, så personuppgifter kan överföras till andra länder. Webbplatsen tillhandahålls via GitHubs webbhotell (GitHub Pages).</p>
       <table>
-        <tr><th>Mottagare</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Länder</th><td>USA och andra länder där Google har datacenter</td></tr>
-        <tr><th>Uppgifter som överförs</th><td>Allt som anges i avsnitt 1</td></tr>
+        <tr><th>Mottagare</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, webbhotell)</td></tr>
+        <tr><th>Länder</th><td>USA och andra länder där Google och GitHub har datacenter. Inloggningsuppgifter behandlas i USA.</td></tr>
+        <tr><th>Uppgifter som överförs</th><td>Google: allt som anges i avsnitt 1<br />GitHub: åtkomstloggar för webbplatsen, till exempel IP-adresser</td></tr>
         <tr><th>När och hur</th><td>Skickas via nätverket när du använder Tjänsten</td></tr>
-        <tr><th>Lagringstid</th><td>Tills du tar bort ditt konto</td></tr>
+        <tr><th>Lagringstid</th><td>Tills du tar bort ditt konto (med undantagen i avsnitt 4)</td></tr>
       </table>
       <p>Vi lämnar inte ut personuppgifter till någon annan tredje part utan ditt samtycke, om inte lagen kräver det.</p>
 
@@ -85,7 +94,7 @@
         <li>Tryck på <strong>personikonen</strong> längst upp till höger för att öppna <strong>Min sida</strong>.</li>
         <li>Tryck på <strong>Ta bort konto</strong> längst ned och bekräfta.</li>
       </ol>
-      <p>När du tar bort kontot raderas <strong>alla offentliga och privata anteckningar, ditt namn och dina besöksuppgifter, dagssummor för tecken och offentliga anteckningar, uppgifter om anmälningar och blockeringar, ditt godkännande av reglerna, uppgifter om registrering via inbjudan och ditt inloggningskonto</strong> direkt och permanent. Inget sparas.</p>
+      <p>När du tar bort kontot raderas <strong>alla offentliga och privata anteckningar, ditt namn och dina besöksuppgifter, dagssummor för tecken och offentliga anteckningar, uppgifter om anmälningar och blockeringar, ditt godkännande av reglerna, uppgifter om registrering via inbjudan och ditt inloggningskonto</strong> direkt och permanent. Säkerhetskopior, åtkomstloggar och andra användares anmälningar och blockeringar som beskrivs i avsnitt 4 kan finnas kvar en tid.</p>
       <p><strong>Om du inte kommer åt appen:</strong> Mejla kontakten nedan och ange e-postadressen till Google-kontot som du loggade in med. Vi behandlar din begäran när vi har verifierat din identitet.</p>
 
       <h2>7. Dina rättigheter</h2>

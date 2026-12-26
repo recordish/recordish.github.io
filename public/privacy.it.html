@@ -47,6 +47,7 @@
         <tr><td>Profilo</td><td>Il nome che hai scelto (altrimenti un nome in inglese assegnato automaticamente)</td><td>Quando cambi nome in La mia pagina</td></tr>
         <tr><td>Segnalazioni e blocchi</td><td>Note che hai segnalato, con motivo e orario; utenti che hai bloccato (ID account e nome visualizzato); quando hai accettato le regole della community</td><td>Quando segnali, blocchi o scrivi la tua prima nota pubblica</td></tr>
         <tr><td>Attività</td><td>Data e ora di iscrizione, caratteri scritti e note pubbliche al giorno (totali giornalieri), numero di visite, orari dell’ultima visita e della precedente</td><td>Registrati automaticamente quando scrivi o modifichi note e apri l’app</td></tr>
+        <tr><td>Registri di accesso</td><td>Indirizzo IP, informazioni su browser e dispositivo (user agent)</td><td>Registrati automaticamente per sicurezza da GitHub (hosting del sito web) e Google Firebase (accesso) quando visiti il sito web o accedi</td></tr>
       </table>
       <p>Non usiamo strumenti pubblicitari o di analisi e non accediamo a informazioni del dispositivo come posizione, contatti o foto.</p>
 
@@ -59,22 +60,30 @@
         <li>Esaminare le note segnalate, rimuovere quelle che violano le regole, limitare gli account e nascondere le note degli utenti bloccati</li>
         <li>Permettere al gestore di controllare le nuove iscrizioni e l’utilizzo (nome, data di iscrizione, metodo di registrazione, numero di visite, orario dell’ultima visita)</li>
         <li>Prevenire gli abusi del Servizio</li>
+        <li>Sicurezza, per prevenire accessi anomali e abusi dell’accesso</li>
       </ul>
 
       <h2>3. Informazioni visibili agli altri</h2>
-      <p>Chiunque, anche senza accedere, può vedere le note che contrassegni come <strong>pubbliche</strong>. Insieme alla nota vengono mostrati solo <strong>il contenuto, il nome dell’autore (il nome che hai scelto o un nome automatico in inglese come Running Wolf) e l’orario di modifica</strong>. Se cambi nome, cambia anche nelle note pubbliche già scritte. Solo tu e il gestore del Servizio potete vedere il numero e gli orari delle tue visite. L’email e il nome del tuo Account Google non vengono mostrati agli altri utenti. L’altra persona non viene avvisata se la segnali o la blocchi. Solo l’autore può vedere le note <strong>private</strong>.</p>
+      <p>Chiunque, anche senza accedere, può vedere le note che contrassegni come <strong>pubbliche</strong>. Insieme alla nota vengono mostrati solo <strong>il contenuto, il nome dell’autore (il nome che hai scelto o un nome automatico in inglese come Running Wolf) e l’orario di modifica</strong>. Se cambi nome, cambia anche nelle note pubbliche già scritte. Solo tu e il gestore del Servizio potete vedere il numero e gli orari delle tue visite. L’email e il nome del tuo Account Google non vengono mostrati agli altri utenti. L’altra persona non viene avvisata se la segnali o la blocchi. Le note <strong>private</strong> non sono visibili agli altri utenti. Il gestore ha i permessi di amministrazione del sistema e tecnicamente potrebbe accedervi, ma non le consulta se non quando è strettamente necessario, ad esempio per risolvere un guasto o adempiere a un obbligo di legge.</p>
 
       <h2>4. Per quanto tempo li conserviamo</h2>
       <p>Conserviamo i dati personali <strong>finché non elimini il tuo account</strong>, poi li eliminiamo senza ritardo. Le note che elimini tu vengono cancellate subito.</p>
+      <p>Tuttavia, i dati seguenti possono restare per un certo periodo dopo che elimini una nota o l’account:</p>
+      <ul>
+        <li>Copie nei sistemi e nei backup di Google: cancellate entro un massimo di 180 giorni secondo la procedura di eliminazione di Google.</li>
+        <li>Indirizzi IP registrati quando accedi: Google li conserva per alcune settimane.</li>
+        <li>Indirizzi IP registrati quando visiti il sito web: GitHub li conserva secondo la propria politica di sicurezza.</li>
+        <li>Segnalazioni di altri utenti su di te, il tuo ID account e nome visualizzato negli elenchi di blocco di altri utenti e registrazioni di limitazioni per violazione delle regole: conservati finché servono a gestire le segnalazioni e prevenire gli abusi. I dati negli elenchi di blocco vengono eliminati quando chi ti ha bloccato ti sblocca o elimina il proprio account.</li>
+      </ul>
 
       <h2>5. Trattamento da parte di terzi e trasferimento internazionale</h2>
-      <p>Il Servizio usa il servizio cloud di Google (Firebase) per l’archiviazione dei dati e l’accesso, quindi i dati personali possono essere trasferiti in altri Paesi.</p>
+      <p>Il Servizio usa il servizio cloud di Google (Firebase) per l’archiviazione dei dati e l’accesso, quindi i dati personali possono essere trasferiti in altri Paesi. Il sito web è fornito tramite il servizio di hosting di GitHub (GitHub Pages).</p>
       <table>
-        <tr><th>Destinatario</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Paesi</th><td>Stati Uniti e altri Paesi in cui Google ha data center</td></tr>
-        <tr><th>Dati trasferiti</th><td>Tutti quelli elencati nella sezione 1</td></tr>
+        <tr><th>Destinatario</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, hosting del sito web)</td></tr>
+        <tr><th>Paesi</th><td>Stati Uniti e altri Paesi in cui Google e GitHub hanno data center. I dati di accesso sono trattati negli Stati Uniti.</td></tr>
+        <tr><th>Dati trasferiti</th><td>Google: tutti quelli elencati nella sezione 1<br />GitHub: registri di accesso al sito web, come gli indirizzi IP</td></tr>
         <tr><th>Quando e come</th><td>Inviati tramite la rete quando usi il Servizio</td></tr>
-        <tr><th>Conservazione</th><td>Finché non elimini il tuo account</td></tr>
+        <tr><th>Conservazione</th><td>Finché non elimini il tuo account (con le eccezioni della sezione 4)</td></tr>
       </table>
       <p>Non forniamo dati personali ad altri terzi senza il tuo consenso, salvo quando richiesto dalla legge.</p>
 
@@ -85,7 +94,7 @@
         <li>Tocca l’<strong>icona della persona</strong> in alto a destra per aprire <strong>La mia pagina</strong>.</li>
         <li>Tocca <strong>Elimina account</strong> in fondo e conferma.</li>
       </ol>
-      <p>Eliminando l’account vengono cancellati subito e in modo permanente <strong>tutte le note pubbliche e private, il tuo nome e i dati delle visite, i totali giornalieri di caratteri e note pubbliche, le segnalazioni e i blocchi, la tua accettazione delle regole, i dati di registrazione con invito e il tuo account di accesso</strong>. Non viene conservato nulla.</p>
+      <p>Eliminando l’account vengono cancellati subito e in modo permanente <strong>tutte le note pubbliche e private, il tuo nome e i dati delle visite, i totali giornalieri di caratteri e note pubbliche, le segnalazioni e i blocchi, la tua accettazione delle regole, i dati di registrazione con invito e il tuo account di accesso</strong>. Le copie di backup, i registri di accesso e le segnalazioni e i blocchi di altri utenti descritti nella sezione 4 possono restare per un certo periodo.</p>
       <p><strong>Se non riesci ad accedere all’app:</strong> scrivi all’indirizzo qui sotto indicando l’email dell’Account Google che usavi per accedere. Gestiremo la richiesta dopo aver verificato la tua identità.</p>
 
       <h2>7. I tuoi diritti</h2>

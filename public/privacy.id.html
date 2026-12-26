@@ -47,6 +47,7 @@
         <tr><td>Profil</td><td>Nama yang Anda pilih (jika tidak, nama bahasa Inggris yang diberikan otomatis)</td><td>Saat Anda mengubah nama di Halaman saya</td></tr>
         <tr><td>Laporan dan blokir</td><td>Catatan yang Anda laporkan beserta alasan dan waktunya, pengguna yang Anda blokir (ID akun dan nama tampilan), waktu Anda menyetujui aturan komunitas</td><td>Saat Anda melaporkan, memblokir, atau menulis catatan publik pertama</td></tr>
         <tr><td>Aktivitas</td><td>Waktu bergabung, jumlah karakter yang ditulis dan catatan publik per hari (total harian), jumlah kunjungan, waktu kunjungan terbaru dan sebelumnya</td><td>Dicatat otomatis saat Anda menulis atau mengedit catatan dan membuka aplikasi</td></tr>
+        <tr><td>Log akses</td><td>Alamat IP, informasi browser dan perangkat (user agent)</td><td>Dicatat otomatis untuk keamanan oleh GitHub (hosting situs web) dan Google Firebase (proses masuk) saat Anda mengunjungi situs web atau masuk</td></tr>
       </table>
       <p>Kami tidak menggunakan alat iklan atau analitik, dan tidak mengakses informasi perangkat seperti lokasi, kontak, atau foto.</p>
 
@@ -59,22 +60,30 @@
         <li>Meninjau catatan yang dilaporkan, menghapus catatan yang melanggar aturan, membatasi akun, dan menyembunyikan catatan dari pengguna yang diblokir</li>
         <li>Memungkinkan pengelola memeriksa pendaftaran baru dan penggunaan (nama, tanggal bergabung, metode pendaftaran, jumlah kunjungan, waktu kunjungan terbaru)</li>
         <li>Mencegah penyalahgunaan Layanan</li>
+        <li>Keamanan, untuk mencegah akses tidak wajar dan penyalahgunaan proses masuk</li>
       </ul>
 
       <h2>3. Informasi yang dapat dilihat orang lain</h2>
-      <p>Siapa pun, termasuk orang yang tidak masuk, dapat melihat catatan yang Anda tandai sebagai <strong>publik</strong>. Yang ditampilkan hanyalah <strong>isi catatan, nama penulis (nama yang Anda pilih, atau nama bahasa Inggris otomatis seperti Running Wolf), dan waktu pengeditan</strong>. Jika Anda mengubah nama, nama pada catatan publik yang sudah ditulis juga ikut berubah. Hanya Anda dan pengelola Layanan yang dapat melihat jumlah dan waktu kunjungan Anda. Email dan nama Akun Google Anda tidak ditampilkan kepada pengguna lain. Orang yang Anda laporkan atau blokir tidak diberi tahu. Hanya penulis yang dapat melihat catatan <strong>pribadi</strong>.</p>
+      <p>Siapa pun, termasuk orang yang tidak masuk, dapat melihat catatan yang Anda tandai sebagai <strong>publik</strong>. Yang ditampilkan hanyalah <strong>isi catatan, nama penulis (nama yang Anda pilih, atau nama bahasa Inggris otomatis seperti Running Wolf), dan waktu pengeditan</strong>. Jika Anda mengubah nama, nama pada catatan publik yang sudah ditulis juga ikut berubah. Hanya Anda dan pengelola Layanan yang dapat melihat jumlah dan waktu kunjungan Anda. Email dan nama Akun Google Anda tidak ditampilkan kepada pengguna lain. Orang yang Anda laporkan atau blokir tidak diberi tahu. Catatan <strong>pribadi</strong> tidak terlihat oleh pengguna lain. Pengelola memiliki akses administrasi sistem dan secara teknis dapat mengaksesnya, tetapi tidak melihatnya kecuali benar-benar diperlukan, misalnya untuk memperbaiki gangguan atau memenuhi kewajiban hukum.</p>
 
       <h2>4. Jangka waktu penyimpanan</h2>
       <p>Kami menyimpan informasi pribadi <strong>hingga Anda menghapus akun</strong>, lalu menghapusnya tanpa penundaan. Catatan yang Anda hapus sendiri langsung dihapus.</p>
+      <p>Namun, data berikut dapat tetap ada selama jangka waktu tertentu setelah Anda menghapus catatan atau akun:</p>
+      <ul>
+        <li>Salinan di sistem dan cadangan Google: dihapus dalam waktu paling lama 180 hari sesuai proses penghapusan Google.</li>
+        <li>Alamat IP yang dicatat saat Anda masuk: disimpan Google selama beberapa minggu.</li>
+        <li>Alamat IP yang dicatat saat Anda mengunjungi situs web: disimpan GitHub sesuai kebijakan keamanannya sendiri.</li>
+        <li>Laporan pengguna lain tentang Anda, ID akun dan nama tampilan Anda di daftar blokir pengguna lain, serta catatan pembatasan karena melanggar aturan: disimpan selama diperlukan untuk menangani laporan dan mencegah penyalahgunaan. Data di daftar blokir dihapus saat pengguna yang memblokir Anda membuka blokir atau menghapus akunnya.</li>
+      </ul>
 
       <h2>5. Pemrosesan oleh pihak ketiga dan transfer internasional</h2>
-      <p>Layanan menggunakan layanan cloud Google (Firebase) untuk penyimpanan data dan proses masuk, sehingga informasi pribadi dapat ditransfer ke negara lain.</p>
+      <p>Layanan menggunakan layanan cloud Google (Firebase) untuk penyimpanan data dan proses masuk, sehingga informasi pribadi dapat ditransfer ke negara lain. Situs web disediakan melalui layanan hosting GitHub (GitHub Pages).</p>
       <table>
-        <tr><th>Penerima</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Negara</th><td>Amerika Serikat dan negara lain tempat pusat data Google berada</td></tr>
-        <tr><th>Item yang ditransfer</th><td>Semua item di bagian 1</td></tr>
+        <tr><th>Penerima</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, hosting situs web)</td></tr>
+        <tr><th>Negara</th><td>Amerika Serikat dan negara lain tempat pusat data Google dan GitHub berada. Informasi masuk diproses di Amerika Serikat.</td></tr>
+        <tr><th>Item yang ditransfer</th><td>Google: semua item di bagian 1<br />GitHub: log akses situs web seperti alamat IP</td></tr>
         <tr><th>Waktu dan cara</th><td>Dikirim melalui jaringan saat Anda menggunakan Layanan</td></tr>
-        <tr><th>Jangka waktu penyimpanan</th><td>Hingga Anda menghapus akun</td></tr>
+        <tr><th>Jangka waktu penyimpanan</th><td>Hingga Anda menghapus akun (dengan pengecualian di bagian 4)</td></tr>
       </table>
       <p>Kami tidak memberikan informasi pribadi kepada pihak ketiga lainnya tanpa persetujuan Anda, kecuali jika diwajibkan oleh hukum.</p>
 
@@ -85,7 +94,7 @@
         <li>Ketuk <strong>ikon orang</strong> di kanan atas untuk membuka <strong>Halaman saya</strong>.</li>
         <li>Ketuk <strong>Hapus akun</strong> di bagian bawah, lalu konfirmasi.</li>
       </ol>
-      <p>Menghapus akun akan langsung dan permanen menghapus <strong>semua catatan publik dan pribadi, nama dan riwayat kunjungan, total harian karakter dan catatan publik, riwayat laporan dan blokir, persetujuan Anda atas aturan, data pendaftaran undangan, dan akun masuk Anda</strong>. Tidak ada yang disimpan.</p>
+      <p>Menghapus akun akan langsung dan permanen menghapus <strong>semua catatan publik dan pribadi, nama dan riwayat kunjungan, total harian karakter dan catatan publik, riwayat laporan dan blokir, persetujuan Anda atas aturan, data pendaftaran undangan, dan akun masuk Anda</strong>. Salinan cadangan, log akses, serta catatan laporan dan blokir dari pengguna lain yang dijelaskan di bagian 4 dapat tetap ada selama jangka waktu tertentu.</p>
       <p><strong>Jika Anda tidak dapat mengakses aplikasi:</strong> Kirim email ke kontak di bawah dengan mencantumkan email Akun Google yang Anda gunakan untuk masuk. Kami akan memproses permintaan Anda setelah memverifikasi identitas Anda.</p>
 
       <h2>7. Hak Anda</h2>

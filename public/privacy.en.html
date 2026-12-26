@@ -47,6 +47,7 @@
         <tr><td>Profile</td><td>The name you chose (otherwise an automatically assigned English name)</td><td>When you change your name on My page</td></tr>
         <tr><td>Reports and blocks</td><td>Notes you reported with the reason and time, users you blocked (account ID and display name), when you agreed to the community rules</td><td>When you report or block, or write your first public note</td></tr>
         <tr><td>Activity</td><td>Join time, Characters written and public notes published per day (daily totals), visit count, latest and previous visit times</td><td>Recorded automatically when you write or edit notes and open the app</td></tr>
+        <tr><td>Access logs</td><td>IP address, browser and device information (user agent)</td><td>Recorded automatically for security by GitHub (website hosting) and Google Firebase (sign-in) when you visit the website or sign in</td></tr>
       </table>
       <p>We use no advertising or analytics tools, and we do not access device information such as location, contacts, or photos.</p>
 
@@ -59,22 +60,30 @@
         <li>Reviewing reported notes, removing notes that break the rules, restricting accounts, and hiding notes from blocked users</li>
         <li>Letting the operator check new sign-ups and usage (name, join date, sign-up method, visit count, latest visit time)</li>
         <li>Preventing abuse of the Service</li>
+        <li>Security, to prevent abnormal access and sign-in abuse</li>
       </ul>
 
       <h2>3. Information others can see</h2>
-      <p>Anyone, including people who are not signed in, can see notes you mark as <strong>public</strong>. Only the <strong>note content, author name (the name you chose, or an automatic English name such as Running Wolf), and edit time</strong> are shown with them. If you change your name, it also changes on public notes you already wrote. Only you and the Service operator can see your visit count and visit times. Your Google account email and name are not shown to other users. The other person is not told that you reported or blocked them. Only the author can see <strong>private</strong> notes.</p>
+      <p>Anyone, including people who are not signed in, can see notes you mark as <strong>public</strong>. Only the <strong>note content, author name (the name you chose, or an automatic English name such as Running Wolf), and edit time</strong> are shown with them. If you change your name, it also changes on public notes you already wrote. Only you and the Service operator can see your visit count and visit times. Your Google account email and name are not shown to other users. The other person is not told that you reported or blocked them. <strong>Private</strong> notes are not visible to other users. The operator has system administration access and could technically reach them, but does not view them unless strictly necessary, such as to fix a fault or meet a legal obligation.</p>
 
       <h2>4. How long we keep it</h2>
       <p>We keep personal information <strong>until you delete your account</strong>, and then delete it without delay. Notes you delete yourself are deleted immediately.</p>
+      <p>However, the following may remain for a period after you delete a note or your account:</p>
+      <ul>
+        <li>Copies left in Google's systems and backups: erased within 180 days under Google's deletion process.</li>
+        <li>IP addresses recorded when you sign in: kept by Google for a few weeks.</li>
+        <li>IP addresses recorded when you visit the website: kept by GitHub under its own security policy.</li>
+        <li>Reports other users made about you, your account ID and display name in other users' block lists, and records of restrictions for breaking the rules: kept as long as needed to handle reports and prevent abuse. Block list entries are deleted when the user who blocked you unblocks you or deletes their account.</li>
+      </ul>
 
       <h2>5. Processing by third parties and international transfer</h2>
-      <p>The Service uses Google's cloud service (Firebase) for data storage and sign-in, so personal information may be transferred to other countries.</p>
+      <p>The Service uses Google's cloud service (Firebase) for data storage and sign-in, so personal information may be transferred to other countries. The website is served through GitHub's hosting service (GitHub Pages).</p>
       <table>
-        <tr><th>Recipient</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Countries</th><td>The United States and other countries where Google has data centers</td></tr>
-        <tr><th>Items transferred</th><td>Everything listed in section 1</td></tr>
+        <tr><th>Recipient</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, website hosting)</td></tr>
+        <tr><th>Countries</th><td>The United States and other countries where Google and GitHub have data centers. Sign-in information is processed in the United States.</td></tr>
+        <tr><th>Items transferred</th><td>Google: everything listed in section 1<br />GitHub: website access logs such as IP addresses</td></tr>
         <tr><th>When and how</th><td>Sent over the network when you use the Service</td></tr>
-        <tr><th>Retention</th><td>Until you delete your account</td></tr>
+        <tr><th>Retention</th><td>Until you delete your account (with the exceptions in section 4)</td></tr>
       </table>
       <p>We do not give personal information to any other third party without your consent, except where the law requires it.</p>
 
@@ -85,7 +94,7 @@
         <li>Tap the <strong>person icon</strong> at the top right to open <strong>My page</strong>.</li>
         <li>Tap <strong>Delete account</strong> at the bottom and confirm.</li>
       </ol>
-      <p>Deleting your account immediately and permanently deletes <strong>all public and private notes, your name and visit records, daily character and public-note counts, report and block records, your agreement to the rules, invite sign-up records, and your sign-in account</strong>. Nothing is kept.</p>
+      <p>Deleting your account immediately and permanently deletes <strong>all public and private notes, your name and visit records, daily character and public-note counts, report and block records, your agreement to the rules, invite sign-up records, and your sign-in account</strong>. The backup copies, access logs, and other users' report and block records described in section 4 may remain for a period.</p>
       <p><strong>If you can't access the app:</strong> Email the contact below with the Google account email you used to sign in. We will process your request after verifying your identity.</p>
 
       <h2>7. Your rights</h2>

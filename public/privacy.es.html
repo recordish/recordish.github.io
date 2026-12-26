@@ -47,6 +47,7 @@
         <tr><td>Perfil</td><td>El nombre que elijas (si no, un nombre automático en inglés)</td><td>Al cambiar tu nombre en Mi página</td></tr>
         <tr><td>Denuncias y bloqueos</td><td>Notas que denunciaste, con el motivo y la hora; usuarios que bloqueaste (ID de cuenta y nombre visible); cuándo aceptaste las normas</td><td>Al denunciar o bloquear, o al escribir tu primera nota pública</td></tr>
         <tr><td>Actividad</td><td>Fecha de registro. Caracteres escritos y notas publicadas al día (totales diarios), número de visitas, hora de la última visita y de la anterior</td><td>Se registra automáticamente al escribir o editar notas y al abrir la aplicación</td></tr>
+        <tr><td>Registros de acceso</td><td>Dirección IP, información del navegador y del dispositivo (user agent)</td><td>GitHub (alojamiento del sitio web) y Google Firebase (inicio de sesión) los registran automáticamente por seguridad cuando visitas el sitio web o inicias sesión</td></tr>
       </table>
       <p>No usamos herramientas de publicidad ni de análisis, y no accedemos a información del dispositivo como la ubicación, los contactos o las fotos.</p>
 
@@ -59,22 +60,30 @@
         <li>Revisar notas denunciadas, eliminar las que incumplen las normas, limitar cuentas y ocultar notas de usuarios bloqueados</li>
         <li>Permitir al operador conocer los registros nuevos y el uso (nombre, fecha y método de registro, número de visitas y hora de la última visita)</li>
         <li>Evitar el uso indebido del Servicio</li>
+        <li>Seguridad, para evitar accesos anómalos y el abuso del inicio de sesión</li>
       </ul>
 
       <h2>3. Información visible para otras personas</h2>
-      <p>Cualquiera, incluso sin iniciar sesión, puede ver las notas que marques como <strong>públicas</strong>. Junto a ellas solo se muestran <strong>el contenido, el nombre del autor (el que elijas o uno automático en inglés, como Running Wolf) y la hora de edición</strong>. Si cambias tu nombre, también cambia en las notas públicas que ya escribiste. Solo tú y el operador del Servicio podéis ver tu número de visitas y sus horas. El correo y el nombre de tu cuenta de Google no se muestran a otros usuarios. No se avisa a la otra persona de que la has denunciado o bloqueado. Solo el autor puede ver las notas <strong>privadas</strong>.</p>
+      <p>Cualquiera, incluso sin iniciar sesión, puede ver las notas que marques como <strong>públicas</strong>. Junto a ellas solo se muestran <strong>el contenido, el nombre del autor (el que elijas o uno automático en inglés, como Running Wolf) y la hora de edición</strong>. Si cambias tu nombre, también cambia en las notas públicas que ya escribiste. Solo tú y el operador del Servicio podéis ver tu número de visitas y sus horas. El correo y el nombre de tu cuenta de Google no se muestran a otros usuarios. No se avisa a la otra persona de que la has denunciado o bloqueado. Las notas <strong>privadas</strong> no son visibles para otros usuarios. El operador tiene permisos de administración del sistema y técnicamente podría acceder a ellas, pero no las consulta salvo que sea estrictamente necesario, por ejemplo para resolver una avería o cumplir una obligación legal.</p>
 
       <h2>4. Cuánto tiempo los conservamos</h2>
       <p>Conservamos los datos personales <strong>hasta que elimines tu cuenta</strong> y después los borramos sin demora. Las notas que elimines tú se borran al instante.</p>
+      <p>Sin embargo, los siguientes datos pueden permanecer un tiempo después de que elimines una nota o tu cuenta:</p>
+      <ul>
+        <li>Copias en los sistemas y copias de seguridad de Google: se borran en un máximo de 180 días según el proceso de eliminación de Google.</li>
+        <li>Direcciones IP registradas al iniciar sesión: Google las conserva unas semanas.</li>
+        <li>Direcciones IP registradas al visitar el sitio web: GitHub las conserva según su propia política de seguridad.</li>
+        <li>Denuncias de otros usuarios sobre ti, tu ID de cuenta y nombre visible en las listas de bloqueo de otros usuarios y registros de restricciones por incumplir las normas: se conservan mientras sean necesarios para tramitar denuncias y evitar abusos. Los datos de una lista de bloqueo se borran cuando quien te bloqueó te desbloquea o elimina su cuenta.</li>
+      </ul>
 
       <h2>5. Encargados del tratamiento y transferencia internacional</h2>
-      <p>El Servicio usa la nube de Google (Firebase) para guardar los datos e iniciar sesión, por lo que los datos personales pueden transferirse a otros países.</p>
+      <p>El Servicio usa la nube de Google (Firebase) para guardar los datos e iniciar sesión, por lo que los datos personales pueden transferirse a otros países. El sitio web se ofrece mediante el servicio de alojamiento de GitHub (GitHub Pages).</p>
       <table>
-        <tr><th>Destinatario</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Países</th><td>Estados Unidos y otros países donde Google tiene centros de datos</td></tr>
-        <tr><th>Datos transferidos</th><td>Todos los indicados en el apartado 1</td></tr>
+        <tr><th>Destinatario</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, alojamiento del sitio web)</td></tr>
+        <tr><th>Países</th><td>Estados Unidos y otros países donde Google y GitHub tienen centros de datos. Los datos de acceso se tratan en Estados Unidos.</td></tr>
+        <tr><th>Datos transferidos</th><td>Google: todo lo indicado en el apartado 1<br />GitHub: registros de acceso al sitio web, como direcciones IP</td></tr>
         <tr><th>Cuándo y cómo</th><td>Se envían por la red al usar el Servicio</td></tr>
-        <tr><th>Conservación</th><td>Hasta que elimines tu cuenta</td></tr>
+        <tr><th>Conservación</th><td>Hasta que elimines tu cuenta (con las excepciones del apartado 4)</td></tr>
       </table>
       <p>No facilitamos datos personales a otros terceros sin tu consentimiento, salvo cuando lo exija la ley.</p>
 
@@ -85,7 +94,7 @@
         <li>Toca el <strong>icono de persona</strong>, arriba a la derecha, para abrir <strong>Mi página</strong>.</li>
         <li>Toca <strong>Eliminar cuenta</strong> al final y confirma.</li>
       </ol>
-      <p>Al eliminar tu cuenta se borran de inmediato y de forma definitiva <strong>todas las notas públicas y privadas, tu nombre y registro de visitas, los totales diarios de caracteres y notas públicas, las denuncias y bloqueos, la aceptación de las normas, el registro por invitación y tu cuenta de acceso</strong>. No conservamos nada.</p>
+      <p>Al eliminar tu cuenta se borran de inmediato y de forma definitiva <strong>todas las notas públicas y privadas, tu nombre y registro de visitas, los totales diarios de caracteres y notas públicas, las denuncias y bloqueos, la aceptación de las normas, el registro por invitación y tu cuenta de acceso</strong>. Las copias de seguridad, los registros de acceso y las denuncias y bloqueos de otros usuarios descritos en el apartado 4 pueden permanecer un tiempo.</p>
       <p><strong>Si no puedes acceder a la aplicación:</strong> escribe al contacto indicado abajo con el correo de la cuenta de Google que usaste. Atenderemos tu solicitud tras verificar tu identidad.</p>
 
       <h2>7. Tus derechos</h2>

@@ -1,0 +1,48 @@
+diff --git a/public/privacy.en.html b/public/privacy.en.html
+index c891803..67aee08 100644
+--- a/public/privacy.en.html
++++ b/public/privacy.en.html
+@@ -41,6 +41,7 @@
+       <ul>
+         <li><strong>What the operator can see:</strong> Today, only you can see your visit count and recent visit times. From the effective date, <strong>the Service operator</strong> can also see them, together with your name, join date, and sign-up method. This is to check new sign-ups and how the Service is used.</li>
+         <li><strong>What is stored on your device:</strong> A copy of your private notes is stored on the device you use so you can read them offline. Private notes you add or delete while offline are also kept on the device and sent to the server when you reconnect. Logging out or deleting your account removes them from that device. On a shared device, please log out when you finish.</li>
++        <li><strong>Corrections (these already apply today):</strong> We are fixing details that were missing or inaccurate in this policy. (1) When you visit the website or sign in, GitHub and Google record your IP address and browser information for security. (2) The website is served through GitHub's hosting service. (3) After you delete a note or your account, copies in Google's systems and backups may remain for up to 180 days, and access logs and other users' report and block records may remain for a period. (4) Private notes are not visible to other users, but the operator has system administration access and could technically reach them. The operator does not view them unless strictly necessary.</li>
+         <li><strong>What stays the same:</strong> This information is not shown to other users. Private notes do not appear on the operator's screen.</li>
+       </ul>
+         <p>If you do not agree, you can <a href="#delete">delete your account</a> on My page before the effective date. For questions, use the contact below.</p>
+diff --git a/public/privacy.es.html b/public/privacy.es.html
+index 5232625..9e801d6 100644
+--- a/public/privacy.es.html
++++ b/public/privacy.es.html
+@@ -41,6 +41,7 @@
+       <ul>
+         <li><strong>Lo que puede ver el operador:</strong> Actualmente solo tú puedes ver tu número de visitas y las horas de tus visitas recientes. A partir de la fecha indicada, <strong>el operador del Servicio</strong> también podrá verlas, junto con tu nombre, fecha de registro y método de registro. El objetivo es conocer los registros nuevos y el uso del Servicio.</li>
+         <li><strong>Lo que se guarda en tu dispositivo:</strong> Se guarda una copia de tus notas privadas en el dispositivo que usas para que puedas leerlas sin conexión. Las notas privadas que añadas o elimines sin conexión también se conservan en el dispositivo y se envían al servidor al recuperarla. Al cerrar sesión o eliminar tu cuenta, se borran de ese dispositivo. En un dispositivo compartido, cierra sesión al terminar.</li>
++        <li><strong>Correcciones (ya se aplican hoy):</strong> Corregimos datos que faltaban o no eran exactos en esta política. (1) Cuando visitas el sitio web o inicias sesión, GitHub y Google registran por seguridad tu dirección IP y la información del navegador. (2) El sitio web se ofrece mediante el servicio de alojamiento de GitHub. (3) Tras eliminar una nota o tu cuenta, las copias en los sistemas y copias de seguridad de Google pueden permanecer hasta 180 días, y los registros de acceso y las denuncias y bloqueos de otros usuarios pueden permanecer un tiempo. (4) Las notas privadas no son visibles para otros usuarios, pero el operador tiene permisos de administración del sistema y técnicamente podría acceder a ellas. No las consulta salvo que sea estrictamente necesario.</li>
+         <li><strong>Lo que no cambia:</strong> Esta información no se muestra a otros usuarios. Las notas privadas no aparecen en la pantalla del operador.</li>
+       </ul>
+         <p>Si no estás de acuerdo, puedes <a href="#delete">eliminar tu cuenta</a> en Mi página antes de esa fecha. Si tienes preguntas, usa el contacto indicado abajo.</p>
+diff --git a/public/privacy.html b/public/privacy.html
+index c62cf44..71cd7e4 100644
+--- a/public/privacy.html
++++ b/public/privacy.html
+@@ -43,6 +43,7 @@
+         <ul>
+           <li><strong>운영자가 볼 수 있는 정보:</strong> 접속 횟수와 최근 접속 시각을 지금은 본인만 볼 수 있습니다. 시행일부터는 <strong>서비스 운영자도</strong> 이름, 가입일, 가입 방법과 함께 볼 수 있습니다. 새로 가입한 이용자와 서비스 이용 현황을 확인하기 위해서입니다.</li>
+           <li><strong>기기에 저장하는 정보:</strong> 인터넷이 끊겨도 읽을 수 있도록 내 비공개 메모의 사본을 사용하는 기기에 저장합니다. 인터넷이 끊겼을 때 추가하거나 삭제한 비공개 메모도 기기에 두었다가 연결되면 서버에 반영합니다. 로그아웃하거나 계정을 삭제하면 그 기기에서 지웁니다. 여러 사람이 쓰는 기기에서는 사용 후 로그아웃해 주세요.</li>
++          <li><strong>바로잡는 내용(지금도 해당됩니다):</strong> 방침에 빠졌거나 정확하지 않았던 내용을 고칩니다. ① 웹사이트에 접속하거나 로그인하면 GitHub과 Google이 보안을 위해 IP 주소와 브라우저 정보를 기록합니다. ② 웹사이트는 GitHub의 호스팅 서비스로 제공됩니다. ③ 계정이나 메모를 삭제해도 Google 시스템과 백업의 사본은 최대 180일, 접속 기록과 다른 이용자의 신고·차단 기록은 일정 기간 남을 수 있습니다. ④ 비공개 메모는 다른 이용자에게 보이지 않지만, 운영자는 시스템 관리 권한으로 기술적으로 접근할 수 있습니다. 꼭 필요한 경우가 아니면 열람하지 않습니다.</li>
+           <li><strong>바뀌지 않는 내용:</strong> 위 정보는 다른 이용자에게 공개되지 않습니다. 운영자 화면에는 비공개 메모가 나오지 않습니다.</li>
+         </ul>
+         <p>원하지 않으시면 시행일 전에 마이페이지에서 <a href="#delete">계정을 삭제</a>할 수 있고, 궁금한 점은 아래 문의처로 알려 주세요.</p>
+diff --git a/public/privacy.ja.html b/public/privacy.ja.html
+index 9ab4c49..14b04fe 100644
+--- a/public/privacy.ja.html
++++ b/public/privacy.ja.html
+@@ -41,6 +41,7 @@
+       <ul>
+         <li><strong>運営者が見られる情報:</strong> アクセス回数と最近のアクセス時刻は、現在は本人だけが見られます。施行日からは、<strong>本サービスの運営者も</strong>、名前、登録日、登録方法とあわせて見られるようになります。新規登録と利用状況を確認するためです。</li>
+         <li><strong>端末に保存する情報:</strong> オフラインでも読めるように、非公開メモのコピーを利用中の端末に保存します。オフライン中に追加・削除した非公開メモも端末に保管し、接続後にサーバーへ反映します。ログアウトまたはアカウントを削除すると、その端末から消去します。共用の端末では、利用後にログアウトしてください。</li>
++        <li><strong>訂正する内容（現在もすでに該当します）:</strong> 本ポリシーに記載がなかった、または正確でなかった内容を修正します。① ウェブサイトへのアクセス時やログイン時に、GitHubとGoogleがセキュリティのためIPアドレスとブラウザ情報を記録します。② ウェブサイトはGitHubのホスティングサービスで提供しています。③ メモやアカウントを削除しても、Googleのシステムとバックアップのコピーは最長180日、接続記録とほかの利用者による報告・ブロックの記録は一定期間残ることがあります。④ 非公開メモはほかの利用者には表示されませんが、運営者はシステム管理権限により技術的にはアクセスできます。やむを得ない場合を除き、閲覧しません。</li>
+         <li><strong>変わらないこと:</strong> これらの情報がほかの利用者に公開されることはありません。運営者の画面に非公開メモは表示されません。</li>
+       </ul>
+         <p>同意しない場合は、施行日より前にマイページから<a href="#delete">アカウントを削除</a>できます。ご質問は下記の連絡先までお寄せください。</p>

@@ -47,6 +47,7 @@
         <tr><td>Profil</td><td>Der von dir gewählte Name (sonst ein automatisch vergebener englischer Name)</td><td>Wenn du deinen Namen unter „Meine Seite“ änderst</td></tr>
         <tr><td>Meldungen und Blockierungen</td><td>Von dir gemeldete Notizen mit Grund und Zeitpunkt, von dir blockierte Nutzer (Konto-ID und Anzeigename), Zeitpunkt deiner Zustimmung zu den Community-Regeln</td><td>Wenn du etwas meldest, jemanden blockierst oder deine erste öffentliche Notiz schreibst</td></tr>
         <tr><td>Aktivität</td><td>Zeitpunkt des Beitritts, geschriebene Zeichen und öffentliche Notizen pro Tag (Tagessummen), Anzahl der Besuche, Zeitpunkte des letzten und des vorherigen Besuchs</td><td>Automatisch, wenn du Notizen schreibst oder bearbeitest und die App öffnest</td></tr>
+        <tr><td>Zugriffsprotokolle</td><td>IP-Adresse, Browser- und Geräteinformationen (User-Agent)</td><td>Aus Sicherheitsgründen automatisch durch GitHub (Website-Hosting) und Google Firebase (Anmeldung), wenn du die Website besuchst oder dich anmeldest</td></tr>
       </table>
       <p>Wir verwenden keine Werbe- oder Analysetools und greifen nicht auf Gerätedaten wie Standort, Kontakte oder Fotos zu.</p>
 
@@ -59,22 +60,30 @@
         <li>Prüfen gemeldeter Notizen, Entfernen von Notizen, die gegen die Regeln verstoßen, Einschränken von Konten und Ausblenden der Notizen blockierter Nutzer</li>
         <li>Überblick des Betreibers über neue Registrierungen und die Nutzung (Name, Beitrittsdatum, Registrierungsart, Anzahl der Besuche, Zeitpunkt des letzten Besuchs)</li>
         <li>Verhindern von Missbrauch des Dienstes</li>
+        <li>Sicherheit, um ungewöhnliche Zugriffe und Missbrauch der Anmeldung zu verhindern</li>
       </ul>
 
       <h2>3. Was andere sehen können</h2>
-      <p>Notizen, die du als <strong>öffentlich</strong> markierst, kann jeder sehen, auch ohne Anmeldung. Dabei werden nur <strong>der Inhalt der Notiz, der Autorenname (der von dir gewählte Name oder ein automatischer englischer Name wie Running Wolf) und der Zeitpunkt der Bearbeitung</strong> angezeigt. Wenn du deinen Namen änderst, ändert er sich auch bei bereits geschriebenen öffentlichen Notizen. Anzahl und Zeitpunkte deiner Besuche können nur du und der Betreiber des Dienstes sehen. E-Mail-Adresse und Name deines Google-Kontos werden anderen Nutzern nicht angezeigt. Die andere Person erfährt nicht, dass du sie gemeldet oder blockiert hast. <strong>Private</strong> Notizen kann nur der Autor sehen.</p>
+      <p>Notizen, die du als <strong>öffentlich</strong> markierst, kann jeder sehen, auch ohne Anmeldung. Dabei werden nur <strong>der Inhalt der Notiz, der Autorenname (der von dir gewählte Name oder ein automatischer englischer Name wie Running Wolf) und der Zeitpunkt der Bearbeitung</strong> angezeigt. Wenn du deinen Namen änderst, ändert er sich auch bei bereits geschriebenen öffentlichen Notizen. Anzahl und Zeitpunkte deiner Besuche können nur du und der Betreiber des Dienstes sehen. E-Mail-Adresse und Name deines Google-Kontos werden anderen Nutzern nicht angezeigt. Die andere Person erfährt nicht, dass du sie gemeldet oder blockiert hast. <strong>Private</strong> Notizen sind für andere Nutzer nicht sichtbar. Der Betreiber hat Administratorrechte für das System und könnte technisch darauf zugreifen, sieht sie aber nicht ein, außer wenn es unbedingt nötig ist, etwa zur Behebung einer Störung oder zur Erfüllung einer gesetzlichen Pflicht.</p>
 
       <h2>4. Wie lange wir die Daten aufbewahren</h2>
       <p>Wir bewahren personenbezogene Daten auf, <strong>bis du dein Konto löschst</strong>, und löschen sie danach unverzüglich. Notizen, die du selbst löschst, werden sofort gelöscht.</p>
+      <p>Folgende Daten können jedoch nach dem Löschen einer Notiz oder deines Kontos noch eine Zeit lang bestehen bleiben:</p>
+      <ul>
+        <li>Kopien in Systemen und Backups von Google: werden nach dem Löschverfahren von Google innerhalb von höchstens 180 Tagen gelöscht.</li>
+        <li>Bei der Anmeldung erfasste IP-Adressen: Google bewahrt sie einige Wochen auf.</li>
+        <li>Beim Besuch der Website erfasste IP-Adressen: GitHub bewahrt sie nach seiner eigenen Sicherheitsrichtlinie auf.</li>
+        <li>Meldungen anderer Nutzer über dich, deine Konto-ID und dein Anzeigename in den Blockierlisten anderer Nutzer sowie Aufzeichnungen über Einschränkungen wegen Regelverstößen: werden so lange aufbewahrt, wie es zur Bearbeitung von Meldungen und zum Schutz vor Missbrauch nötig ist. Einträge in Blockierlisten werden gelöscht, wenn der blockierende Nutzer die Blockierung aufhebt oder sein Konto löscht.</li>
+      </ul>
 
       <h2>5. Verarbeitung durch Dritte und internationale Übermittlung</h2>
-      <p>Der Dienst nutzt für Datenspeicherung und Anmeldung den Cloud-Dienst von Google (Firebase). Dabei können personenbezogene Daten in andere Länder übermittelt werden.</p>
+      <p>Der Dienst nutzt für Datenspeicherung und Anmeldung den Cloud-Dienst von Google (Firebase). Dabei können personenbezogene Daten in andere Länder übermittelt werden. Die Website wird über den Hosting-Dienst von GitHub (GitHub Pages) bereitgestellt.</p>
       <table>
-        <tr><th>Empfänger</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Länder</th><td>USA und andere Länder, in denen Google Rechenzentren betreibt</td></tr>
-        <tr><th>Übermittelte Daten</th><td>Alle in Abschnitt 1 genannten Daten</td></tr>
+        <tr><th>Empfänger</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, Website-Hosting)</td></tr>
+        <tr><th>Länder</th><td>USA und andere Länder, in denen Google und GitHub Rechenzentren betreiben. Anmeldedaten werden in den USA verarbeitet.</td></tr>
+        <tr><th>Übermittelte Daten</th><td>Google: alle in Abschnitt 1 genannten Daten<br />GitHub: Zugriffsprotokolle der Website wie IP-Adressen</td></tr>
         <tr><th>Wann und wie</th><td>Über das Netzwerk, wenn du den Dienst nutzt</td></tr>
-        <tr><th>Aufbewahrung</th><td>Bis du dein Konto löschst</td></tr>
+        <tr><th>Aufbewahrung</th><td>Bis du dein Konto löschst (mit den Ausnahmen in Abschnitt 4)</td></tr>
       </table>
       <p>Ohne deine Einwilligung geben wir personenbezogene Daten nicht an andere Dritte weiter, es sei denn, das Gesetz verlangt es.</p>
 
@@ -85,7 +94,7 @@
         <li>Tippe oben rechts auf das <strong>Personensymbol</strong>, um <strong>Meine Seite</strong> zu öffnen.</li>
         <li>Tippe ganz unten auf <strong>Konto löschen</strong> und bestätige.</li>
       </ol>
-      <p>Beim Löschen deines Kontos werden <strong>alle öffentlichen und privaten Notizen, dein Name und deine Besuchsdaten, die Tagessummen von Zeichen und öffentlichen Notizen, Melde- und Blockierdaten, deine Zustimmung zu den Regeln, Daten zur Registrierung mit Einladung und dein Anmeldekonto</strong> sofort und endgültig gelöscht. Es wird nichts aufbewahrt.</p>
+      <p>Beim Löschen deines Kontos werden <strong>alle öffentlichen und privaten Notizen, dein Name und deine Besuchsdaten, die Tagessummen von Zeichen und öffentlichen Notizen, Melde- und Blockierdaten, deine Zustimmung zu den Regeln, Daten zur Registrierung mit Einladung und dein Anmeldekonto</strong> sofort und endgültig gelöscht. Die in Abschnitt 4 beschriebenen Backup-Kopien, Zugriffsprotokolle sowie Melde- und Blockierdaten anderer Nutzer können noch eine Zeit lang bestehen bleiben.</p>
       <p><strong>Wenn du nicht auf die App zugreifen kannst:</strong> Schreibe eine E-Mail an die unten genannte Adresse und gib die E-Mail-Adresse des Google-Kontos an, mit dem du dich angemeldet hast. Wir bearbeiten deine Anfrage, nachdem wir deine Identität überprüft haben.</p>
 
       <h2>7. Deine Rechte</h2>

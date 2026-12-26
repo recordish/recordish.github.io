@@ -47,6 +47,7 @@
         <tr><td>Perfil</td><td>O nome que você escolheu (caso contrário, um nome em inglês atribuído automaticamente)</td><td>Quando você muda seu nome em Minha página</td></tr>
         <tr><td>Denúncias e bloqueios</td><td>Notas que você denunciou, com o motivo e o horário; usuários que você bloqueou (ID da conta e nome exibido); quando você concordou com as regras da comunidade</td><td>Quando você denuncia, bloqueia ou escreve sua primeira nota pública</td></tr>
         <tr><td>Atividade</td><td>Data e hora de cadastro, caracteres escritos e notas públicas por dia (totais diários), número de acessos, horários do último acesso e do anterior</td><td>Registrados automaticamente quando você escreve ou edita notas e abre o app</td></tr>
+        <tr><td>Registros de conexão</td><td>Endereço IP, informações do navegador e do dispositivo (user agent)</td><td>Registrados automaticamente, por segurança, pelo GitHub (hospedagem do site) e pelo Google Firebase (login) quando você visita o site ou faz login</td></tr>
       </table>
       <p>Não usamos ferramentas de publicidade nem de análise e não acessamos informações do dispositivo, como localização, contatos ou fotos.</p>
 
@@ -59,22 +60,30 @@
         <li>Analisar notas denunciadas, remover as que violam as regras, restringir contas e ocultar notas de usuários bloqueados</li>
         <li>Permitir que o operador confira novos cadastros e o uso do Serviço (nome, data de cadastro, forma de cadastro, número de acessos, horário do último acesso)</li>
         <li>Evitar o uso abusivo do Serviço</li>
+        <li>Segurança, para evitar acessos anormais e o uso indevido do login</li>
       </ul>
 
       <h2>3. Informações que outras pessoas podem ver</h2>
-      <p>Qualquer pessoa, mesmo sem login, pode ver as notas que você marca como <strong>públicas</strong>. Junto com elas aparecem apenas o <strong>conteúdo da nota, o nome do autor (o nome que você escolheu ou um nome automático em inglês, como Running Wolf) e o horário da edição</strong>. Se você mudar seu nome, ele também mudará nas notas públicas já escritas. Somente você e o operador do Serviço podem ver seu número de acessos e os horários de acesso. O e-mail e o nome da sua Conta do Google não são mostrados a outros usuários. A outra pessoa não é avisada de que você a denunciou ou bloqueou. Somente o autor pode ver as notas <strong>privadas</strong>.</p>
+      <p>Qualquer pessoa, mesmo sem login, pode ver as notas que você marca como <strong>públicas</strong>. Junto com elas aparecem apenas o <strong>conteúdo da nota, o nome do autor (o nome que você escolheu ou um nome automático em inglês, como Running Wolf) e o horário da edição</strong>. Se você mudar seu nome, ele também mudará nas notas públicas já escritas. Somente você e o operador do Serviço podem ver seu número de acessos e os horários de acesso. O e-mail e o nome da sua Conta do Google não são mostrados a outros usuários. A outra pessoa não é avisada de que você a denunciou ou bloqueou. As notas <strong>privadas</strong> não são visíveis para outros usuários. O operador tem permissão de administração do sistema e tecnicamente poderia acessá-las, mas não as consulta, exceto quando estritamente necessário, como para corrigir uma falha ou cumprir uma obrigação legal.</p>
 
       <h2>4. Por quanto tempo guardamos os dados</h2>
       <p>Guardamos os dados pessoais <strong>até você excluir sua conta</strong> e, depois disso, os excluímos sem demora. As notas que você mesmo exclui são apagadas imediatamente.</p>
+      <p>No entanto, os seguintes dados podem permanecer por um período depois que você exclui uma nota ou sua conta:</p>
+      <ul>
+        <li>Cópias nos sistemas e backups do Google: apagadas em até 180 dias, conforme o processo de exclusão do Google.</li>
+        <li>Endereços IP registrados no login: o Google os mantém por algumas semanas.</li>
+        <li>Endereços IP registrados ao visitar o site: o GitHub os mantém conforme sua própria política de segurança.</li>
+        <li>Denúncias de outros usuários sobre você, seu ID de conta e nome exibido nas listas de bloqueio de outros usuários e registros de restrição por violação das regras: mantidos enquanto forem necessários para tratar denúncias e evitar abusos. Os dados de uma lista de bloqueio são excluídos quando quem bloqueou você o desbloqueia ou exclui a própria conta.</li>
+      </ul>
 
       <h2>5. Tratamento por terceiros e transferência internacional</h2>
-      <p>O Serviço usa o serviço de nuvem do Google (Firebase) para armazenamento de dados e login, portanto os dados pessoais podem ser transferidos para outros países.</p>
+      <p>O Serviço usa o serviço de nuvem do Google (Firebase) para armazenamento de dados e login, portanto os dados pessoais podem ser transferidos para outros países. O site é oferecido pelo serviço de hospedagem do GitHub (GitHub Pages).</p>
       <table>
-        <tr><th>Destinatário</th><td>Google LLC (Firebase Authentication, Cloud Firestore)</td></tr>
-        <tr><th>Países</th><td>Estados Unidos e outros países onde o Google tem data centers</td></tr>
-        <tr><th>Itens transferidos</th><td>Todos os itens da seção 1</td></tr>
+        <tr><th>Destinatário</th><td>Google LLC (Firebase Authentication, Cloud Firestore)<br />GitHub, Inc. (GitHub Pages, hospedagem do site)</td></tr>
+        <tr><th>Países</th><td>Estados Unidos e outros países onde o Google e o GitHub têm data centers. Os dados de login são tratados nos Estados Unidos.</td></tr>
+        <tr><th>Itens transferidos</th><td>Google: todos os itens da seção 1<br />GitHub: registros de conexão ao site, como endereços IP</td></tr>
         <tr><th>Quando e como</th><td>Enviados pela rede quando você usa o Serviço</td></tr>
-        <tr><th>Prazo de retenção</th><td>Até você excluir sua conta</td></tr>
+        <tr><th>Prazo de retenção</th><td>Até você excluir sua conta (com as exceções da seção 4)</td></tr>
       </table>
       <p>Não fornecemos dados pessoais a nenhum outro terceiro sem seu consentimento, exceto quando a lei exigir.</p>
 
@@ -85,7 +94,7 @@
         <li>Toque no <strong>ícone de pessoa</strong> no canto superior direito para abrir <strong>Minha página</strong>.</li>
         <li>Toque em <strong>Excluir conta</strong>, no fim da página, e confirme.</li>
       </ol>
-      <p>Ao excluir a conta, são apagados de forma imediata e permanente <strong>todas as notas públicas e privadas, seu nome e registros de acesso, os totais diários de caracteres e de notas públicas, os registros de denúncias e bloqueios, sua concordância com as regras, os registros de cadastro por convite e sua conta de login</strong>. Nada é mantido.</p>
+      <p>Ao excluir a conta, são apagados de forma imediata e permanente <strong>todas as notas públicas e privadas, seu nome e registros de acesso, os totais diários de caracteres e de notas públicas, os registros de denúncias e bloqueios, sua concordância com as regras, os registros de cadastro por convite e sua conta de login</strong>. Os backups, os registros de conexão e as denúncias e bloqueios de outros usuários descritos na seção 4 podem permanecer por um período.</p>
       <p><strong>Se você não consegue acessar o app:</strong> envie um e-mail para o contato abaixo informando o e-mail da Conta do Google usado no login. Atenderemos ao pedido depois de verificar sua identidade.</p>
 
       <h2>7. Seus direitos</h2>
