@@ -255,4 +255,18 @@ button.danger { color: var(--danger); }
 .admin-new { margin-left: 8px; font-weight: 400; color: var(--primary-text); border-color: var(--primary-text); }
 
 /* 화면 언어 고르기 */
-.language-select { font: inherit; font-size: 16px; max-width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text); }
+.language-select {
+  display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 9px 12px; font: inherit; font-size: 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); cursor: pointer;
+}
+.language-arrow { color: var(--muted); }
+.language-flag { width: 27px; height: 18px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
+.language-flag.globe { height: 22px; margin: -2px 0; box-shadow: none; color: var(--muted); }
+.language-list { display: flex; flex-direction: column; }
+.language-list button {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 8px; font: inherit; font-size: 16px; text-align: left;
+  border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); cursor: pointer;
+}
+.language-list button:last-child { border-bottom: 0; }
+.language-list button[aria-pressed="true"] { font-weight: 600; }
+.language-check { margin-left: auto; color: var(--primary-text); }

@@ -39,6 +39,7 @@ export async function setupNative() {
   // (HashRouter 라서 첫 화면은 주소의 # 뒤가 비어 있거나 "#/" 입니다)
   App.addListener('backButton', ({ canGoBack }) => {
     if (dialog) return closeExitDialog() // 묻는 창이 떠 있을 때 뒤로가기 = 아니오
+    if (document.querySelector('.dialog-backdrop')) return document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) // 언어 고르기·확인 창 닫기
     const atHome = ['', '#', '#/'].includes(window.location.hash)
     if (canGoBack && !atHome) {
       presses = 0
