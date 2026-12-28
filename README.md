@@ -155,16 +155,10 @@ npm run dev      # 개발 서버 실행 → http://localhost:5173
 
 ### 도메인 (recordish.com)
 - Cloudflare에서 구입·관리 (자동 갱신 켜 두기). 대표 주소는 `recordish.com` 하나이고, `recordish.github.io` 와 `www.recordish.com` 은 GitHub가 대표 주소로 자동 이동시킵니다
-- 예전 주소 `recordishapp.com` 은 안내·문서에 쓰지 않습니다. 1.1.4 이하 앱이 이 주소를 열기 때문에, 업데이트가 끝날 때까지 도메인은 유지합니다
-  - 앱 안에서는 **이동시키지 말고** 같은 화면을 그대로 보여줘야 합니다. 허용 목록에 없는 주소로 이동하면 외부 브라우저가 열리고, 네이티브 기능(Google 로그인·뒤로가기)은 `server.url` 의 주소에서만 동작합니다
-  - `svr.`·`ai.`·`svr-in.recordishapp.com` 은 SVR이 쓰므로 건드리지 않습니다
-
-**전환 순서** (2026-12-28 현재: `recordish.com` → `recordishapp.com` 임시 이동 302, 아래는 아직 안 함)
-1. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 `recordish.com`, `www.recordish.com` 추가
-2. Cloudflare `recordish.com`: 임시 이동 규칙 삭제, `@` A 레코드 4개 `185.199.108.153` · `185.199.109.153` · `185.199.110.153` · `185.199.111.153`, `www` CNAME `recordish.github.io` (모두 DNS only)
-3. GitHub 저장소 Settings → Pages → Custom domain `recordish.com`, 인증서가 나오면 **Enforce HTTPS** 켬
-4. Cloudflare `recordishapp.com`: 예전 앱에는 새 사이트 내용을 그대로 보여주고, 브라우저는 `recordish.com` 으로 이동
-5. `recordish.com` 이 열리는 것을 확인한 뒤 앱 1.1.5 (`server.url` = `https://recordish.com`) 를 빌드해 올림
+- Cloudflare DNS (모두 **DNS only, 회색 구름**): `@` A 레코드 4개 `185.199.108.153` · `185.199.109.153` · `185.199.110.153` · `185.199.111.153`, `www` CNAME `recordish.github.io`
+- GitHub 저장소 Settings → Pages → Custom domain `recordish.com`, **Enforce HTTPS** 켬
+- 예전 주소 `recordishapp.com` 은 쓰지 않습니다. 이 주소를 여는 앱(1.1.4 이하)은 1.1.5로 업데이트해야 제대로 동작합니다
+  - `svr.`·`ai.`·`svr-in.recordishapp.com` 은 SVR이 쓰므로 도메인 자체와 이 레코드는 지우지 않습니다
 
 - 처음 한 번만: 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정
 - 배포된 앱은 `.env.production`의 Firebase 설정값을 사용합니다
