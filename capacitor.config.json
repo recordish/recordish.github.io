@@ -16,10 +16,10 @@
     }
   },
   "server": {
-    "url": "https://recordishapp.com",
+    "url": "https://recordish.com",
     "allowNavigation": [
-      "recordishapp.com",
-      "www.recordishapp.com",
+      "recordish.com",
+      "www.recordish.com",
       "recordish.github.io"
     ],
     "errorPath": "offline.html"

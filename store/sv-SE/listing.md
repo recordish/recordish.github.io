@@ -28,7 +28,7 @@ Inga gillamarkeringar och inga följarsiffror. Bara korta anteckningar från and
 
 ■ Därför kommer du att gilla appen
 · Logga in enkelt med ditt Google-konto
-· Samma anteckningar i mobilen och på webben (recordishapp.com)
+· Samma anteckningar i mobilen och på webben (recordish.com)
 · Långa anteckningar är hopfällda och öppnas med ett tryck
 · Kopiera en anteckning med ett tryck
 · Ditt Google-namn visas aldrig. Du får ett automatiskt engelskt namn (till exempel ”Running Wolf”) och kan ändra det när som helst

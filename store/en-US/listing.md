@@ -28,7 +28,7 @@ No likes, no follower counts, no endless feed to keep up with. Just a calm strea
 
 ■ Why you'll like it
 · Sign in with your Google account in seconds
-· The same notes on your phone and on the web (recordishapp.com)
+· The same notes on your phone and on the web (recordish.com)
 · Long notes are folded, and open with a tap
 · Copy any note with one tap
 · Your Google name is never shown. You get an automatic nature-style pen name (like "Running Wolf") and can change it anytime

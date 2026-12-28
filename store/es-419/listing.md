@@ -29,7 +29,7 @@ Sin «me gusta» ni número de seguidores. Solo notas breves de otras personas, 
 
 ■ Por qué te gustará
 · Inicia sesión fácilmente con tu cuenta de Google
-· Las mismas notas en el teléfono y en la web (recordishapp.com)
+· Las mismas notas en el teléfono y en la web (recordish.com)
 · Las notas largas aparecen plegadas y se abren con un toque
 · Copia cualquier nota con un toque
 · Tu nombre de Google nunca se muestra. Recibes un nombre automático en inglés (por ejemplo, «Running Wolf») y puedes cambiarlo cuando quieras

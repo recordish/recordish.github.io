@@ -28,7 +28,7 @@ Sem curtidas nem número de seguidores. Só notas curtas de outras pessoas, para
 
 ■ Por que você vai gostar
 · Login fácil com sua Conta do Google
-· As mesmas notas no celular e na web (recordishapp.com)
+· As mesmas notas no celular e na web (recordish.com)
 · Notas longas aparecem recolhidas e abrem com um toque
 · Copie qualquer nota com um toque
 · Seu nome do Google nunca é mostrado. Você recebe um nome automático em inglês (como “Running Wolf”) e pode mudá-lo quando quiser

@@ -28,7 +28,7 @@ Tanpa tombol suka dan tanpa jumlah pengikut. Hanya catatan singkat dari orang la
 
 ■ Mengapa Anda akan menyukainya
 · Masuk dengan mudah menggunakan Akun Google
-· Catatan yang sama di ponsel dan di web (recordishapp.com)
+· Catatan yang sama di ponsel dan di web (recordish.com)
 · Catatan panjang diringkas dan terbuka dengan satu ketukan
 · Salin catatan apa pun dengan satu ketukan
 · Nama Google Anda tidak pernah ditampilkan. Anda mendapat nama otomatis dalam bahasa Inggris (seperti "Running Wolf") dan dapat mengubahnya kapan saja

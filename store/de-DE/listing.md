@@ -28,7 +28,7 @@ Keine Likes, keine Followerzahlen. Nur kurze Notizen anderer Menschen, die du in
 
 ■ Das wird dir gefallen
 · Einfach mit deinem Google-Konto anmelden
-· Dieselben Notizen auf dem Smartphone und im Web (recordishapp.com)
+· Dieselben Notizen auf dem Smartphone und im Web (recordish.com)
 · Lange Notizen sind eingeklappt und öffnen sich mit einem Tippen
 · Jede Notiz mit einem Tippen kopieren
 · Dein Google-Name wird nie angezeigt. Du bekommst automatisch einen englischen Namen (z. B. „Running Wolf“) und kannst ihn jederzeit ändern
