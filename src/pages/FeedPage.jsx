@@ -9,7 +9,6 @@ import { useDialog } from '../hooks/useDialog'
 import { useFeed } from '../hooks/useMemos'
 import { getPublicCountToday } from '../services/memoService'
 import { agreeTerms, hasAgreedTerms, REPORT_REASONS } from '../services/safetyService'
-import { fullDateTime } from '../utils/relativeTime'
 import { DAILY_PUBLIC_LIMIT } from '../utils/text'
 import { legalUrl, rich, t } from '../i18n'
 
@@ -23,7 +22,7 @@ const PAGES = {
 
 // mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
 export default function FeedPage({ mode }) {
-  const { memos, loading, loadingMore, error, offline, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
+  const { memos, loading, loadingMore, error, unknown, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
   const { user, loading: authLoading } = useAuth()
   const isGuest = isFirebaseConfigured && !authLoading && !user
   const canWrite = !isFirebaseConfigured || Boolean(user)
@@ -155,14 +154,7 @@ export default function FeedPage({ mode }) {
       {/* 화면 제목은 상단 아이콘·선택 버튼이 대신하므로 눈에 안 보이게(화면 읽기 프로그램에는 읽히게) 둡니다 */}
       <h2 className={page.subtabs || page.hideTitle ? 'sr-only' : 'page-title'}>{page.title}</h2>
       {error && <p className="error">{t('메모를 불러오지 못했습니다:')} {error}</p>}
-      {offline ? (
-        <p className="notice">
-          {t('서버에 연결되지 않아 이 기기에 저장된 메모를 보여드려요. 비공개 메모 추가와 삭제는 연결되면 자동으로 반영돼요.')}
-          {offline.savedAt && t(' ({0} 기준)', fullDateTime(offline.savedAt))}
-        </p>
-      ) : (
-        stuck && <p className="notice">{t('아직 올리지 못한 메모가 있어요. 이 기기에만 저장되어 있어요.')} {stuck.pendingError}</p>
-      )}
+      {stuck && <p className="notice">{t('아직 올리지 못한 메모가 있어요. 이 기기에만 저장되어 있어요.')} {stuck.pendingError}</p>}
       {!revealed ? (
         <div className="more">
           <button type="button" onClick={() => setRevealed(true)}>{t('더보기##목록 보이기')}</button>
@@ -173,7 +165,7 @@ export default function FeedPage({ mode }) {
         <>
           <MemoList
             memos={memos}
-            emptyText={page.empty}
+            emptyText={unknown ? '' : page.empty}
             // 로컬 모드에서는 모든 메모가 내 메모입니다.
             isOwn={(memo) => !isFirebaseConfigured || memo.uid === user?.uid}
             // 작성자 이름은 여러 사람의 메모가 섞이는 '전체' 화면에서만 보여줍니다

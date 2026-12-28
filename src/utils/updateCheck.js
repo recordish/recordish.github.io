@@ -2,6 +2,7 @@
 // 바뀐 보안 규칙과 맞지 않아 저장이 거부될 수 있습니다. 화면으로 돌아올 때마다 서버의 index.html 이
 // 가리키는 파일 이름(빌드마다 바뀜)을 지금 것과 비교하고, 다르면 새로 불러옵니다.
 // 입력 중인 글이 있으면 날아가지 않도록 새로고침하지 않습니다.
+import { Capacitor } from '@capacitor/core'
 import { t } from '../i18n'
 
 const currentScript = () => document.querySelector('script[type="module"][src*="/assets/"]')?.getAttribute('src')
@@ -32,7 +33,8 @@ async function checkAndReload() {
 }
 
 export function setupUpdateCheck() {
-  if (!import.meta.env.PROD) return
+  // 안드로이드 앱은 화면이 앱 안에 있어, 새 버전은 플레이 스토어 업데이트로만 바뀝니다
+  if (!import.meta.env.PROD || Capacitor.isNativePlatform()) return
   document.addEventListener('visibilitychange', checkAndReload)
   setInterval(checkAndReload, 30 * 60 * 1000) // 켜 둔 채로 오래 있어도 30분마다
 }

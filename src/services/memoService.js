@@ -11,8 +11,8 @@
 // - 그 외(로컬 모드): 브라우저 localStorage (글자 제한 없음)
 //
 // 첫 화면을 빠르게 띄우려고 가벼운 Firestore Lite 를 씁니다 (자체 오프라인 저장·실시간 갱신 없음).
-// 비공개 메모는 받을 때마다 localStorage 에 사본을 두고, 인터넷이 끊기면 그 사본을 보여줍니다 (offlineMemos.js).
-// 인터넷이 끊겼을 때 한 비공개 메모 추가·삭제는 대기열에 넣었다가, 연결되면 flushQueue 가 서버에 올립니다.
+// 목록은 받을 때마다 localStorage 에 사본을 두고, 먼저 그 사본을 보여준 뒤 서버 것으로 바꿉니다 (offlineMemos.js).
+// 인터넷이 안 될 때 한 비공개 메모 추가·수정·삭제는 대기열에 넣었다가, 연결되면 flushQueue 가 서버에 올립니다.
 // 실시간 갱신(onSnapshot)이 필요해지면 'firebase/firestore' 로 되돌리면 됩니다.
 import {
   collection,
@@ -29,7 +29,7 @@ import {
   writeBatch,
 } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
-import { loadCopy, loadQueue, patchCopy, putOp, removeOp, saveCopy, withPending } from './offlineMemos'
+import { loadCopy, loadList, loadQueue, patchCopy, putOp, removeOp, saveCopy, saveList, withPending } from './offlineMemos'
 import { getAuthorName, profileRef } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
@@ -124,8 +124,20 @@ async function syncAuthorName(user, memos) {
 
 // ---------- 오프라인 대기열 ----------
 // 서버에 닿지 못한 오류인지 (서버가 거절한 것과 구분)
-const isNetworkError = (e) =>
-  !navigator.onLine || e instanceof TypeError || ['unavailable', 'unknown', 'deadline-exceeded', 'auth/network-request-failed'].includes(e?.code)
+// (로그인 확인이 아직 안 끝났을 때도 서버를 쓸 수 없는 것으로 봅니다)
+const offlineNow = () => !navigator.onLine || !auth?.currentUser
+export const isNetworkError = (e) =>
+  offlineNow() || e instanceof TypeError || ['unavailable', 'unknown', 'deadline-exceeded', 'auth/network-request-failed'].includes(e?.code)
+
+// 와이파이는 잡혔는데 인터넷이 안 되는 곳에서 끝없이 기다리지 않게, 오래 걸리면 끊긴 것으로 봅니다
+const WAIT_MS = 8000
+export function inTime(promise, ms = WAIT_MS) {
+  let timer
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('deadline-exceeded'), { code: 'deadline-exceeded' })), ms)
+  })
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer))
+}
 
 // 새 메모와 사용량을 함께 저장합니다
 async function commitNewMemo(user, id, { content, isPublic, createdAt }) {
@@ -154,13 +166,41 @@ async function sendOp(user, op) {
     // 전에 보냈는데 응답만 못 받았을 수 있으니, 이미 있으면 다시 쓰지 않습니다
     if (op.tried && (await getServerMemo(op.id))) return
     putOp(user.uid, { ...op, tried: true })
-    await commitNewMemo(user, op.id, { content: op.content, isPublic: false, createdAt: op.createdAt })
+    try {
+      await commitNewMemo(user, op.id, { content: op.content, isPublic: false, createdAt: op.createdAt })
+    } catch (e) {
+      // 앞서 보낸 요청이 늦게 도착해 이미 저장됐으면 거절됩니다. 그때는 끝난 것입니다
+      if (isNetworkError(e) || !(await getServerMemo(op.id))) throw e
+    }
     return
   }
+  if (op.type === 'edit') return sendEdit(user, op)
   // 오프라인에서 지운 뒤 다른 기기에서 고친 메모는 지우지 않고 남깁니다
   const memo = await getServerMemo(op.id)
   if (memo && memo.updatedAt === op.updatedAt) await deleteDoc(doc(memosCol(), op.id))
   if (!memo || memo.updatedAt === op.updatedAt) patchCopy(user.uid, op.id, null)
+}
+
+async function sendEdit(user, op) {
+  const server = await getServerMemo(op.id)
+  if (server?.updatedAt === op.updatedAt) return // 앞서 보낸 것이 이미 저장됨
+  if (!server || server.updatedAt !== op.base) {
+    // 그사이 다른 기기에서 고치거나 지웠으면, 여기서 쓴 글을 잃지 않게 새 메모로 남깁니다
+    return putOp(user.uid, { type: 'add', id: crypto.randomUUID(), content: op.content, createdAt: op.updatedAt })
+  }
+  await commitEdit(user, op.id, server, { content: op.content, isPublic: server.isPublic, updatedAt: op.updatedAt })
+}
+
+// 고친 메모와 사용량을 함께 저장합니다
+async function commitEdit(user, id, before, { content, isPublic, updatedAt }) {
+  // 비공개였던 메모를 공개로 바꿀 때만 공개 수에 1을 더합니다
+  const usage = await chargeUsage(user, charCount(content) - charCount(before?.content), isPublic && before?.isPublic !== true ? 1 : 0)
+  const batch = writeBatch(db)
+  const changes = { content, isPublic, authorName: await authorNameOf(user), updatedAt }
+  batch.update(doc(memosCol(), id), changes)
+  if (usage) batch.set(usageRef(user.uid), usage)
+  await batch.commit()
+  patchCopy(user.uid, id, isPublic ? null : { ...before, ...changes })
 }
 
 async function runQueue(user) {
@@ -172,8 +212,11 @@ async function runQueue(user) {
     if (!op || auth.currentUser?.uid !== user.uid) return changed
     done.add(`${op.type}:${op.id}`)
     try {
-      await sendOp(user, op)
-      removeOp(user.uid, op)
+      await inTime(sendOp(user, op), 20000)
+      // 올리는 동안 또 고쳤으면 그 변경은 남겨 둡니다
+      const now = loadQueue(user.uid).find((o) => o.type === op.type && o.id === op.id)
+      if (now && now.content === op.content) removeOp(user.uid, op)
+      else if (now) done.delete(`${op.type}:${op.id}`)
       changed = true
     } catch (e) {
       if (isNetworkError(e)) return changed // 다음에 연결되면 이어서
@@ -187,7 +230,7 @@ async function runQueue(user) {
 // 대기 중인 추가·삭제를 서버에 올립니다. 동시에 여러 번 불러도(다른 탭 포함) 한 번에 하나만 돕니다.
 let flushing = null
 export function flushQueue(user) {
-  if (!isCloud(user) || !navigator.onLine || loadQueue(user.uid).length === 0) return Promise.resolve(false)
+  if (!isCloud(user) || offlineNow() || loadQueue(user.uid).length === 0) return Promise.resolve(false)
   flushing ??= (navigator.locks ? navigator.locks.request('recordish-sync', () => runQueue(user)) : runQueue(user))
     .catch((e) => {
       console.warn('오프라인 변경을 올리지 못했습니다:', e)
@@ -205,11 +248,14 @@ export function flushQueue(user) {
 export async function getMyMemos(user, isPublic) {
   if (isCloud(user)) {
     if (!isPublic) await flushQueue(user)
-    const snap = await getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic)))
+    const snap = await inTime(getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic))), 15000)
     const memos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
     await syncAuthorName(user, memos)
     memos.sort(byNewest)
-    if (isPublic) return memos
+    if (isPublic) {
+      saveList(user, ':public', memos)
+      return memos
+    }
     saveCopy(user.uid, memos)
     return withPending(user.uid, memos)
   }
@@ -220,15 +266,17 @@ export async function getMyMemos(user, isPublic) {
 // 공개 메모를 작성 시각 최신순으로 PAGE_SIZE 개씩 가져옵니다.
 // cursor: 이전 페이지가 돌려준 next 값 (첫 페이지는 생략)
 // 반환: { memos, next }  next 가 null 이면 더 없음
-export async function getPublicMemos(cursor = null) {
+export async function getPublicMemos(user = null, cursor = null) {
   if (db) {
     const parts = [where('isPublic', '==', true), orderBy('createdAt', 'desc')]
     if (cursor) parts.push(startAfter(cursor))
     parts.push(limit(PAGE_SIZE + 1)) // 하나 더 읽어서 다음 페이지가 있는지 확인
-    const snap = await getDocs(query(memosCol(), ...parts))
+    const snap = await inTime(getDocs(query(memosCol(), ...parts)), 15000)
     const docs = snap.docs.slice(0, PAGE_SIZE)
+    const memos = docs.map((d) => ({ id: d.id, ...d.data() }))
+    if (!cursor) saveList(user, ':all', memos)
     return {
-      memos: docs.map((d) => ({ id: d.id, ...d.data() })),
+      memos,
       next: snap.docs.length > PAGE_SIZE ? docs[docs.length - 1] : null,
     }
   }
@@ -245,9 +293,9 @@ export async function createMemo(user, { content, isPublic = false }) {
   const id = crypto.randomUUID()
   if (isCloud(user)) {
     const op = { type: 'add', id, content, createdAt: now }
-    if (!isPublic && !navigator.onLine) return putOp(user.uid, op)
+    if (!isPublic && offlineNow()) return putOp(user.uid, op)
     try {
-      await commitNewMemo(user, id, { content, isPublic, createdAt: now })
+      await inTime(commitNewMemo(user, id, { content, isPublic, createdAt: now }))
     } catch (e) {
       // 공개 메모는 하루 한도와 규칙 동의를 서버에서 확인해야 해서 대기열에 넣지 않습니다
       if (isPublic || !isNetworkError(e)) throw e
@@ -261,22 +309,36 @@ export async function createMemo(user, { content, isPublic = false }) {
 export async function updateMemo(user, id, { content, isPublic }) {
   const updatedAt = Date.now()
   if (isCloud(user)) {
-    const ref = doc(memosCol(), id)
-    const before = await getDoc(ref)
-    const added = charCount(content) - charCount(before.data()?.content)
-    // 비공개였던 메모를 공개로 바꿀 때만 공개 수에 1을 더합니다
-    const nowPublic = isPublic && before.data()?.isPublic !== true ? 1 : 0
-    const usage = await chargeUsage(user, added, nowPublic)
-    const batch = writeBatch(db)
-    const changes = { content, isPublic, authorName: await authorNameOf(user), updatedAt }
-    batch.update(ref, changes)
-    if (usage) batch.set(usageRef(user.uid), usage)
-    await batch.commit()
-    patchCopy(user.uid, id, isPublic ? null : { ...before.data(), ...changes })
+    const queue = loadQueue(user.uid)
+    const adding = queue.find((o) => o.type === 'add' && o.id === id)
+    const editing = queue.find((o) => o.type === 'edit' && o.id === id)
+    const base = editing?.base ?? adding?.createdAt ?? loadCopy(user.uid)?.memos.find((m) => m.id === id)?.updatedAt
+    const queueEdit = () => {
+      // 아직 한 번도 보내지 않은 새 메모는 그 글만 바꾸면 됩니다
+      if (adding && !adding.tried) return putOp(user.uid, { ...adding, content, error: undefined })
+      if (adding?.error) putOp(user.uid, { ...adding, error: undefined })
+      putOp(user.uid, { type: 'edit', id, content, updatedAt, base })
+    }
+    if (!isPublic && base && (adding || editing || offlineNow())) return queueEdit()
+    const save = async () => {
+      const before = (await getDoc(doc(memosCol(), id))).data()
+      await commitEdit(user, id, before, { content, isPublic, updatedAt })
+    }
+    try {
+      if (adding || editing) await flushQueue(user) // 공개로 바꾸기 전에, 기다리던 변경부터 올립니다
+      await inTime(save())
+    } catch (e) {
+      // 공개로 바꾸는 것은 하루 한도와 규칙 동의를 서버에서 확인해야 해서 대기열에 넣지 않습니다
+      if (isPublic || !base || !isNetworkError(e)) throw e
+      queueEdit()
+    }
     return
   }
   writeAll(readAll().map((m) => (m.id === id ? { ...m, content, isPublic, updatedAt } : m)))
 }
+
+// 서버를 기다리지 않고 바로 보여줄, 이 기기에 저장된 목록. 없으면 null
+export const getSavedPublic = (user, mode) => (db ? loadList(user, mode === 'all' ? ':all' : ':public') : null)
 
 export async function deleteMemo(user, id) {
   if (isCloud(user)) {
@@ -287,11 +349,13 @@ export async function deleteMemo(user, id) {
       removeOp(user.uid, waiting)
       return
     }
+    const edit = loadQueue(user.uid).find((o) => o.type === 'edit' && o.id === id)
+    if (edit) removeOp(user.uid, edit)
     const copied = loadCopy(user.uid)?.memos.find((m) => m.id === id) // 비공개 메모만 있음
     const op = copied && { type: 'delete', id, updatedAt: copied.updatedAt }
-    if (op && !navigator.onLine) return putOp(user.uid, op)
+    if (op && offlineNow()) return putOp(user.uid, op)
     try {
-      await deleteDoc(doc(memosCol(), id))
+      await inTime(deleteDoc(doc(memosCol(), id)))
       patchCopy(user.uid, id, null)
     } catch (e) {
       if (!op || !isNetworkError(e)) throw e

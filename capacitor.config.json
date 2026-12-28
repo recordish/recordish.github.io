@@ -14,14 +14,5 @@
         "twitter": false
       }
     }
-  },
-  "server": {
-    "url": "https://recordish.com",
-    "allowNavigation": [
-      "recordish.com",
-      "www.recordish.com",
-      "recordish.github.io"
-    ],
-    "errorPath": "offline.html"
   }
 }

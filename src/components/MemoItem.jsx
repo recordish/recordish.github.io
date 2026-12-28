@@ -59,8 +59,7 @@ export default function MemoItem({ memo, now, onUpdate, onDelete, onReport, onBl
             <MoreMenu
               label={t('메모 메뉴')}
               items={[
-                // 아직 서버에 없는 메모는 올라간 뒤에 수정할 수 있습니다
-                ...(memo.pending ? [] : [{ label: t('수정'), onSelect: () => setEditing(true) }]),
+                { label: t('수정'), onSelect: () => setEditing(true) },
                 { label: t('삭제'), danger: true, onSelect: () => confirm(t('삭제할까요?')) && onDelete(memo.id) },
               ]}
             />

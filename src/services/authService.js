@@ -21,7 +21,7 @@ import {
 } from 'firebase/auth'
 import { doc, getDoc, increment, writeBatch } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
-import { deleteAllMyData } from './memoService'
+import { deleteAllMyData, inTime } from './memoService'
 import { clearCopies, clearQueue } from './offlineMemos'
 import { clearProfileCache } from './profileService'
 import { clearSafetyCache } from './safetyService'
@@ -46,7 +46,7 @@ export function subscribeAuth(callback) {
     // 초대 코드 없이 만든 이메일 계정은 로그인시키지 않습니다 (데이터는 규칙이 따로 막음)
     if (user && isEmailUser(user)) {
       // 인터넷이 끊겨 확인하지 못했을 때는 로그아웃시키지 않습니다 (오프라인에서도 내 메모를 읽을 수 있게)
-      const member = navigator.onLine ? await getDoc(memberRef(user.uid)).catch(() => null) : null
+      const member = navigator.onLine ? await inTime(getDoc(memberRef(user.uid)), 4000).catch(() => null) : null
       if (member && !member.exists()) {
         await signOut(auth)
         return
