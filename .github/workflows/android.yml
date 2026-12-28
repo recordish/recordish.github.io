@@ -1,0 +1,99 @@
+# 안드로이드 앱 파일(AAB·APK)을 만들고 서명합니다.
+# android/app/build.gradle 의 versionCode·versionName 을 올려서 푸시하면 실행됩니다.
+# 결과: Actions 탭 → 이 실행 → 맨 아래 Artifacts
+#
+# 처음 한 번만: 저장소 Settings → Secrets and variables → Actions 에 추가
+#   ANDROID_KEYSTORE_BASE64    업로드 키 파일(recordish-upload.keystore)을 base64 로 바꾼 글자
+#   ANDROID_KEYSTORE_PASSWORD  키 파일 비밀번호
+#   ANDROID_KEY_PASSWORD       키 비밀번호 (키 파일 비밀번호와 같으면 생략)
+#   ANDROID_KEY_ALIAS          키 별칭 (upload 이면 생략)
+name: Build Android app
+
+on:
+  push:
+    paths:
+      - android/app/build.gradle
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # 등록된 업로드 키의 지문 (비밀 아님). 다른 키로 서명하면 Play 콘솔이 받지 않습니다
+      UPLOAD_SHA1: D7:4F:E6:EA:7B:95:26:34:D8:C2:74:88:F6:25:22:F6:E0:76:00:53
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build web & sync
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Check that the app compiles
+        working-directory: android
+        run: ./gradlew --no-daemon bundleRelease
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::앱은 문제없이 만들어지지만 서명 키가 없습니다. ANDROID_KEYSTORE_BASE64 와 ANDROID_KEYSTORE_PASSWORD 를 추가한 뒤 다시 실행하세요."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/upload.keystore" || {
+            echo "::error::ANDROID_KEYSTORE_BASE64 값이 올바르지 않습니다. 파일 전체를 다시 변환해 넣으세요."; exit 1; }
+          if ! info=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.keystore" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" 2>&1); then
+            echo "::error::키를 열지 못했습니다. 비밀번호나 별칭($KEY_ALIAS)을 확인하세요."; exit 1
+          fi
+          if ! grep -q "$UPLOAD_SHA1" <<< "$info"; then
+            echo "::error::Play 콘솔에 등록된 업로드 키가 아닙니다. 다른 키 파일인지 확인하세요."; exit 1
+          fi
+
+      - name: Build signed app
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          version=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle)
+          mkdir -p out
+          cp app/build/outputs/bundle/release/app-release.aab "out/recordish-$version.aab"
+          cp app/build/outputs/apk/release/app-release.apk "out/recordish-$version.apk"
+          jarsigner -verify "out/recordish-$version.aab" | grep -q "jar verified"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recordish-android
+          path: android/out/
+          if-no-files-found: error
+          retention-days: 30

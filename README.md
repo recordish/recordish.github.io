@@ -121,6 +121,7 @@ export ANDROID_KEYSTORE_PASSWORD=... ANDROID_KEY_ALIAS=upload ANDROID_KEY_PASSWO
 ./gradlew bundleRelease     # → app/build/outputs/bundle/release/app-release.aab
 ./gradlew assembleRelease   # → app/build/outputs/apk/release/app-release.apk (직접 설치 테스트용)
 ```
+- **GitHub에서 만들기**(권장): `versionCode`·`versionName` 을 올려 푸시하면 `.github/workflows/android.yml` 이 서명된 AAB·APK를 만듭니다 (Actions → Build Android app → Artifacts). 서명 키는 저장소 Secrets 에만 넣습니다. 필요한 값은 그 파일 맨 위에 있습니다
 - 새 버전을 올릴 때는 `android/app/build.gradle` 의 `versionCode` 를 1 올립니다 (1~3은 이전 TWA 테스트 빌드에서 사용, 지금 4)
 - ⚠️ 서명 키(`*.keystore`)와 비밀번호는 **절대 커밋하지 말고 안전하게 백업**하세요
 
