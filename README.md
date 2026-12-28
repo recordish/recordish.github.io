@@ -157,7 +157,7 @@ npm run dev      # 개발 서버 실행 → http://localhost:5173
 - Cloudflare에서 구입·관리 (자동 갱신 켜 두기). 대표 주소는 `recordish.com` 하나이고, `recordish.github.io` 와 `www.recordish.com` 은 GitHub가 대표 주소로 자동 이동시킵니다
 - Cloudflare DNS (모두 **DNS only, 회색 구름**): `@` A 레코드 4개 `185.199.108.153` · `185.199.109.153` · `185.199.110.153` · `185.199.111.153`, `www` CNAME `recordish.github.io`
 - GitHub 저장소 Settings → Pages → Custom domain `recordish.com`, **Enforce HTTPS** 켬
-- 예전 주소 `recordishapp.com` 은 쓰지 않습니다. 이 주소를 여는 앱(1.1.4 이하)은 1.1.5로 업데이트해야 제대로 동작합니다
+- 예전 주소 `recordishapp.com`, `www.recordishapp.com` 은 Cloudflare 리디렉션 규칙이 `https://recordish.com` 으로 영구 이동(301)시킵니다. GitHub 서버를 가리키는 레코드로 되돌리지 않습니다 (GitHub에 등록되지 않은 주소는 남이 가로챌 수 있음). 이 주소를 여는 앱(1.1.4 이하)은 1.1.5로 업데이트해야 제대로 동작합니다
   - `svr.`·`ai.`·`svr-in.recordishapp.com` 은 SVR이 쓰므로 도메인 자체와 이 레코드는 지우지 않습니다
 
 - 처음 한 번만: 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정
