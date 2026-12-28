@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import LanguageSelect from '../components/LanguageSelect'
 import { useAuth } from '../contexts/AuthContext'
@@ -8,10 +8,11 @@ import { legalUrl, rich, t } from '../i18n'
 
 export default function LoginPage() {
   const { user } = useAuth()
+  const { state } = useLocation()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={state?.next ?? '/'} replace />
 
   const handleLogin = async () => {
     try {
