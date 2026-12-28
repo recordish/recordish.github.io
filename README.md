@@ -103,7 +103,7 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
   Firebase에 로그인합니다 (`src/services/authService.js`). 웹에서는 지금처럼 팝업 로그인
   - 필요: `.env.production` 의 `VITE_GOOGLE_WEB_CLIENT_ID` (Firebase 콘솔 → Authentication → 로그인 방법 → Google → 웹 SDK 구성 → 웹 클라이언트 ID)
   - 필요: Firebase 프로젝트 설정 → 내 앱에 **Android 앱 `com.recordish.app`** 등록 + **SHA-1 지문** (업로드 키, 그리고 Google Play 앱 서명 키)
-    - 업로드 키 SHA-1 `D7:4F:E6:EA:7B:95:26:34:D8:C2:74:88:F6:25:22:F6:E0:76:00:53` (직접 빌드한 APK용, 2026-11-11 등록)
+    - 업로드 키 SHA-1 `F1:95:D2:B3:C0:DC:63:97:99:1E:3F:60:FB:F4:28:26:36:C9:ED:02` (직접 빌드한 APK용, 2026-12-28 새로 만든 키. Firebase 등록 필요)
     - Play 앱 서명 키 SHA-1 `09:6F:76:F9:E5:8B:73:8F:F1:2D:DB:1A:D9:4E:FC:6C:5E:A6:33:13` (플레이 스토어에서 받은 앱용, 2026-11-12). **둘 다** Firebase Android 앱에 등록돼 있어야 합니다
 - 새 버전 확인: 화면으로 돌아올 때(그리고 30분마다) 사이트가 새로 배포됐으면 자동으로 새로 불러옴 (입력 중이면 안 함, `src/utils/updateCheck.js`)
 - 뒤로가기: 이전 화면이 있으면 뒤로. 더 갈 곳이 없으면 1.5초 안에 3번 연달아 눌렀을 때 "앱을 종료할까요?" (1·2번째는 아무 반응 없음, 예 → 종료) (`src/native.js`)
@@ -116,7 +116,7 @@ npm run build && npx cap sync android
 cd android
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 # 서명 정보는 환경변수로만 (저장소에 적지 않음)
-export ANDROID_KEYSTORE_PATH=/path/to/recordish-upload.keystore
+export ANDROID_KEYSTORE_PATH=/path/to/recordish-upload-2.keystore
 export ANDROID_KEYSTORE_PASSWORD=... ANDROID_KEY_ALIAS=upload ANDROID_KEY_PASSWORD=...
 ./gradlew bundleRelease     # → app/build/outputs/bundle/release/app-release.aab
 ./gradlew assembleRelease   # → app/build/outputs/apk/release/app-release.apk (직접 설치 테스트용)

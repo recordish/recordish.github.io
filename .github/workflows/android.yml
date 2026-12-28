@@ -3,7 +3,7 @@
 # 결과: Actions 탭 → 이 실행 → 맨 아래 Artifacts
 #
 # 처음 한 번만: 저장소 Settings → Secrets and variables → Actions 에 추가
-#   ANDROID_KEYSTORE_BASE64    업로드 키 파일(recordish-upload.keystore)을 base64 로 바꾼 글자
+#   ANDROID_KEYSTORE_BASE64    업로드 키 파일(recordish-upload-2.keystore)을 base64 로 바꾼 글자
 #   ANDROID_KEYSTORE_PASSWORD  키 파일 비밀번호
 #   ANDROID_KEY_PASSWORD       키 비밀번호 (키 파일 비밀번호와 같으면 생략)
 #   ANDROID_KEY_ALIAS          키 별칭 (upload 이면 생략)
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 30
     env:
       # 등록된 업로드 키의 지문 (비밀 아님). 다른 키로 서명하면 Play 콘솔이 받지 않습니다
-      UPLOAD_SHA1: D7:4F:E6:EA:7B:95:26:34:D8:C2:74:88:F6:25:22:F6:E0:76:00:53
+      UPLOAD_SHA1: F1:95:D2:B3:C0:DC:63:97:99:1E:3F:60:FB:F4:28:26:36:C9:ED:02
     steps:
       - uses: actions/checkout@v5
 
