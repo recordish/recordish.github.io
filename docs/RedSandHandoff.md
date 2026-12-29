@@ -2,12 +2,12 @@
 
 ## 저장소 옮김 (2026-12-29, 사용자 "저장소를 recordish.github.io/redsand/ 로 변경") — 아래 옛 글보다 이 칸이 먼저다
 
-- 게임의 집은 이제 이 저장소 recordish/recordish.github.io의 `public/redsand/`다. cityarcade21 저장소의 `mars/`는 옮기기 전 원본(0.723, BETA 0.12)
+- 게임의 집은 이제 이 저장소 recordish/recordish.github.io의 `public/redsand/`다. cityarcade21 저장소의 `mars/`는 사용자 지시로 지웠다(0.724, 옛 파일은 그 저장소 기록에 남음)
 - 작업 브랜치 이름은 그대로 `claude/amazing-hawking-o8sdb1`(이 저장소에 새로 만듦)
 - 주소는 https://recordish.com/redsand/ (recordish.github.io/redsand/ 는 여기로 저절로 넘어감). main에 푸시하면 `.github/workflows/deploy.yml`이 레코디시 앱과 함께 빌드해 올린다. 레코디시 앱도 같이 배포되니 main에는 사용자가 시킬 때만 올린다
 - 경로 바뀜: `mars/` → `public/redsand/`, `lib/three.min.js` → `public/redsand/lib/three.min.js`, `tools/mars/` → `tools/redsand/`, `tools/redsand_save/` → `tools/redsand/save/`, `tools/redsand_site/` → `tools/redsand/site/`. 아래 글의 옛 경로는 이렇게 바꿔 읽는다
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다
-- 새 주소에서 로그인하려면 두 가지가 필요하다: ① Worker `redsand-save`에 `https://recordish.com`을 허용(코드 `tools/redsand/save/worker.js`에는 넣음, Cloudflare에 올렸는지는 실제 응답으로 확인. `SECRET`은 keep_bindings로 지킨다) ② 구글 콘솔 클라이언트 ID의 승인된 자바스크립트 원본에 `https://recordish.com` 추가
+- 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. **남은 일**: 구글 콘솔 클라이언트 ID의 승인된 자바스크립트 원본에 `https://recordish.com` 추가(로그인된 컴퓨터가 있어야 함. 그 전에는 recordish.com/redsand/에서만 구글 로그인이 안 되고 redsand.recordish.com은 됨)
 - 저장(localStorage)은 주소마다 따로라, 로그인하지 않은 사람의 옛 주소 기록은 새 주소에 안 보인다
 - 시험 도구 6가지(test·gate·lg·g2·n5·tr)를 새 자리에서 돌려 오류 없음(2026-12-29). 이 저장소는 모듈 방식이라 `tools/redsand/package.json`(commonjs)이 있어야 도구가 돈다
 - `public/` 안의 것은 안드로이드 앱 묶음(dist)에도 들어간다
