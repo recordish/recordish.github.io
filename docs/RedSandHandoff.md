@@ -10,6 +10,7 @@
 - 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. 사용자 결정(2026-12-29 "3"): 구글 콘솔에 `https://recordish.com`은 추가하지 않고, 구글 로그인은 redsand.recordish.com에서만 쓴다(recordish.com/redsand/에서는 구글이 거부함). 다시 묻지 않는다
 - 주소는 redsand.recordish.com 하나로 모음(사용자 2026-12-29 "다른주소로 접근시 redsand.recordish.com로 리다이렉팅"): recordish.com/redsand/는 두 html 맨 위 한 줄이 호스트 이름을 보고 넘긴다(redsand-site Worker가 같은 파일을 비추니 조건 없이 넘기면 끝없이 돈다). cityarcade21.com/mars/에는 넘기는 쪽지 두 장만 둔다. 실제 주소 시험은 U=https://redsand.recordish.com/ 로 한다
 - 깃발·밤 불빛(사용자 2026-12-30 "화성 지평선 깃발, 따뜻한 노란빛": 시안 2·7, BETA 0.16): `public/redsand/index.html`의 `cloth()`(깃발 `FPOLE`과 터널 테의 찢긴 천, 흔들림은 셰이더가 `uGust`·`uStorm`으로 계산), `NLIT`(기지 문 둘레와 탐사차 전조등이 둘레를 비추는 것. 조명을 더 달지 않고 모든 재질 안에서 더함), `NL()`(전구 알·번지는 빛·안테나 꼭대기 빨간 등). 18.6시부터 켜진다(`uNight`)
+- 하늘·돔(사용자 2026-12-30 "그래픽개선", BETA 0.17): `skyM` 셰이더에 높은 얼음 구름, 밤의 별·은하수·포보스(`uStar`, 19시부터). 안개 색 `skyCol`에는 넣지 않는다. 돔 바깥 면은 `wall`에서 흙먼지와 흘러내린 자국
 - 관리자 페이지 https://redsand.recordish.com/admin/ (사용자 2026-12-30 "3 1": 모든 사람 익명 집계 + 플레이어별 상세, 한 계정만): 파일 `public/redsand/admin/index.html`. 자료는 두 곳에서 받는다
   - 익명 집계: Worker `redsand-log`(코드 `tools/redsand/log/worker.js`, 표 `schema.sql`, D1 `redsand-log`). 게임의 `LOG`가 방문·시작·2분마다·화면을 떠날 때·결말에 보낸다. 무작위 번호(localStorage `redsand_pid`), 나라·언어·기기·플레이 시간·SOL·결말만. 이름·이메일·IP는 넣지 않는다. 추적 거부(GPC·DNT)나 자동 시험(webdriver)은 안 보내고, 1년 방문이 없으면 지운다. 손으로 시험할 때는 주소에 `?logtest`(받기만 하고 쌓지 않음)
   - 로그인한 사람의 저장 기록 합계: Worker `redsand-save`의 `/admin`
