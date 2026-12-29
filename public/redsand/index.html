@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>if(/^(www\.)?recordish\.com$|\.github\.io$/.test(location.hostname))location.replace('https://redsand.recordish.com/'+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Red Sand">
-<title>Red Sand BETA · City Arcade</title>
+<title>Red Sand BETA</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
@@ -861,7 +861,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.13';
+const VER='Red Sand BETA 0.14';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
