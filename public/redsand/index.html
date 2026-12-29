@@ -314,7 +314,7 @@ THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';
 THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogP=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear,fogFar;varying vec3 vFogP;\n'+SKYF+'\n#endif';
 THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\nfloat fogD=length(vFogP);gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(vFogP/fogD),smoothstep(fogNear,fogFar,fogD));\n#endif';
-const U={uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uSunD:{value:new THREE.Vector3(0,1,0)},uDisc:{value:1},uTime:{value:0},uStorm:{value:0}};
+const U={uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uSunD:{value:new THREE.Vector3(0,1,0)},uDisc:{value:1},uTime:{value:0},uStorm:{value:0},uGust:{value:0},uNight:{value:0}};
 
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
 const PR=Math.min(window.devicePixelRatio||1,2),QFIX=/[?&]q=fix/.test(location.search);
@@ -352,6 +352,12 @@ const tRockN=(()=>{const h=noise(256,5,6,.62);for(let i=0;i<h.length;i++)h[i]=Ma
 
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
 // 재질: 거칠기·금속성. amb=주변 빛을 받는 정도(기지 안은 낮게)
+// 밤 불빛(사용자 결정 2026-12-30: 시안 7 따뜻한 노란빛): 기지 문 둘레와 탐사차 전조등이 둘레를 비춘다. 조명을 더 달면 모든 재질이 무거워져 여기서 한 번에 더한다. 기지·터널 안은 뺀다
+const NLIT=`if(uNight>.001&&gl_FrontFacing&&length(vW)>7.7&&!(abs(vW.x)<1.55&&vW.z>0.&&vW.z<12.5&&vW.y<2.3)){vec3 q=vec3(0.,3.1,15.2)-vW;float d=length(q);
+ vec3 li=vec3(1.,.68,.34)*4.2*pow(max(1.-d/17.,0.),2.2)*max(dot(normal,(viewMatrix*vec4(q/d,0.)).xyz)*.8+.2,0.);
+ q=vec3(11.6,1.7,-13.)-vW;d=length(q);q/=d;li+=vec3(1.,.85,.6)*3.*pow(max(1.-d/36.,0.),1.3)*smoothstep(.9,.985,dot(-q,vec3(.946,-.325,0.)))*max(dot(normal,(viewMatrix*vec4(q,0.)).xyz),0.);
+ reflectedLight.directDiffuse+=li*uNight*material.diffuseColor;}
+`;
 function mat(c,o,patch){o=o||{};const amb=o.amb===undefined?1:o.amb,env=o.env||0;delete o.amb;delete o.env;
  const m=new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85,metalness:0},o));m.env=env;if(env)shiny.push(m);
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{tNoise:{value:tNoise}});
@@ -361,7 +367,7 @@ function mat(c,o,patch){o=o||{};const amb=o.amb===undefined?1:o.amb,env=o.env||0
    w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
    #endif
    vW=(modelMatrix*w).xyz;vWN=mat3(modelMatrix)*n;}`);
-  s.fragmentShader='varying vec3 vW,vWN;uniform sampler2D tNoise;uniform float uTime,uStorm;\n'+s.fragmentShader.replace('#include <aomap_fragment>','float amb='+(o.side===THREE.DoubleSide&&amb<1?'gl_FrontFacing?1.:':'')+amb.toFixed(3)+';reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=amb;\n#include <aomap_fragment>');
+  s.fragmentShader='varying vec3 vW,vWN;uniform sampler2D tNoise;uniform float uTime,uStorm,uNight;\n'+s.fragmentShader.replace('#include <aomap_fragment>',NLIT+'float amb='+(o.side===THREE.DoubleSide&&amb<1?'gl_FrontFacing?1.:':'')+amb.toFixed(3)+';reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=amb;\n#include <aomap_fragment>');
   if(patch)patch(s)};
  m.customProgramCacheKey=()=>(patch?patch.toString():'')+amb+(o.side||0);return m}
 const shiny=[],IN=.24;
@@ -653,6 +659,39 @@ function doorSnd(g){if(!AC||!doorB)return;const t=AC.currentTime;if(g.n){const n
  for(const k of[-1,1]){b(.7,.5,.04,G2,1.9,2.25,k*1.16);b(3.2,.5,.04,SOL,-.75,1.65,k*1.16);c(.22,.22,.02,BL,-.2,2.6,k*1.16,'z',16)}
  c(.42,.05,.2,W,1.2,3.4,.5,'y',18).rotation.z=-.5;c(.03,.03,.5,GY,1.2,3.2,.5);b(1,.3,.8,GY,-1.2,3.2,0);c(.02,.02,1.1,GY,-2.3,3.6,-.8,'y',6);b(.9,.06,1.4,GY,-2.95,1.4,0);
  const r=new THREE.Group();r.position.set(9,H(9,-13),-13);weld([g],r);for(const z of[-.6,0,.6])add(new THREE.CylinderGeometry(.1,.1,.06,10),glow(0xfff2cc),2.53,1.6,z,r).rotation.z=Math.PI/2;scene.add(r)}
+// 깃발과 찢긴 천막 천(사용자 결정 2026-12-30: 시안 2 화성 지평선 깃발 · 천막 세 가닥, tools/redsand/windlight_mock.html). 맑으면 처져 살랑거리고 폭풍이면 뻗어 펄럭인다. 흔들림은 그래픽 칩이 계산한다
+// list: [붙은 곳 x,y,z, 길이, 높이, 끝 좁아짐, 해진 정도, 엇박자]
+const FPOLE=[4.5,15.6];
+function cloth(list,m0){const P=[],A=[],B=[],T=[],ix=[],nx=22,ny=8;list.forEach(([x,y,z,l,h,tp,rag,ph])=>{const o=P.length/3;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/ny;P.push(x,y,z);A.push(u,v-.5,ph,l*(1-rag*Math.max(0,u-.6)*(1+Math.sin(v*31+ph*3)*Math.sin(v*17+2))));B.push(h,tp);T.push(u,v)}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=o+j*(nx+1)+i,b=a+nx+1;ix.push(a,a+1,b,a+1,b+1,b)}});
+ const g=new THREE.BufferGeometry(),at=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));at('position',P,3);at('normal',P.map((_,i)=>i%3===2?1:0),3);at('uv',T,2);at('cA',A,4);at('cB',B,2);g.setIndex(ix);
+ const fn=`attribute vec4 cA;attribute vec2 cB;uniform float uGust,uStorm;
+vec3 clo(float u,float v){float w=u*7.5-uGust-cA.z,g=clamp(.3+.7*uStorm+.12*sin(uGust*.37+cA.z)*(1.-uStorm),0.,1.),a=mix(1.25,.1,g),l=cA.w*u,k=mix(.55,1.,g);
+ float z=mix(.17,.24,g)*cB.x*pow(u+.0001,.8)*(sin(w+v*.9)+.45*sin(w*1.9+v*2.4+1.));
+ float b=a*mix(.62+.38*u,1.,g);
+ return vec3(.976,0.,.22)*(l*cos(b)*(.96-.03*sin(w))*mix(1.-.22*u*u,1.,g))+vec3(-.22,0.,.976)*z*k+vec3(0.,v*cB.x*(1.-cB.y*u)-l*sin(b)+(.05+.05*(1.-g))*u*sin(w*1.3+v*3.),0.);}
+`,pos='vec3 transformed=position+clo(cA.x,cA.y);';
+ m0.side=THREE.DoubleSide;const o=add(g,mat(0xffffff,m0,s=>{s.vertexShader=fn+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 cp=clo(cA.x,cA.y),objectNormal=normalize(cross(clo(cA.x+.03,cA.y)-cp,clo(cA.x,cA.y+.06)-cp));').replace('#include <begin_vertex>',pos)}),0,0,0);
+ const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});dm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=fn+s.vertexShader.replace('#include <begin_vertex>',pos)};o.customDepthMaterial=dm;o.frustumCulled=false;return o}
+{const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(170,85,45,.04)');q.addColorStop(1,'rgba(170,85,45,.42)');g.fillStyle=q;g.fillRect(0,0,w,h);for(let i=0;i<220;i++){g.fillStyle='rgba(140,66,34,'+Math.random()*.2+')';g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*8,1+Math.random()*3)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t},
+ [fx,fz]=FPOLE,y=H(fx,fz),g=new THREE.Group(),gy=L(0xb9b9b9,{metalness:.5,roughness:.4}),wr=L(0x5a4a40);
+ cloth([[fx,y+3.6,fz,2.1,1.35,0,0,0]],{roughness:.9,map:cv(384,256,(g,w,h)=>{g.fillStyle='#1d2740';g.fillRect(0,0,w,h);g.fillStyle='#d2561f';g.beginPath();g.arc(w/2,h+150,262,0,7);g.fill();g.fillStyle='#f0e9de';for(const[x,y,q]of[[96,62,9],[190,40,6],[290,74,7]]){g.beginPath();g.arc(x,y,q,0,7);g.fill()}})});
+ cloth([2.35,1.6,.85].map((h,i)=>[1.92*Math.sqrt(1-(h/2.7)**2),h,TZ1+.12+i*.02,[1.2,1.6,1.4][i],.42,.45,.6,i*1.7]),{roughness:.9,map:cv(128,128,(g,w,h)=>{g.fillStyle='#e6d9c6';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,90,60,.5)';g.lineWidth=2;g.setLineDash([7,5]);for(const y of[14,64,114]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}})});
+ add(new THREE.CylinderGeometry(.045,.06,4.5,10),gy,fx,y+2.2,fz,g);add(new THREE.SphereGeometry(.09,12,8),L(0xc9551f,{roughness:.6}),fx,y+4.47,fz,g);
+ for(const a of[1.2,3.3,5.4]){const c=add(new THREE.CylinderGeometry(.009,.009,2.95,4),wr,fx+Math.cos(a)*.55,y+1.37,fz+Math.sin(a)*.55,g);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-Math.cos(a)*1.1,2.74,-Math.sin(a)*1.1).normalize())}
+ // 안테나 꼭대기 등을 다는 가는 기둥(밤에만 깜빡이는 빨간 등. 아래쪽 등의 빨강=고장·초록=정상 뜻은 그대로)
+ const[ax,az]=ANT;add(new THREE.CylinderGeometry(.03,.03,1.4,6),gy,ax,3.2,az-.7,g).rotation.x=Math.PI/2;add(new THREE.CylinderGeometry(.025,.035,3.2,6),gy,ax,4.8,az-1.4,g);weld([g])}
+// 밤에 켜지는 등: 전구 알과 번지는 빛(한 번에 그린다)
+const NL=(()=>{const bulb=glow(0xffffff),red=glow(0xffffff),g=new THREE.Group(),P=[],C=[],K=[],pt=(x,y,z,c,k,b)=>{P.push(x,y,z);C.push(...lin(c).toArray());K.push(k,b)};
+ for(let i=0;i<11;i++){const t=Math.PI*(i+.5)/11,x=Math.cos(t)*1.93,y=Math.sin(t)*2.7;add(new THREE.SphereGeometry(.07,10,8),bulb,x,y,TZ1+.12,g);pt(x,y,TZ1+.22,0xffc070,1.25,0)}
+ weld([g]);const hy=H(9,-13);for(const z of[-.6,0,.6])pt(11.72,hy+1.6,-13+z,0xffdf9e,1.3,0);
+ add(new THREE.SphereGeometry(.11,10,8),red,ANT[0],6.45,ANT[1]-1.4);pt(ANT[0],6.45,ANT[1]-1.3,0xff3a2a,2.8,1);
+ const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(P,3));ge.setAttribute('c',new THREE.Float32BufferAttribute(C,3));ge.setAttribute('k',new THREE.Float32BufferAttribute(K,2));
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:THREE.AdditiveBlending,uniforms:Object.assign({uH:{value:800},uBl:{value:1}},U),
+  vertexShader:'attribute vec3 c;attribute vec2 k;uniform float uH,uNight,uBl,uStorm;varying vec3 vC;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;float d=length(q.xyz);vC=c*uNight*mix(1.,uBl,k.y)*exp(-d*mix(.004,.05,uStorm));gl_PointSize=min(uH*k.x/gl_Position.w,360.);}',
+  fragmentShader:'varying vec3 vC;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(vC*(a*a*.55+pow(a,7.)*.9),1.);}'}),o=new THREE.Points(ge,m);
+ o.frustumCulled=false;o.renderOrder=8;scene.add(o);const off=lin(0x8d8172),on=lin(0xffdc9c),r0=lin(0x4a1512),r1=lin(0xff4a38);
+ return(n,ts)=>{const b=Math.pow(Math.max(0,Math.sin(ts*2.4)),.5);o.visible=n>.001;m.uniforms.uBl.value=b;m.uniforms.uH.value=R.domElement.height*.7;bulb.color.copy(off).lerp(on,n);red.color.copy(r0).lerp(r1,n*b)}})();
 // 보급 상자: 앞 셋은 식량, 뒤 셋은 통신 부품
 const CR=[[60,40],[-75,-30],[20,-110],[-50,70],[95,-60],[-120,-90]],crM=[],mk=[];
 CR.forEach(([x,z],i)=>{const g=new THREE.Group(),y=H(x,z);g.position.set(x,y,z);box(1.3,1.1,1.3,L(i<3?0xd9541f:0x3279b8,{roughness:.5,metalness:.1,env:.6}),0,.55,0,g);
@@ -669,7 +708,7 @@ PLOT.forEach(([x,z],i)=>{OB.push([x,z,1.1]);it(x,z,()=>{const n=S.plots[i];
 OB.push([4.6,-2.6,1]);it(4.6,-2.6,()=>['물 재생기 · 전력 −8, 물 +10',S.pow>=8&&S.water<100?'물 만들기':null],()=>work(1,()=>{S.pow=clamp(S.pow-8);S.water=clamp(S.water+10);toast('물을 만들었다. 물 +10')}),2.6);
 OB.push([-4.6,-2.6,1.3]);it(-4.6,-2.6,()=>['침대','자기'],()=>endSol(false),2.8);
 OB.push([0,-6.4,.9],[-.9,-6.4,.75],[.9,-6.4,.75],[.35,-5.15,.28],[-6.6,-.6,.8],[-2.9,-6.3,.8],[2.9,-6.35,.8],[6.6,-.5,.8]);it(0,-6.4,()=>['기지 기록 장치','보기'],showLog,2.8);
-OB.push([ANT[0],ANT[1],.7]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
+OB.push([ANT[0],ANT[1],.7],[...FPOLE,.12]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
  ()=>work(2,()=>{S.ant=true;S.rescue=Math.min(S.rescue,Math.max(S.sol+4,12));toast('지구와 연결됐다. 구조선이 SOL '+S.rescue+'에 온다.')}),3.4);
 OB.push([9,-13,3]);
 CR.forEach(([x,z],i)=>it(x,z,()=>S.crates[i]?['보급 상자','열기']:null,()=>work(1,()=>{S.crates[i]=0;if(i<3){const f=[12,16,24][i];S.food=clamp(S.food+f);toast('비상 식량을 찾았다. 식량 +'+f)}else{S.parts++;toast('통신 부품을 찾았다. ('+S.parts+'/3)')}}),3));
@@ -868,7 +907,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.15';
+const VER='Red Sand BETA 0.16';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -960,7 +999,7 @@ function env(dt){
  const a=(t-6)/14*Math.PI;v3.set(Math.cos(a)*.9,Math.sin(a)+.02,.35).normalize();U.uSunD.value.copy(v3);
  sun.intensity=li*clamp(v3.y*12,0,1);hemi.intensity=am;
  shiny.forEach(m=>m.envMapIntensity=m.env*(P.in?.6:1));
- wind+=dt*(1.1+st*17);U.uTime.value+=dt;const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
+ wind+=dt*(1.1+st*17);U.uTime.value+=dt;U.uGust.value+=dt*(2.2+st*9);U.uNight.value=clamp((S.t-18.6)/.8,0,1);NL(U.uNight.value,U.uTime.value);const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
  // 그림자 틀은 사람을 따라가되 칸 단위로만 움직여 떨리지 않게 한다
  if(tick++%4===0){const e=SH*2/1024;sx.set(v3.z,0,-v3.x).normalize();sy.crossVectors(v3,sx);const px=P.x-Math.sin(P.yaw)*SH*.55,pz=P.z-Math.cos(P.yaw)*SH*.55,u=px*sx.x+pz*sx.z,w=px*sy.x+pz*sy.z;
   sun.target.position.set(px,0,pz).addScaledVector(sx,Math.round(u/e)*e-u).addScaledVector(sy,Math.round(w/e)*e-w);sun.position.copy(sun.target.position).addScaledVector(v3,110);R.shadowMap.needsUpdate=sun.intensity>0}
