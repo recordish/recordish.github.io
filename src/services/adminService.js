@@ -32,6 +32,8 @@ export async function loadMembers() {
         joinedAt: p.joinedAt ?? invited.get(uid)?.joinedAt ?? null,
         lastVisitAt: p.lastVisitAt ?? null,
         visitCount: p.visitCount ?? 0,
+        privateMemos: p.privateMemos ?? null,
+        publicMemos: p.publicMemos ?? null,
       }
     })
     .sort((a, b) => (b.joinedAt ?? 0) - (a.joinedAt ?? 0) || (b.lastVisitAt ?? 0) - (a.lastVisitAt ?? 0))

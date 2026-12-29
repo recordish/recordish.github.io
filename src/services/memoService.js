@@ -30,7 +30,7 @@ import {
 } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
 import { loadCopy, loadList, loadQueue, patchCopy, putOp, removeOp, saveCopy, saveList, withPending } from './offlineMemos'
-import { getAuthorName, profileRef } from './profileService'
+import { getAuthorName, profileRef, recordMemoCount } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
 import { t } from '../i18n'
@@ -148,6 +148,7 @@ async function commitNewMemo(user, id, { content, isPublic, createdAt }) {
   if (usage) batch.set(usageRef(user.uid), usage)
   await batch.commit()
   if (!isPublic) patchCopy(user.uid, id, memo)
+  recordMemoCount(user, isPublic) // 기다리지 않음: 실패해도 메모는 이미 저장됨
 }
 
 // 서버에 있는 내 메모. 없으면 null (보안 규칙은 없는 문서 읽기를 권한 오류로 돌려줍니다)
