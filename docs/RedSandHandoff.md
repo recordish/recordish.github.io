@@ -7,7 +7,7 @@
 - 주소는 https://recordish.com/redsand/ (recordish.github.io/redsand/ 는 여기로 저절로 넘어감). main에 푸시하면 `.github/workflows/deploy.yml`이 레코디시 앱과 함께 빌드해 올린다. 레코디시 앱도 같이 배포되니 main에는 사용자가 시킬 때만 올린다
 - 경로 바뀜: `mars/` → `public/redsand/`, `lib/three.min.js` → `public/redsand/lib/three.min.js`, `tools/mars/` → `tools/redsand/`, `tools/redsand_save/` → `tools/redsand/save/`, `tools/redsand_site/` → `tools/redsand/site/`. 아래 글의 옛 경로는 이렇게 바꿔 읽는다
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다
-- 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. **남은 일**: 구글 콘솔 클라이언트 ID의 승인된 자바스크립트 원본에 `https://recordish.com` 추가(로그인된 컴퓨터가 있어야 함. 그 전에는 recordish.com/redsand/에서만 구글 로그인이 안 되고 redsand.recordish.com은 됨)
+- 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. 사용자 결정(2026-12-29 "3"): 구글 콘솔에 `https://recordish.com`은 추가하지 않고, 구글 로그인은 redsand.recordish.com에서만 쓴다(recordish.com/redsand/에서는 구글이 거부함). 다시 묻지 않는다
 - 저장(localStorage)은 주소마다 따로라, 로그인하지 않은 사람의 옛 주소 기록은 새 주소에 안 보인다
 - 시험 도구 6가지(test·gate·lg·g2·n5·tr)를 새 자리에서 돌려 오류 없음(2026-12-29). 이 저장소는 모듈 방식이라 `tools/redsand/package.json`(commonjs)이 있어야 도구가 돈다
 - `public/` 안의 것은 안드로이드 앱 묶음(dist)에도 들어간다
