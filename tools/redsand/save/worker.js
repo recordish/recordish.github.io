@@ -23,6 +23,29 @@ async function who(env, req) {
   const p = (req.headers.get('authorization') || '').replace(/^Bearer /, '').split('.'); if (p.length !== 3) return null;
   return await crypto.subtle.verify('HMAC', await hkey(env), unb(p[2]), enc.encode(p[0] + '.' + p[1])) && +p[1] > Date.now() / 1000 ? p[0] : null;
 }
+// 관리자 집계: 허용한 구글 계정(비밀값 ADMIN)만. 사람을 가리키는 값(회원 해시)은 내보내지 않고 합친 수만 준다
+async function stats(env) {
+  const o = { players: 0, playing: 0, day: 0, week: 0, month: 0, sols: {}, ends: {}, endCount: {}, recent: [], more: false }, now = Date.now(); let cursor, all = [];
+  for (let n = 0; n < 20; n++) {
+    const l = await env.SAVE.list({ cursor, limit: 1000 }), ks = l.keys.map(k => k.name);
+    for (let i = 0; i < ks.length; i += 100) { const m = await env.SAVE.get(ks.slice(i, i + 100), 'json'); for (const v of m.values()) if (v) all.push(v); }
+    if (l.list_complete) { cursor = null; break; } cursor = l.cursor;
+  }
+  o.more = !!cursor;
+  for (const d of all) {
+    const at = +d.at || 0, sol = d.save ? Math.max(1, Math.floor(+d.save.sol) || 1) : 0, ends = [...new Set((d.ends || []).filter(e => /^[a-z0-9]{1,12}$/.test(e)))];
+    o.players++; if (sol) { o.playing++; o.sols[sol] = (o.sols[sol] || 0) + 1; }
+    if (now - at < 864e5) o.day++; if (now - at < 7 * 864e5) o.week++; if (now - at < 30 * 864e5) o.month++;
+    ends.forEach(e => o.ends[e] = (o.ends[e] || 0) + 1); o.endCount[ends.length] = (o.endCount[ends.length] || 0) + 1;
+    if (at) o.recent.push({ at, sol, ends: ends.length });
+  }
+  o.recent = o.recent.sort((a, b) => b.at - a.at).slice(0, 20); return o;
+}
+async function admin(env, req) {
+  const c = await google((req.headers.get('authorization') || '').replace(/^Bearer /, ''), env.CLIENT_ID); if (!c) return 401;
+  const ok = String(env.ADMIN || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+  return c.email_verified === true && ok.includes(String(c.email).toLowerCase()) ? 200 : 403;
+}
 export default {
   async fetch(req, env) {
     const out = reply(req);
@@ -35,6 +58,7 @@ export default {
         const id = b64(await crypto.subtle.sign('HMAC', await hkey(env), enc.encode('user:' + c.sub)));
         return out({ tok: await ticket(env, id), data: await env.SAVE.get(id, 'json') });
       }
+      if (path === '/admin' && req.method === 'GET') { const k = await admin(env, req).catch(() => 401); return k === 200 ? out(await stats(env)) : out({ error: 'admin' }, k); }
       if (path === '/save') {
         const id = await who(env, req); if (!id) return out({ error: 'login' }, 401);
         if (req.method === 'GET') return out({ data: await env.SAVE.get(id, 'json') });

@@ -1,5 +1,5 @@
 // redsand.recordish.com: recordish.com/redsand/ 의 붉은 모래를 그대로 보여 준다. 게임을 배포하면 1분 안에 여기도 바뀐다.
-const SRC = 'https://recordish.com', MAP = { '/': ['/redsand/', 60], '/index.html': ['/redsand/', 60], '/lib/three.min.js': ['/redsand/lib/three.min.js', 86400], '/privacy': ['/redsand/privacy.html', 300], '/privacy.html': ['/redsand/privacy.html', 300], '/title_tall.webp': ['/redsand/title_tall.webp', 3600], '/title_wide.webp': ['/redsand/title_wide.webp', 3600], '/icon.svg': ['/redsand/icon.svg', 3600], '/icon-48.png': ['/redsand/icon-48.png', 3600], '/icon-180.png': ['/redsand/icon-180.png', 3600], '/favicon.ico': ['/redsand/icon-48.png', 3600] };
+const SRC = 'https://recordish.com', MAP = { '/': ['/redsand/', 60], '/index.html': ['/redsand/', 60], '/lib/three.min.js': ['/redsand/lib/three.min.js', 86400], '/privacy': ['/redsand/privacy.html', 300], '/privacy.html': ['/redsand/privacy.html', 300], '/admin': ['/redsand/admin/', 60], '/admin/': ['/redsand/admin/', 60], '/title_tall.webp': ['/redsand/title_tall.webp', 3600], '/title_wide.webp': ['/redsand/title_wide.webp', 3600], '/icon.svg': ['/redsand/icon.svg', 3600], '/icon-48.png': ['/redsand/icon-48.png', 3600], '/icon-180.png': ['/redsand/icon-180.png', 3600], '/favicon.ico': ['/redsand/icon-48.png', 3600] };
 export default {
   async fetch(req) {
     const u = new URL(req.url), m = MAP[u.pathname];
