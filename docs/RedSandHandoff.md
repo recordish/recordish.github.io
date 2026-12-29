@@ -9,7 +9,10 @@
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다
 - 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. 사용자 결정(2026-12-29 "3"): 구글 콘솔에 `https://recordish.com`은 추가하지 않고, 구글 로그인은 redsand.recordish.com에서만 쓴다(recordish.com/redsand/에서는 구글이 거부함). 다시 묻지 않는다
 - 주소는 redsand.recordish.com 하나로 모음(사용자 2026-12-29 "다른주소로 접근시 redsand.recordish.com로 리다이렉팅"): recordish.com/redsand/는 두 html 맨 위 한 줄이 호스트 이름을 보고 넘긴다(redsand-site Worker가 같은 파일을 비추니 조건 없이 넘기면 끝없이 돈다). cityarcade21.com/mars/에는 넘기는 쪽지 두 장만 둔다. 실제 주소 시험은 U=https://redsand.recordish.com/ 로 한다
-- 관리자 페이지 https://redsand.recordish.com/admin/ (사용자 2026-12-30 "1": 지금 있는 자료만): 파일 `public/redsand/admin/index.html`, 자료는 Worker `redsand-save`의 `/admin`(구글 로그인 표를 확인하고 비밀값 `ADMIN`에 적힌 계정만, 쉼표로 여러 개). 로그인하고 저장한 사람의 합친 수만 내보낸다. 새 자료를 모으면 방침 네 언어도 고친다. 결말을 더하면 이 페이지의 `END`에도 넣는다. 시험 `node tools/redsand/save/admin_test.js`
+- 관리자 페이지 https://redsand.recordish.com/admin/ (사용자 2026-12-30 "3 1": 모든 사람 익명 집계 + 플레이어별 상세, 한 계정만): 파일 `public/redsand/admin/index.html`. 자료는 두 곳에서 받는다
+  - 익명 집계: Worker `redsand-log`(코드 `tools/redsand/log/worker.js`, 표 `schema.sql`, D1 `redsand-log`). 게임의 `LOG`가 방문·시작·2분마다·화면을 떠날 때·결말에 보낸다. 무작위 번호(localStorage `redsand_pid`), 나라·언어·기기·플레이 시간·SOL·결말만. 이름·이메일·IP는 넣지 않는다. 추적 거부(GPC·DNT)나 자동 시험(webdriver)은 안 보내고, 1년 방문이 없으면 지운다. 손으로 시험할 때는 주소에 `?logtest`(받기만 하고 쌓지 않음)
+  - 로그인한 사람의 저장 기록 합계: Worker `redsand-save`의 `/admin`
+  - 볼 수 있는 계정은 두 Worker의 비밀값 `ADMIN`(쉼표로 여러 개). 모으는 것을 바꾸면 방침 네 언어도, 결말을 더하면 이 페이지와 `redsand-log`의 `END`도 고친다. 시험 `node tools/redsand/log/test.js`, `node tools/redsand/save/admin_test.js`
 - 저장(localStorage)은 주소마다 따로라, 로그인하지 않은 사람의 옛 주소 기록은 새 주소에 안 보인다
 - 시험 도구 6가지(test·gate·lg·g2·n5·tr)를 새 자리에서 돌려 오류 없음(2026-12-29). 이 저장소는 모듈 방식이라 `tools/redsand/package.json`(commonjs)이 있어야 도구가 돈다
 - `public/` 안의 것은 안드로이드 앱 묶음(dist)에도 들어간다

@@ -782,7 +782,7 @@ const END={home:['집으로','붉은 하늘 너머로 불빛이 내려온다. �
  o2:['얇은 숨','산소가 바닥났다. 창밖의 붉은 빛이 천천히 흐려진다.'],water:['마른 땅','물이 바닥났다. 감자 잎이 먼저 고개를 숙였다.'],food:['빈 그릇','식량이 바닥났다. 마지막 감자를 심어 둔 채 눈을 감는다.']};
 const seen=()=>{try{return JSON.parse(localStorage.getItem('redsand_end'))||[]}catch(e){return[]}};
 function finish(win,why,stay){localStorage.removeItem(KEY);stamp();playing=false;const all=S.logs.every(Boolean);
- const k=win?(stay?'stay':all?'five':S.ant?'call':'home'):why[0]==='산'?'o2':why[0]==='물'?'water':'food',l=seen();if(!l.includes(k))l.push(k);try{localStorage.setItem('redsand_end',JSON.stringify(l))}catch(e){}push();
+ const k=win?(stay?'stay':all?'five':S.ant?'call':'home'):why[0]==='산'?'o2':why[0]==='물'?'water':'food',l=seen();if(!l.includes(k))l.push(k);try{localStorage.setItem('redsand_end',JSON.stringify(l))}catch(e){}push();LOG.send({end:k});
  $('#eT').textContent=tr(END[k][0]);$('#eS').textContent=tr(win?'SOL '+S.sol+' · 살아남았다':'SOL '+(S.sol-1)+' · 여기까지 버텼다');
  $('#eP').textContent=tr(END[k][1])+(win?'':' '+tr('구조선은 SOL '+S.rescue+'에 올 예정이었다.'));$('#eN').textContent=tr('본 결말 '+l.length+'/7');$('#bStay').style.display=win&&!stay&&all?'block':'none';mOpen('#mEnd');blip(win?880:160,.6)}
 function showLog(){
@@ -799,6 +799,13 @@ let pushT=0;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stamp();if(!pushT&&GID&&ls('redsand_tok'))pushT=setTimeout(()=>{pushT=0;push()},4000)};
 function save(){keep();clearTimeout(pushT);pushT=0;push()}
 const leave=()=>{if(playing)save()};document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});addEventListener('pagehide',leave);
+/* 익명 집계(tools/redsand/log): 이름·이메일·IP 없이 무작위 번호로만 센다. 추적 거부(GPC·DNT)를 켰거나 자동 시험이면 보내지 않는다. 보내는 것을 바꾸면 privacy.html 네 언어도 고친다 */
+const LOG=(()=>{const n=navigator,q=/[?&]logtest\b/.test(location.search),on=q||location.hostname==='redsand.recordish.com'&&!n.webdriver&&!n.globalPrivacyControl&&n.doNotTrack!=='1';let sec=0,pid=null;
+ const id=()=>{if(pid)return pid;try{pid=localStorage.getItem('redsand_pid');if(!/^[a-z0-9]{16}$/.test(pid||'')){pid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>(b%36).toString(36)).join('');localStorage.setItem('redsand_pid',pid)}}catch(e){pid=null}return pid};
+ const ua=n.userAgent,tab=/iPad|Tablet/.test(ua)||/Android/.test(ua)&&!/Mobile/.test(ua)||/Macintosh/.test(ua)&&n.maxTouchPoints>1,dev=tab?'tablet':/Mobi|iPhone/.test(ua)?'phone':'pc',os=/Android/.test(ua)?'android':/iPhone|iPad/.test(ua)||tab?'ios':/Windows/.test(ua)?'windows':/Mac/.test(ua)?'mac':/Linux|CrOS/.test(ua)?'linux':'other';
+ const send=o=>{if(!on||!id())return;const b=JSON.stringify({p:pid,lang:LANG,dev,os,sec,sol:S.id?S.sol:0,...o,...(q?{test:1}:{})});sec=0;try{fetch('https://redsand-log.avecvalse.workers.dev/hit',{method:'POST',body:b,keepalive:true,headers:{'content-type':'text/plain'}}).catch(()=>{})}catch(e){}};
+ if(on){setInterval(()=>{if(playing&&!modal&&!document.hidden&&++sec>=120)send()},1000);const bye=()=>{if(sec)send()};document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});addEventListener('pagehide',bye)}
+ return{send,del(){if(on&&id()){send({del:1});try{localStorage.removeItem('redsand_pid')}catch(e){}pid=null}}}})();
 /* 구글 로그인(선택): 진행과 본 결말을 저장 서버(tools/redsand_save)에 맡긴다. GID가 비어 있으면 아무것도 보이지 않는다 */
 const GID='821809794475-lh8uar665r0qnm9g9c66u4tj4dtd2vtj.apps.googleusercontent.com',GURL='https://redsand-save.avecvalse.workers.dev';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null};
@@ -848,10 +855,10 @@ async function gInit(){if(!GID)return;gShow();if(!ls('redsand_tok'))return;const
  try{merge((await api('/save','GET')).data);menu()}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}b.disabled=false;menu()}
 $('#bOut').onclick=async()=>{await push();ls('redsand_tok',null);if(window.google)google.accounts.id.disableAutoSelect();gShow('로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.')};
 let delT=0;$('#bDel').onclick=async()=>{const b=$('#bDel');if(!delT){b.textContent=tr('한 번 더 누르면 지웁니다');delT=setTimeout(()=>{delT=0;b.textContent=tr('저장한 기록 지우기')},4000);return}
- clearTimeout(delT);delT=0;b.textContent=tr('저장한 기록 지우기');try{await sent;await api('/save','DELETE');[KEY,'redsand_end','redsand_at','redsand_tok','redsand_who'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
+ clearTimeout(delT);delT=0;b.textContent=tr('저장한 기록 지우기');try{await sent;await api('/save','DELETE');LOG.del();[KEY,'redsand_end','redsand_at','redsand_tok','redsand_who'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
 let introT=0;
 function start(cont){const o=mine().save||(S.id?S:null);S=fresh();if(cont)S=Object.assign(S,mine().save);else if(o)S.past=[gid(o),...(o.past||[])].slice(0,20);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;mClose();audioInit();sync();
+ P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;mClose();audioInit();sync();LOG.send({s:1});
  clearTimeout(introT);const L=S.sol===1?['폭풍이 지나가고 기지에 나 혼자다. 구조선은 20솔 뒤에 온다.',matchMedia('(pointer:coarse)').matches?'왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러본다.':'W A S D로 걷고, 마우스를 끌어 둘러본다. 행동은 E.','문 밖 태양판부터 닦자. 감자도 심어야 한다.']:['SOL '+S.sol];
  (function next(){if(!playing)return;toast(L.shift());if(L.length)introT=setTimeout(next,3600)})()}
 // 전체화면은 누른 순간에만 열 수 있다. 아이폰 사파리는 지원하지 않아 그냥 시작한다
@@ -861,7 +868,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.14';
+const VER='Red Sand BETA 0.15';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1024,6 +1031,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   if(playing)sync();
  }
 }
+LOG.send({v:1});
 window.G={GATE,get MISS(){return[...MISS]},get LANG(){return LANG},setLang,tr,keep,get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
 requestAnimationFrame(frame);
 </script></body></html>
