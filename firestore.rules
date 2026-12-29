@@ -113,11 +113,14 @@ service cloud.firestore {
                 && request.resource.data.get('pubs', 0) >= resource.data.get('pubs', 0)));
     }
 
-    // ---------- 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt, joinedAt } ----------
+    // ---------- 프로필: profiles/{uid} = { name, visitCount, lastVisitAt, prevVisitAt, joinedAt, privateMemos, publicMemos } ----------
+    // privateMemos, publicMemos: 비공개·공개 메모를 새로 쓴 횟수(숫자만). 운영자도 비공개 메모 내용은 읽을 수 없습니다.
     // 본인만 쓰고 지울 수 있고, 읽기는 본인과 운영자만 할 수 있습니다. 가입일(joinedAt)은 한 번 적으면 바꿀 수 없습니다. 이름은 비우거나(null = 기본값) 1~20자 문자열입니다.
     match /profiles/{uid} {
       function validProfile(d) {
-        return d.keys().hasOnly(['name', 'visitCount', 'lastVisitAt', 'prevVisitAt', 'joinedAt'])
+        return d.keys().hasOnly(['name', 'visitCount', 'lastVisitAt', 'prevVisitAt', 'joinedAt', 'privateMemos', 'publicMemos'])
+          && d.get('privateMemos', 0) is int && d.get('privateMemos', 0) >= 0
+          && d.get('publicMemos', 0) is int && d.get('publicMemos', 0) >= 0
           && (d.get('name', null) == null
               || (d.name is string && d.name.size() >= 1 && d.name.size() <= 20))
           && d.get('visitCount', 0) is int
