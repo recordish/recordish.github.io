@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Sand 설정 페이지 시안</title>
+<!-- 시안: 설정 페이지 A~D (사용자 "설정페이지 디자인 피씨모바일 각각 시안4개").
+     ?v=mo 휴대폰(390x844 화면 넷을 2x2로, 찍기 390x844 배율 2) · ?v=pc PC(1280x720 화면 넷을 2x2로, 찍기 1280x736 배율 2) -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#120e0c;font-family:system-ui,'Noto Sans KR',sans-serif;overflow:hidden}
+#sheet{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}
+.cell{position:relative;overflow:hidden;border-radius:8px}
+.cell>i{position:absolute;left:8px;top:47%;z-index:9;background:#e2622b;color:#fff;font:700 15px system-ui;font-style:normal;border-radius:7px;padding:1px 8px}
+.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.mo .scr{width:390px;height:844px}.pc .scr{width:1280px;height:720px}
+.x{position:absolute;right:16px;top:16px;width:46px;height:46px;display:grid;place-items:center;font-size:24px}
+.flag{display:inline-block;width:24px;height:16px;border-radius:2px;background:#fff;position:relative;border:1px solid #0002;vertical-align:-2px}
+.flag:after{content:'';position:absolute;left:7px;top:3px;width:9px;height:9px;border-radius:50%;background:linear-gradient(#cd2e3a 50%,#0047a0 50%)}
+.gg{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:20px;height:40px;padding:0 16px;font:500 14px system-ui}
+.gg b{width:18px;height:18px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#4285f4 0 50%,#34a853 0 75%,#fbbc05 0);display:inline-block}
+
+/* A 기지 단말기: 어두운 화면, 호박색 글자, 줄 기록 */
+.A{background:#14110f;color:#f1c27a;font-family:ui-monospace,'DejaVu Sans Mono',monospace;padding:28px 24px}
+.A:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0003 3px 4px);pointer-events:none}
+.A h1{font-size:15px;letter-spacing:4px;color:#e2622b}.A h1 small{display:block;color:#8a7458;font-size:11px;letter-spacing:1px;margin-top:6px}
+.A .x{color:#f1c27a;border:1px solid #5a4630;border-radius:6px;font-size:18px}
+.A .row{border-top:1px solid #3a2e22;padding:18px 0;margin-top:22px}.A .row+.row{margin-top:0}
+.A .k{font-size:11px;color:#8a7458;letter-spacing:2px;margin-bottom:10px}.A .k:before{content:'> '}
+.A .sel{display:inline-flex;gap:10px;align-items:center;border:1px solid #f1c27a;border-radius:4px;padding:9px 14px;font-size:15px}
+.A p{font-size:13px;line-height:1.6;color:#c9a777;margin-bottom:12px;font-family:system-ui,'Noto Sans KR'}
+.A .ver{position:absolute;left:24px;right:24px;bottom:22px;font-size:11px;color:#8a7458;border-top:1px solid #3a2e22;padding-top:12px}.A .ver u{float:right;color:#c9a777}
+.pc .A{padding:56px 0 0 0}.pc .A .in{width:720px;margin:0 auto}.pc .A .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}.pc .A .ver{left:280px;right:280px}
+
+/* B 임무 서류: 크림색 종이, 붉은 도장, 줄 쳐진 칸 */
+.B{background:#efe3d0;color:#2a1d16;padding:30px 24px}
+.B h1{font-size:30px;font-weight:800;letter-spacing:-.5px}.B h1 small{display:block;font:600 11px system-ui;letter-spacing:3px;color:#b2512a;margin-bottom:6px}
+.B .x{color:#2a1d16}
+.B .row{border-top:2px solid #2a1d16;padding:16px 0 22px;margin-top:26px}.B .row+.row{margin-top:0}
+.B .k{font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
+.B .sel{display:inline-flex;gap:10px;align-items:center;border:1px solid #cdbfa8;background:#fff;border-radius:8px;padding:9px 12px;font-size:16px}
+.B p{font-size:14px;line-height:1.55;color:#5c4a3c;margin-bottom:12px}
+.B .ver{position:absolute;left:24px;right:24px;bottom:22px;font-size:12px;color:#7d6a58;border-top:1px dashed #b9a88e;padding-top:12px}.B .ver u{float:right}
+.B .st{position:absolute;right:26px;bottom:74px;border:3px solid #b2512a;color:#b2512a;border-radius:8px;font:800 14px system-ui;letter-spacing:2px;padding:6px 10px;transform:rotate(-8deg);opacity:.75}
+.pc .B{padding:60px 0 0}.pc .B .in{width:760px;margin:0 auto}.pc .B .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}.pc .B .ver{left:260px;right:260px}.pc .B .st{right:270px}
+
+/* C 헬멧 유리: 게임 화면 위에 뜬 어두운 유리판, 게임 계기와 같은 둥근 알약 */
+.C{background:linear-gradient(#2c4a6b,#7a8fa3 38%,#c98a5e 52%,#7a3a22 70%,#4a2114);color:#fff;padding:0}
+.C .gl{position:absolute;inset:0;background:#1b1512b8;backdrop-filter:blur(14px);padding:30px 20px}
+.C h1{font-size:22px;font-weight:700}.C .x{color:#fff;background:#2a1f1acc;border-radius:50%}
+.C .row{background:#2a1f1acc;border:1px solid #ffffff1f;border-radius:18px;padding:16px;margin-top:14px}.C h1+.rows{margin-top:28px}
+.C .k{font-size:12px;color:#ffd9b8;margin-bottom:10px;display:flex;align-items:center;gap:8px}.C .k:before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid #e2622b}
+.C .sel{display:flex;justify-content:space-between;align-items:center;background:#0006;border-radius:12px;padding:11px 14px;font-size:16px}
+.C p{font-size:13px;line-height:1.55;color:#e6d5c6;margin-bottom:12px}
+.C .ver{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;color:#d9c3b0}.C .ver u{display:block;margin-bottom:6px;color:#fff}
+.pc .C .gl{left:auto;width:460px;padding:36px 28px}
+
+/* D 붉은 모래: 큰 주황 머리, 흰 카드 */
+.D{background:#f6efe6;color:#2a1d16}
+.D .hd{background:#c9451a;color:#fff;padding:34px 24px 44px;position:relative;overflow:hidden}
+.D .hd:after{content:'';position:absolute;left:-20%;right:-20%;bottom:-70px;height:110px;background:#f6efe6;border-radius:50%}
+.D h1{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1}.D h1 small{display:block;font:700 12px system-ui;letter-spacing:4px;opacity:.85;margin-bottom:10px}
+.D .x{color:#fff;z-index:2}
+.D .rows{padding:6px 18px 0}
+.D .row{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 0 #e4d6c4}
+.D .k{font-size:13px;font-weight:800;color:#c9451a;margin-bottom:12px}
+.D .sel{display:flex;justify-content:space-between;align-items:center;border:2px solid #2a1d16;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600}
+.D p{font-size:14px;line-height:1.55;color:#5c4a3c;margin-bottom:12px}
+.D .ver{position:absolute;left:24px;right:24px;bottom:22px;font-size:12px;color:#7d6a58;text-align:center}.D .ver u{display:block;margin-bottom:6px;color:#c9451a;font-weight:700}
+.pc .D{display:grid;grid-template-columns:420px 1fr}.pc .D .hd{padding:70px 48px}.pc .D .hd:after{display:none}.pc .D h1{font-size:64px}.pc .D .rows{padding:70px 110px 0 64px}.pc .D .x{color:#2a1d16}.pc .D .ver{left:484px;text-align:left}
+.pc .A .rows,.pc .B .rows{margin-top:26px;border-top:0}.pc .A .row,.pc .B .row{margin-top:0}.gg{position:relative;z-index:1}
+u{text-decoration:underline;text-underline-offset:3px}
+</style></head><body><div id="sheet"></div>
+<script>
+const pc=/v=pc/.test(location.search),W=pc?1280:390,H=pc?720:844,cw=pc?634:189,s=cw/W,sh=document.getElementById('sheet');
+document.body.style.width=(pc?1280:390)+'px';sh.className=pc?'pc':'mo';
+const lang=c=>`<div class="row"><div class="k">화면 언어</div><div class="sel"><span><span class="flag"></span>&nbsp; 한국어</span><span>▾</span></div></div>`,
+ acc=`<div class="row"><div class="k">계정 · 저장</div><p>구글로 로그인하면 다른 기기에서도 이어서 할 수 있습니다. 로그인 없이도 할 수 있습니다.</p><span class="gg"><b></b>Google 계정으로 로그인</span></div>`,
+ ver=`<div class="ver"><u>개인정보처리방침</u>Red Sand BETA 0.9 · 스튜디오 세이프하우스</div>`;
+const V={
+ A:`<div class="in"><h1>RED SAND // 설정<small>HAB-01 단말기 · SOL 1</small></h1><div class="x">✕</div><div class="rows">${lang()}${acc}</div></div>${ver}`,
+ B:`<div class="in"><h1><small>RED SAND · 임무 서류</small>설정</h1><div class="x">✕</div><div class="rows">${lang()}${acc}</div></div><div class="st">BETA 0.9</div>${ver}`,
+ C:`<div class="gl"><h1>설정</h1><div class="x">✕</div><div class="rows">${lang()}${acc}</div>${ver}</div>`,
+ D:`<div class="hd"><h1><small>RED SAND</small>설정</h1></div><div class="x">✕</div><div class="rows">${lang()}${acc}</div>${ver}`};
+for(const k of'ABCD'){const c=document.createElement('div');c.className='cell';c.style.cssText=`width:${cw}px;height:${H*s}px`;c.innerHTML=`<i>${k}</i><div class="scr ${k}" style="transform:scale(${s})">${V[k]}</div>`;sh.appendChild(c)}
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Sand 감압 터널 시안</title>
+<!-- 시안: 기지 입구 감압 터널 모양 A~D (사용자 "기지입구에 감압터널"). 찍기: 390x844 배율 2 -->
+<style>*{box-sizing:border-box;margin:0}body{background:#120e0c;color:#fff;font:13px system-ui,'Noto Sans KR',sans-serif;width:390px;height:844px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:4px}
+div{position:relative;overflow:hidden;border-radius:10px}canvas{display:block;width:100%;height:100%}b{position:absolute;left:8px;top:8px;background:#e2622b;border-radius:8px;padding:2px 9px;font-size:16px}p{position:absolute;left:8px;right:8px;bottom:8px;background:#1b1512cc;border-radius:8px;padding:5px 8px;line-height:1.35}</style></head><body>
+<div><canvas id="A"></canvas><b>A</b><p>둥근 천막 터널<br>기지와 같은 천, 금속 뼈대</p></div>
+<div><canvas id="B"></canvas><b>B</b><p>각진 금속 통로<br>평평한 지붕, 주황 띠</p></div>
+<div><canvas id="C"></canvas><b>C</b><p>원통 캡슐<br>다리로 띄운 금속 통</p></div>
+<div><canvas id="D"></canvas><b>D</b><p>주름 터널<br>마디마디 접히는 천</p></div>
+<script src="../../public/redsand/lib/three.min.js"></script><script>
+const lin=c=>new THREE.Color(c).convertSRGBToLinear(),M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.75,side:THREE.DoubleSide},o||{}));
+const L=4.9,Z0=7.75,Z1=Z0+L;
+function door(g,z,w,h){const d=new THREE.Mesh(new THREE.BoxGeometry(w,h,.08),M(0x3a4046,{metalness:.5,roughness:.45}));d.position.set(0,h/2,z);g.add(d);const win=new THREE.Mesh(new THREE.PlaneGeometry(w*.45,h*.22),new THREE.MeshBasicMaterial({color:lin(0x8fd8ff)}));win.position.set(0,h*.68,z+.045);g.add(win);const st=new THREE.Mesh(new THREE.PlaneGeometry(w,.12),new THREE.MeshBasicMaterial({color:lin(0xe2622b)}));st.position.set(0,h*.42,z+.046);g.add(st)}
+const arch=(rx,ry,len,m,seg)=>{const g=new THREE.CylinderGeometry(rx,rx,len,seg||24,1,true,Math.PI/2,Math.PI);g.rotateX(Math.PI/2);g.scale(1,ry/rx,1);return new THREE.Mesh(g,m)};
+const cap=(rx,ry,m,dw,dh)=>{const s=new THREE.Shape();s.moveTo(-rx,0);s.lineTo(-dw/2,0);s.lineTo(-dw/2,dh);s.lineTo(dw/2,dh);s.lineTo(dw/2,0);s.lineTo(rx,0);s.absellipse(0,0,rx,ry,0,Math.PI,false);return new THREE.Mesh(new THREE.ShapeGeometry(s,20),m)};
+const V={
+A(g){const t=arch(1.85,2.6,L,M(0xe9ddcc));t.position.set(0,0,Z0+L/2);g.add(t);for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1.87,.06,8,24,Math.PI),M(0xb4b6b6,{metalness:.55,roughness:.36}));r.scale.y=2.6/1.85;r.position.set(0,0,Z0+.1+i*(L-.2)/3);g.add(r)}const c=cap(1.85,2.6,M(0xd9cbb8),1.4,2.2);c.position.z=Z1;g.add(c);door(g,Z1+.03,1.4,2.2)},
+B(g){const m=M(0xb9bcbc,{metalness:.5,roughness:.4}),b=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.7,L),m);b.position.set(0,1.35,Z0+L/2);g.add(b);const s=new THREE.Mesh(new THREE.BoxGeometry(3.44,.3,L+.04),M(0xc9551f));s.position.set(0,1.5,Z0+L/2);g.add(s);for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(3.6,2.85,.14),M(0x8a8d8f,{metalness:.6,roughness:.4}));r.position.set(0,1.42,Z0+.4+i*(L-.6)/2);g.add(r)}door(g,Z1+.08,1.4,2.2)},
+C(g){const m=M(0xdfe0dc,{metalness:.35,roughness:.38}),c=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,L,28),m);c.rotation.x=Math.PI/2;c.position.set(0,1.75,Z0+L/2);g.add(c);for(const z of[Z0+.2,Z1-.1]){const r=new THREE.Mesh(new THREE.TorusGeometry(1.78,.1,8,28),M(0xc9551f));r.position.set(0,1.75,z);g.add(r)}for(const x of[-1.2,1.2])for(const z of[Z0+1,Z1-1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.7,8),M(0x8a8d8f,{metalness:.6}));f.position.set(x,.3,z);g.add(f)}const st=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,.9),M(0x8a8d8f,{metalness:.6}));st.position.set(0,.1,Z1+.45);g.add(st);const d=new THREE.Group();d.position.y=.3;g.add(d);door(d,Z1+.03,1.3,2.1)},
+D(g){const n=10,m=M(0xe2d5c2);for(let i=0;i<n;i++){const r0=i%2?1.62:1.9,r1=i%2?1.9:1.62,q=new THREE.CylinderGeometry(r1,r0,L/n,20,1,true,Math.PI/2,Math.PI);q.rotateX(Math.PI/2);q.scale(1,1.4,1);const t=new THREE.Mesh(q,m);t.position.set(0,0,Z0+(i+.5)*L/n);g.add(t)}const c=cap(1.9,2.66,M(0xd9cbb8),1.4,2.2);c.position.z=Z1;g.add(c);const fr=new THREE.Mesh(new THREE.TorusGeometry(1.92,.09,8,24,Math.PI),M(0xc9551f));fr.scale.y=1.4;fr.position.z=Z1;g.add(fr);door(g,Z1+.03,1.4,2.2)}};
+for(const k of'ABCD'){const cv=document.getElementById(k),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(2);R.setSize(cv.clientWidth,cv.clientHeight,false);R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;
+ const s=new THREE.Scene();s.background=lin(0xd9a273);s.fog=new THREE.Fog(lin(0xd9a273),30,160);s.add(new THREE.HemisphereLight(0xffdcb8,0x8a4a2a,.75));const sun=new THREE.DirectionalLight(0xffe9cf,1.5);sun.position.set(-14,18,26);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sun.shadow.mapSize.set(2048,2048);s.add(sun);
+ const gr=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M(0x8a3d22,{roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;s.add(gr);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(8,40,16,0,Math.PI*2,0,Math.PI/2),M(0xe9ddcc));dome.castShadow=true;s.add(dome);
+ for(const x of[-2.05,2.05]){const p=new THREE.Mesh(new THREE.BoxGeometry(.35,2.8,.7),M(0xd9cbb8));p.position.set(x,1.4,7.75);s.add(p)}const lt=new THREE.Mesh(new THREE.BoxGeometry(4.45,.35,.7),M(0xd9cbb8));lt.position.set(0,2.8,7.75);s.add(lt);
+ const g=new THREE.Group();V[k](g);g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=o.receiveShadow=true});s.add(g);
+ // 사람 크기 비교(1.8m)
+ const man=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,1.8,10),M(0xffffff));man.position.set(2.6,.9,Z1+1.2);man.castShadow=true;s.add(man);
+ const c=new THREE.PerspectiveCamera(46,cv.clientWidth/cv.clientHeight,.1,400);c.position.set(9.5,3.4,22);c.lookAt(0,2.2,9.5);R.render(s,c)}
+</script></body></html>

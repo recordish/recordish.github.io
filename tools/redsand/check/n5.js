@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs');const root='/home/user/recordish.github.io/public',O='/tmp/';
+(async()=>{const s=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(root+p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':p.endsWith('html')?'text/html':'image/webp'});r.end(b)}catch(e){r.writeHead(404);r.end()}}).listen(8144);
+const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message.slice(0,200)));await c.route('**/gsi/**',r=>r.abort());
+await p.goto('http://localhost:8144/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1200);await p.tap('#bNew');await p.waitForTimeout(800);
+await p.evaluate(()=>{G.P.in=false;G.P.x=0;G.P.z=12});await p.waitForTimeout(600);await p.screenshot({path:O+'n5c.png',timeout:40000});console.log(err);
+const q=await c.newPage();await q.setViewportSize({width:844,height:390});await q.goto('http://localhost:8144/redsand/?q=fix&3',{waitUntil:'domcontentloaded'});await q.waitForTimeout(1000);await q.tap('#bNew');await q.waitForTimeout(1200);await q.evaluate(()=>{const it=G.IT[0];G.P.in=false;G.P.x=it.x;G.P.z=it.z+2.2;G.P.yaw=0});await q.waitForTimeout(700);await q.screenshot({path:O+'n5d.png',timeout:40000});
+await b.close();s.close()})()
