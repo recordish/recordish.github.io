@@ -14,6 +14,8 @@ for(const[locale,want]of[['nl-NL','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
  ok(locale+' → '+want,await p.evaluate(()=>G.LANG)===want&&await p.evaluate(()=>document.documentElement.lang)===want);
  if(locale==='nl-NL'){await c.close();continue}
+ ok(want+' 첫 화면 언어 단추(흰 바탕·국기)',await p.evaluate(()=>{const b=document.querySelector('#tLang'),r=b.getBoundingClientRect(),g=document.querySelector('#gear').getBoundingClientRect();return getComputedStyle(b).backgroundColor==='rgb(255, 255, 255)'&&!!b.querySelector('svg.language-flag')&&r.width>60&&r.right<=g.left&&r.left>=0&&getComputedStyle(document.querySelector('#bLang')).backgroundColor==='rgb(255, 255, 255)'}));
+ if(want==='de'){await p.tap('#tLang');ok('첫 화면에서 언어 창이 열리고 고르면 바뀐다',!!await p.$('.dialog-backdrop'));await p.tap('.language-list button[data-v="fr"]');ok('첫 화면에서 고르기',await p.evaluate(()=>G.LANG)==='fr'&&/Français/.test(await p.textContent('#tLang')));await p.tap('#tLang');await p.tap('.language-list button[data-v=""]')}
  await p.screenshot({path:O+'tr_'+want+'_1start.png',timeout:40000});
  const res=await p.evaluate(lit=>{const T=G.tr,S=()=>G.S,acts=new Set(),han=[];lit.forEach(T);
   const sweep=()=>{G.IT.forEach(o=>{const l=o.look();if(l){T(l[0]);if(l[1]){T(l[1]);acts.add(l[1])}}});const g=G.goal();g&&T(g[0])};

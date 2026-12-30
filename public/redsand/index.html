@@ -90,6 +90,9 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #mStart #tPriv{left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;text-align:center;font-size:12px;opacity:.9}
 #mStart #gear{right:16px;top:calc(16px + env(safe-area-inset-top));width:46px;height:46px;margin:0;padding:10px;border-radius:23px;background:#1b1512aa}
 #gear svg{display:block;width:26px;height:26px}
+/* 첫 화면 언어 단추(사용자 2026-12-30 "잘보이게 흰바탕 버튼으로 국기아이콘넣어서") */
+#mStart #tLang{right:72px;top:calc(16px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;width:auto;height:46px;margin:0;padding:0 14px 0 12px;border-radius:23px;background:#fff;color:#1f2328;font-size:15px;font-weight:600;box-shadow:0 2px 10px #0006}
+#tLang .language-arrow{color:#1f2328;margin-left:-2px}
 @media (min-aspect-ratio:1/1){#mStart{background-image:url(title_wide.webp);background-position:60% 45%}#tt{height:min(420px,52vh);top:9vh;left:max(26px,calc(6vw + env(safe-area-inset-left)))}
  #sub{left:max(28px,calc(6vw + env(safe-area-inset-left)));top:calc(9vh + min(420px,52vh) + 12px)}#go{left:auto;right:max(26px,calc(6vw + env(safe-area-inset-right)));width:min(340px,40vw);bottom:max(46px,9vh)}}
 /* 설정: 화면 전체(사용자 결정 2026-12-29), 모양은 시안 C 헬멧 유리(tools/mars/settings_mock.html): 뒤 화면이 비치는 어두운 유리판, 가로 화면은 오른쪽 판 */
@@ -108,8 +111,8 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #sLeg{margin-top:18px;text-align:center;font-size:12px}#sLeg a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 #ver{margin-top:6px;text-align:center;font-size:12px;color:#d9c3b0}
 /* 화면 언어 고르기: 레코디시(recordish.github.io)의 LanguageSelect와 같은 모양 */
-#mSet .language-select{display:flex;align-items:center;gap:10px;width:100%;height:auto;margin:0;padding:11px 14px;font:inherit;font-size:16px;font-weight:400;border:0;border-radius:12px;background:#0006;color:#fff;cursor:pointer}
-#mSet .language-select .language-arrow{margin-left:auto;color:#fff}
+#mSet .language-select{display:flex;align-items:center;gap:10px;width:100%;height:auto;margin:0;padding:11px 14px;font:inherit;font-size:16px;font-weight:400;border:0;border-radius:12px;background:#fff;color:#1f2328;font-weight:600;box-shadow:0 2px 8px #0005;cursor:pointer}
+#mSet .language-select .language-arrow{margin-left:auto;color:#1f2328}
 .language-arrow{color:#6b7280}
 .language-flag{width:27px;height:18px;flex:none;border-radius:2px;box-shadow:0 0 0 1px #e5e7eb}
 .language-flag.globe{height:22px;margin:-2px 0;box-shadow:none;color:#6b7280}
@@ -144,7 +147,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div class="modal" id="mStart"><svg id="tt" viewBox="26 -14 1964 1690" role="img" aria-label="Red Sand"><path fill="#f3e4d2" d="M40 800V0H233Q345 0 395 45Q444 90 448 195Q449 223 449 244Q450 265 449 286Q449 307 448 335Q446 400 426 442Q406 483 365 505L459 800H300L224 530H190V800ZM190 398H233Q264 398 280 384Q296 369 298 343Q300 318 300 292Q300 265 300 238Q300 212 298 187Q296 160 280 146Q264 132 233 132H190ZM517 800V0H863V132H667V327H853V459H667V668H863V800ZM925 800V0H1128Q1240 0 1291 48Q1341 96 1343 205Q1344 274 1345 337Q1346 400 1345 462Q1344 524 1343 594Q1341 704 1291 752Q1240 800 1128 800ZM1075 668H1128Q1160 668 1176 654Q1192 639 1193 612Q1194 558 1195 506Q1196 452 1196 400Q1196 346 1195 293Q1194 240 1193 187Q1192 160 1176 146Q1160 132 1128 132H1075ZM238 1672Q128 1672 81 1626Q34 1579 30 1471Q29 1455 29 1436Q29 1416 30 1397Q31 1378 34 1362H174Q172 1398 172 1434Q172 1470 174 1499Q177 1524 192 1537Q208 1550 238 1550Q267 1550 281 1537Q294 1524 298 1499Q300 1482 300 1465Q301 1448 300 1432Q300 1415 298 1398Q296 1377 284 1360Q274 1343 250 1337L168 1316Q116 1302 85 1277Q54 1252 41 1214Q27 1177 26 1127Q25 1105 25 1088Q25 1070 26 1052Q28 980 50 936Q71 892 116 872Q162 852 238 852Q344 852 392 898Q440 944 444 1052Q446 1074 445 1104Q444 1136 442 1162H298Q300 1128 300 1093Q301 1058 300 1024Q299 1000 282 987Q266 974 238 974Q208 974 193 987Q178 1000 176 1024Q172 1050 172 1076Q172 1102 176 1127Q178 1147 190 1164Q201 1180 226 1186L298 1203Q354 1216 386 1243Q418 1269 432 1308Q446 1346 448 1398Q449 1410 449 1422Q449 1434 448 1447Q448 1460 448 1471Q443 1579 396 1626Q348 1672 238 1672ZM484 1662 595 862H831L942 1662H788L771 1495H655L638 1662ZM669 1363H757L739 1186L727 994H699L687 1186ZM992 1662V862H1209L1269 1117L1324 1530H1350L1322 1205L1310 862H1455V1662H1227L1167 1400L1126 993H1098L1124 1355L1137 1662ZM1535 1662V862H1738Q1850 862 1901 910Q1951 958 1953 1067Q1954 1136 1955 1199Q1956 1262 1955 1324Q1954 1386 1953 1456Q1951 1566 1901 1614Q1850 1662 1738 1662ZM1685 1530H1738Q1770 1530 1786 1516Q1802 1501 1803 1474Q1804 1420 1805 1368Q1806 1314 1806 1262Q1806 1208 1805 1155Q1804 1102 1803 1049Q1802 1022 1786 1008Q1770 994 1738 994H1685Z"/></svg>
  <div id="sub"><span id="sT"></span><span class="beta">BETA</span><p id="sN"></p></div>
  <div id="go"><button id="bNew"></button><button id="bCont" style="display:none"></button></div>
- <a id="tPriv"></a><button id="gear"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.3a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z"/></svg></button>
+ <a id="tPriv"></a><button id="tLang" type="button" aria-haspopup="dialog"></button><button id="gear"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.3a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z"/></svg></button>
 </div>
 <div class="modal" id="mSet"><div><h1></h1><button id="bSetX">✕</button>
  <div id="setIn">
@@ -1128,7 +1131,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.28';
+const VER='Red Sand BETA 0.29';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1148,14 +1151,14 @@ const FLAG={en:'<svg class="language-flag" viewBox="0 0 513 342"><path fill="#FF
 const lIcon=c=>c?FLAG[c]:'<svg class="language-flag globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>';
 const lName=c=>c?LANGS.find(l=>l[0]===c)[1]:tr('기기 언어 따르기');
 let lLayer=null;
-function lClose(){if(!lLayer)return;lLayer.remove();lLayer=null;$('#bLang').focus()}
+function lClose(){if(!lLayer)return;lLayer.remove();lLayer=null}
 function lOpen(){if(lLayer)return;const cur=lSaved(),d=lLayer=document.createElement('div');d.className='dialog-backdrop';
  d.innerHTML='<div class="dialog-box language-layer" role="dialog" aria-modal="true" aria-labelledby="language-title"><h3 id="language-title">'+tr('화면 언어')+'</h3><div class="language-list">'+
   [[''],...LANGS].map(([v])=>'<button type="button" data-v="'+v+'"'+(v?' lang="'+v+'"':'')+' aria-pressed="'+(v===cur)+'">'+lIcon(v)+'<span>'+lName(v)+'</span>'+(v===cur?'<span class="language-check" aria-hidden="true">✓</span>':'')+'</button>').join('')+
   '</div><div class="dialog-actions"><button type="button">'+tr('취소')+'</button></div></div>';
  d.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==d)return;const v=b&&b.dataset.v;lClose();if(v!==undefined&&v!==cur)setLang(v)};
  document.body.appendChild(d);d.querySelector('[aria-pressed="true"]').focus()}
-$('#bLang').onclick=lOpen;
+$('#bLang').onclick=$('#tLang').onclick=lOpen;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lLayer)lClose();else if($('#mSet').style.display==='flex')setX()});
 function setLang(v){try{v?localStorage.setItem('redsand_lang',v):localStorage.removeItem('redsand_lang')}catch(e){}LANG=lPick();paint()}
 // 화면에 박혀 있는 글: [찾는 곳, 한국어, 속성]. 언어를 바꾸면 다시 칠한다
@@ -1164,7 +1167,7 @@ const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생�
 function paint(){document.documentElement.lang=LANG;PT.forEach(([q,k,a])=>a?$(q).setAttribute(a,tr(k)):$(q).textContent=tr(k));
  // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
  for(const[q,d]of[['#tPriv','privacy'],['#sPriv','privacy'],['#sTerm','terms']])$(q).href='https://recordish.com/'+d+(LANG==='ko'?'':'.'+LANG)+'.html?lang='+LANG+'&from=redsand#games';
- const c=lSaved();$('#bLang').innerHTML=lIcon(c)+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
+ const c=lSaved();$('#tLang').innerHTML=FLAG[LANG]+'<span>'+lName(LANG)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#tLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(LANG));$('#bLang').innerHTML=FLAG[LANG]+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
  $('#ver').textContent=VER+' · '+tr('스튜디오 세이프하우스');actK='';fLab();menu();gShow(gLast);sync();}
 $('#bNew').onclick=()=>{if(mine().save&&!newT){$('#bNew').textContent=tr('한 번 더 누르면 지금 기록이 지워집니다');newT=setTimeout(menu,4000);return}clearTimeout(newT);newT=0;full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
 $('#bClose').onclick=mClose;$('#bRead').onclick=mClose;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
