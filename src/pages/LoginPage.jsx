@@ -30,7 +30,8 @@ function Screen({ target, children }) {
     <div className={`login${look ? ` login-game login-${target.service.id}` : ''}`}>
       <div className="login-art">
         <div className="login-top">
-          <Link to="/" className="login-logo" aria-label={t('Recordish 첫 화면')} title="Recordish">R</Link>
+          {/* 게임에서 온 사람에게는 레코디시 로고를 보이지 않습니다 (사용자 결정) */}
+          {!target && <Link to="/" className="login-logo" aria-label={t('Recordish 첫 화면')} title="Recordish">R</Link>}
           <LanguageSelect plain />
         </div>
         <p className="login-name">

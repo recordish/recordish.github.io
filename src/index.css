@@ -201,6 +201,7 @@ button.danger { color: var(--danger); }
 .login-art { flex: 1 0 auto; min-height: 44vh; padding: calc(10px + var(--inset-top)) 24px 24px; color: var(--ink);
   background: var(--primary) center / cover no-repeat; }
 .login-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; }
+.login-top > :only-child { margin-left: auto; }
 .login-logo { font-size: 28px; font-weight: 800; line-height: 1; color: inherit; padding: 10px 14px 10px 0; }
 .login-name { margin: 11vh 0 0; font-size: clamp(44px, 16vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
 .login-panel { padding: 26px 24px calc(14px + var(--inset-bottom)); background: var(--panel); color: var(--text); }
