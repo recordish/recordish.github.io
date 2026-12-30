@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.7', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.8', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -250,15 +250,97 @@ const sfx = (() => {
 
 // ── 사람 ──
 const UN = { US: ['#6b6545', '#585338', '#50533a', '#77704f'], GB: ['#75633f', '#625334', '#4f5236', '#6d6a4c'], FR: ['#75633f', '#625334', '#2f5a3c', '#6d6a4c'], DE: ['#5c6456', '#4c5348', '#474d44', '#2a2a24'] }, GEO = {}
-const gear = k => GEO[k] || (GEO[k] = (() => { const [c, d, h, g] = UN[k], en = k === 'DE', s = '#b88c6c', b = new B()
-  b.box(.46, .58, .27, c, 0, 1.12, 0).box(.5, .12, .31, en ? '#26261f' : '#7a7352', 0, .88, 0).box(.34, .38, .17, en ? '#6f6a50' : '#75704e', 0, 1.18, .21).box(.15, .1, .3, s, 0, 1.45, -.01).ball(.125, s, 0, 1.58, -.02)
-  if (k === 'FR') b.cyl(.17, .14, .07, h, .02, 1.69, .01, 0, 0, -.16, 14).cyl(.137, .137, .035, '#1f2a20', 0, 1.65, 0, 0, 0, 0, 14)
-  else if (k === 'GB') b.cyl(.09, .165, .1, h, 0, 1.69, 0, 0, 0, 0, 14).cyl(.165, .245, .035, h, 0, 1.63, 0, 0, 0, 0, 14)
-  else b.ball(.175, h, 0, 1.6, 0, 1).cyl(en ? .18 : .178, en ? .215 : .19, .06, h, 0, 1.6, 0, 0, 0, 0, 12)
-  b.box(.13, .13, .42, d, -.24, 1.2, -.18, .35, -.3).box(.13, .13, .4, d, .24, 1.2, -.14, .3, .3).box(.09, .09, .1, s, -.14, 1.25, -.42).box(.05, .08, 1.05, '#50391f', .06, 1.27, -.36).cyl(.014, .014, .3, '#22221e', .06, 1.29, -.98, PI / 2)
-  return [b.geo(), new B().box(.17, .46, .19, d, 0, -.22, 0).box(.15, .42, .17, g, 0, -.6, 0).box(.16, .12, .29, '#33291c', 0, -.82, -.05).geo()] })())
-const man = k => { const g = new T3.Group(), t = new T3.Group(), m = q => { const k = new T3.Mesh(q, MT); k.castShadow = true; return k }, [u, v] = gear(k), b = m(u), l = m(v), r = m(v); l.position.set(-.12, .88, 0); r.position.set(.12, .88, 0); t.add(b, l, r); g.add(t); S.add(g); return { g, t, l, r, b } }
-const pose = (o, run, crouch, dt) => { o.ph = (o.ph || 0) + dt * 11 * run; const s = sin(o.ph) * .75 * run; o.l.rotation.x = lerp(o.l.rotation.x, crouch ? 1.35 : s, .25); o.r.rotation.x = lerp(o.r.rotation.x, crouch ? .5 : -s, .25); o.t.position.y = lerp(o.t.position.y, crouch ? -.42 : abs(s) * .06, .2); o.t.rotation.x = lerp(o.t.rotation.x, crouch ? -.12 : -.16 * run, .2) }
+let MANS = 0; const CW = V(0, 0, 0)
+// ── 사람 몸 (실물사람그래픽) ── 둥근 단면을 이어 만들고 뼈 10개로 움직인다. 한 사람이 그리기 한 번이다
+// loft: [x, y, z, 옆 반지름, 앞뒤 반지름, 색, 뼈a, 뼈b, b의 몫] 고리를 이어 만든다. o.sq 네모난 정도, o.f(각도, 고리)로 모양·색을 바꾼다
+class Body {
+  constructor(n) { this.n = n; this.p = []; this.c = []; this.u = []; this.si = []; this.sw = []; this.ix = [] }
+  loft(R, o = {}) {
+    const N = max(4, Math.round((o.n || 1) * this.n)), b0 = this.p.length / 3, D = V(0, 0, 0), A = V(0, 0, 0), E = V(0, 0, 0), ref = o.ref || V(1, 0, 0), L = [...R]; let len = 0
+    const e0 = [...R[0]], e1 = [...R[R.length - 1]]; e0[3] = e0[4] = e1[3] = e1[4] = .0005; L.unshift(e0); L.push(e1)
+    L.forEach((r, i) => {
+      const a = L[max(i - 1, i < 2 ? 1 : 0)], b = L[min(i + 1, i > L.length - 3 ? L.length - 2 : L.length)] ; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (o.dir) D.copy(o.dir); D.normalize()
+      A.copy(ref).addScaledVector(D, -ref.dot(D)).normalize(); E.crossVectors(D, A); if (i) len += hypot(r[0] - L[i - 1][0], r[1] - L[i - 1][1], r[2] - L[i - 1][2])
+      for (let j = 0; j < N; j++) {
+        const t = j / N * PI * 2, q = o.sq || 1, cs = cos(t), sn = sin(t), x = Math.sign(cs) * abs(cs) ** q, y = Math.sign(sn) * abs(sn) ** q, m = o.f && i && i < L.length - 1 ? o.f(t, r, i - 1) : null, g = m && m[0] || 1, k = col(m && m[1] || r[5]), h = o.ao ? o.ao(r[1], t) : 1, v = (o.flat ? 1 : 1 + sin(t * 3 + i * 2.1) * .025) * h
+        this.p.push(r[0] + A.x * x * r[3] * g + E.x * y * r[4] * g, max(r[1] + A.y * x * r[3] * g + E.y * y * r[4] * g + (m && m[2] || 0), o.min ?? -9), r[2] + A.z * x * r[3] * g + E.z * y * r[4] * g); this.c.push(k.r * v, k.g * v, k.b * v); this.u.push(...o.flat || r[5] === SKIN || r[5] === SKD ? [.5, .5] : [j / N * 1.2, len * 3]); this.si.push(r[6] || 0, r[7] || 0, 0, 0); this.sw.push(1 - (r[8] || 0), r[8] || 0, 0, 0)
+      }
+    })
+    for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < N; j++) { const a = b0 + i * N + j, b = b0 + i * N + (j + 1) % N; this.ix.push(a, b, a + N, b, b + N, a + N) } return this
+  }
+  geo() { const g = new T3.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T3.Float32BufferAttribute(a, k)); F('position', this.p, 3); F('color', this.c, 3); F('uv', this.u, 2); g.setAttribute('skinIndex', new T3.Uint16BufferAttribute(this.si, 4)); F('skinWeight', this.sw, 4); g.setIndex(this.ix); g.computeVertexNormals(); return g }
+}
+const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8]] // 골반 가슴 머리 팔 | 왼 허벅지 정강이 발 | 오른
+const MH = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, bumpMap: grain, bumpScale: .006, skinning: true }); if (GFX[1]) rimmed(MH)
+const dk = (q, m) => { const k = new T3.Color(q); return '#' + k.setRGB(min(1, k.r * m), min(1, k.g * m), min(1, k.b * m)).getHexString() }
+const SKIN = '#b9876a', SKD = '#96654c'
+const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는 가슴에, 손과 총은 팔 뼈에 붙는다
+  const cd = dk(c, .88), arm = (s, e, h, w) => { const m = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)); const x = Math.sign(s[0]); b.loft([[x * .1, 1.395, .008, .036, .062, c, 1], [x * .14, 1.4, .006, .048, .07, c, 1], [x * .173, 1.38, .004, .058, .072, c, 1, 3, .15], [...m(s, e, .14), .064, .068, c, 1, 3, .4], [...m(s, e, .3), .066, .067, c, 1, 3, .7], [...m(s, e, .55), .06, .061, c, 1, 3, .9], [...m(s, e, .8), .053, .055, cd, 3], [...e, .055, .057, c, 3], [...m(e, h, .2), .052, .053, cd, 3], [...m(e, h, .55), .045, .046, c, 3], [...m(e, h, .78), .039, .041, c, 3], [...m(e, h, .82), .041, .043, cd, 3], [...m(e, h, .83), .026, .03, SKIN, 3], [...m(e, h, .95), .03, .034, SKIN, 3], [...h, .04, .043, SKIN, 3], [...w, .03, .035, SKD, 3]], { ref: V(0, .25, 1), n: .75 }) }
+  arm([.182, 1.37, .005], [.285, 1.13, -.03], [.125, 1.225, -.27], [.09, 1.25, -.31]); arm([-.182, 1.37, .005], [-.2, 1.12, -.17], [.035, 1.225, -.45], [.075, 1.255, -.48])
+  const A = [.15, 1.3, -.02], B = [.02, 1.3, -1.12], g = (t, y, a, h, k) => [lerp(A[0], B[0], t), 1.285 + y, lerp(A[2], B[2], t), a, h, k, 3]
+  b.loft([g(0, -.035, .02, .062, '#2b2c2b'), g(.015, -.035, .022, .064, wood), g(.14, -.018, .021, .045, wood), g(.22, -.004, .017, .026, wood), g(.26, 0, .023, .034, wood), g(.42, 0, .024, .034, wood), g(.7, .004, .019, .025, wood), g(.76, .006, .018, .022, '#2b2c2b'), g(.77, .012, .009, .009, '#262726'), g(1, .012, .008, .008, '#262726')], { n: .5, flat: 1 })
+  b.loft([g(.27, .034, .012, .013, '#2b2c2b'), g(.44, .034, .012, .013, '#2b2c2b')], { n: .4, flat: 1 })
+}
+const soldier = (k, n) => {
+  const [c, d, h, gt] = UN[k], en = k === 'DE', b = new Body(n), hi = n > 9, web = en ? '#26261f' : '#7f7650', bt = en ? '#211e19' : '#38281b'
+  const ao = (y, t) => y > 1.3 ? 1 : y < 1.02 && y > .96 ? .8 : 1
+  // 웃옷: 허리가 잘록하고 밑단이 퍼진다
+  const T = [[0, en ? .77 : .86, 0, .17, .135, dk(c, .7), 0], [0, en ? .785 : .872, 0, en ? .2 : .196, .152, c, 0], [0, .9, 0, .19, .146, c, 0], [0, .955, 0, .173, .134, c, 0], [0, 1.0, 0, .152, .116, dk(c, .8), 0, 1, .3], [0, 1.05, 0, .16, .124, c, 0, 1, .6], [0, 1.14, 0, .17, .13, c, 1], [0, 1.24, -.004, .186, .138, c, 1], [0, 1.32, -.002, .19, .13, c, 1], [0, 1.385, .004, .176, .108, c, 1], [0, 1.425, .01, .115, .085, c, 1], [0, 1.445, .012, .074, .07, dk(c, .75), 1], [0, 1.475, .008, .068, .07, dk(c, 1.08), 1, 2, .4], [0, 1.48, .008, .056, .058, dk(c, .5), 1, 2, .5]]
+  b.loft(T, { ao, sq: .86, dir: V(0, 1, 0), f: (t, r) => { const f = sin(t); return [1, hi && f > .985 && r[1] < 1.4 && r[1] > .8 ? dk(c, .72) : null] } })
+  b.loft([[0, .985, 0, .163, .127, dk(web, .7), 0], [0, .99, 0, .168, .132, web, 0], [0, 1.035, 0, .167, .131, web, 0], [0, 1.04, 0, .16, .125, dk(web, .7), 0]], { sq: .86, dir: V(0, 1, 0), flat: 1 })
+  // 목과 머리: 앞은 -z. 눈두덩·볼·턱의 그늘은 색으로 넣는다
+  b.loft([[0, 1.43, .01, .052, .054, SKD, 1], [0, 1.47, .006, .05, .053, SKD, 1, 2, .6], [0, 1.53, 0, .05, .055, SKD, 2]], { dir: V(0, 1, 0), n: .8, flat: 1 })
+  const cap = k === 'FR', hair = '#4a3626'
+  b.loft([[0, 1.497, -.05, .022, .02, SKIN, 2], [0, 1.507, -.04, .038, .044, SKIN, 2], [0, 1.53, -.022, .055, .07, SKIN, 2], [0, 1.555, -.012, .063, .083, SKIN, 2], [0, 1.58, -.006, .069, .09, SKIN, 2], [0, 1.6, -.003, .073, .093, SKIN, 2], [0, 1.622, 0, .074, .093, SKIN, 2], [0, 1.645, 0, .075, .097, SKIN, 2], [0, 1.68, .004, .075, .096, cap ? hair : SKIN, 2], [0, 1.72, .006, .06, .078, hair, 2], [0, 1.74, .006, .03, .04, hair, 2]], { dir: V(0, 1, 0), n: 1.5, flat: 1, f: (t, r) => { const f = sin(t), s = abs(cos(t)), y = r[1], F = E => f > 0 && abs(s - E) < .16
+    if (f < -.1 && y > 1.545) return [1, hair]; if (f < .25 && y > 1.6) return [1, hair]; if (y === 1.622 && F(.42)) return [.955, '#3b2a22']; if (y === 1.645 && F(.4)) return [1.01, '#6d4a36']; if (y === 1.555 && f > .9) return [.99, '#a06a58']; if (y < 1.57 && f > .1) return [1, '#a5765c']; if (y === 1.58 && F(.5)) return [1.0, '#c08468']; return [1] } })
+  if (hi) { b.loft([[0, 1.638, -.092, .008, .008, SKIN, 2], [0, 1.605, -.107, .011, .013, '#c18d70', 2], [0, 1.585, -.112, .016, .014, '#c18d70', 2], [0, 1.576, -.1, .013, .01, SKD, 2]], { dir: V(0, 1, 0), n: .5, flat: 1 }); for (const x of [-1, 1]) b.loft([[x * .075, 1.575, .008, .008, .012, SKD, 2], [x * .08, 1.6, .012, .01, .019, SKIN, 2], [x * .079, 1.625, .014, .009, .016, SKIN, 2]], { dir: V(0, 1, 0), n: .4, flat: 1 })
+    if (!cap) for (const x of [-1, 1]) b.loft([[x * .083, 1.65, -.02, .003, .008, '#3a2f22', 2], [x * .07, 1.56, -.035, .003, .008, '#3a2f22', 2], [x * .032, 1.5, -.062, .004, .008, '#3a2f22', 2], [0, 1.492, -.066, .004, .008, '#3a2f22', 2]], { ref: V(1, 0, .4), n: .35, flat: 1 }) }
+  // 철모와 베레
+  const hd = dk(h, .55), H2 = (R, f) => b.loft(R.map(r => [0, r[0], r[3] || .004, r[1], r[2], r[4] || h, 2]), { dir: V(0, 1, 0), n: 1.3, flat: 1, f })
+  if (cap) { H2([[1.672, .078, .1, .004, '#1d261e'], [1.676, .081, .103, .004, '#1d261e'], [1.692, .081, .103, .004, '#1d261e'], [1.697, .1, .118, .004], [1.725, .115, .128, .006], [1.75, .085, .1, .008], [1.76, .03, .04, .008]], (t, r) => [1 + (r[1] > 1.695 ? cos(t) * .16 : 0), null, r[1] > 1.695 ? -cos(t) * .028 : 0]); if (hi) b.loft([[-.045, 1.7, -.107, .012, .004, '#b9b08e', 2], [-.045, 1.725, -.112, .012, .004, '#b9b08e', 2]], { dir: V(0, 1, 0), n: .4, flat: 1 }) }
+  else if (k === 'GB') H2([[1.668, .09, .11, .004, hd], [1.662, .15, .165, .004, hd], [1.664, .158, .173, .004], [1.671, .155, .17, .004], [1.688, .112, .132], [1.71, .104, .124], [1.74, .086, .104], [1.765, .052, .064], [1.775, .02, .025]])
+  else if (en) H2([[1.64, .085, .106, .006, hd], [1.632, .122, .142, .01, hd], [1.637, .125, .145, .01], [1.668, .105, .127, .006], [1.7, .103, .124], [1.735, .092, .112], [1.765, .06, .075], [1.777, .022, .028]], (t, r) => [1, null, r[1] < 1.66 ? -max(0, .45 - sin(t)) * .036 + .008 : 0])
+  else H2([[1.655, .085, .106, .004, hd], [1.646, .112, .136, .004, hd], [1.65, .115, .139, .004], [1.672, .107, .128], [1.705, .105, .125], [1.74, .092, .11], [1.77, .06, .074], [1.782, .022, .028]], (t, r) => [1 + (r[1] < 1.66 && sin(t) > .6 ? .06 : 0)])
+  // 멜빵·주머니·배낭
+  for (const x of [-1, 1]) {
+    b.loft([[x * .075, 1.03, -.125, .02, .006, web, 0, 1, .5], [x * .08, 1.15, -.136, .02, .006, web, 1], [x * .085, 1.28, -.14, .02, .006, web, 1], [x * .088, 1.37, -.112, .02, .006, web, 1], [x * .085, 1.425, -.03, .02, .006, web, 1], [x * .08, 1.42, .06, .02, .006, web, 1], [x * .075, 1.36, .118, .02, .006, web, 1]], { n: .4, flat: 1, sq: .5 })
+    if (hi) for (const [px, w] of en ? [[.065, .03], [.125, .028]] : [[.085, .042]]) b.loft([[x * px, .955, -.135 + px * .18, w * .92, .02, dk(web, .75), 0], [x * px, .962, -.14 + px * .18, w, .026, web, 0], [x * px, 1.04, -.142 + px * .18, w, .027, web, 0], [x * px, 1.045, -.142 + px * .18, w * 1.04, .029, dk(web, 1.1), 0], [x * px, 1.07, -.14 + px * .18, w * 1.02, .024, dk(web, 1.1), 0]], { dir: V(0, 1, 0), sq: .45, flat: 1, n: .8 })
+  }
+  const pk = en ? '#6b6549' : '#75704e'; if (en) { b.loft([[.06, .985, .165, .052, .052, '#4b5248', 0], [.06, .99, .165, .055, .055, '#4b5248', 0], [.06, .84, .17, .055, .055, '#4b5248', 0]].sort((a, b) => a[1] - b[1]), { dir: V(0, 1, 0), flat: 1 }); b.loft([[-.07, .84, .16, .07, .03, dk(pk, .7), 0], [-.07, .85, .16, .075, .035, pk, 0], [-.07, 1.0, .155, .072, .032, pk, 0]], { dir: V(0, 1, 0), sq: .5, flat: 1 }) }
+  b.loft([[0, 1.06, .175, .115, .05, dk(pk, .65), 1], [0, 1.075, .18, .128, .062, pk, 1], [0, 1.2, .185, .132, .068, pk, 1], [0, 1.235, .186, .136, .072, dk(pk, .78), 1], [0, 1.245, .186, .138, .074, dk(pk, 1.08), 1], [0, 1.36, .178, .13, .064, dk(pk, 1.08), 1], [0, 1.385, .172, .11, .045, pk, 1]], { dir: V(0, 1, 0), sq: .5 })
+  if (!en) b.loft([[-.16, 1.41, .165, .042, .042, dk(pk, .95), 1], [-.155, 1.41, .165, .047, .047, dk(pk, .9), 1], [.155, 1.41, .165, .047, .047, dk(pk, .9), 1], [.16, 1.41, .165, .042, .042, dk(pk, .95), 1]], { ref: V(0, 1, 0), n: .7 })
+  armRig(b, c)
+  // 다리: 무릎과 밑단에 천이 모인다
+  for (const [x, t] of [[-.095, 4], [.095, 7]]) {
+    const s = t + 1, f = t + 2, q = [x * .7, .95, 0, .07, .09, dk(d, .7), 0]
+    b.loft([q, [x * .9, .89, 0, .086, .108, dk(d, .8), 0, t, .4], [x, .84, 0, .097, .113, d, 0, t, .85], [x, .74, -.004, .09, .104, d, t], [x, .63, -.007, .08, .094, d, t], [x, .555, -.008, .073, .084, dk(d, .9), t, s, .2], [x, .515, -.01, .078, .086, d, t, s, .4], [x, .475, -.008, .07, .08, dk(d, .85), t, s, .65], [x, .43, 0, .074, .08, d, t, s, .9], [x, .35, .008, .072, .08, d, s], [x, .285, .008, .068, .074, d, s], [x, .25, .008, .07, .073, dk(d, .8), s], [x, .245, .01, .054, .06, dk(gt, .8), s], [x, .2, .012, .053, .059, gt, s], [x, .14, .014, .05, .057, gt, s], [x, .1, .012, .053, .064, dk(gt, .85), s, f, .5]].map(r => r).reverse(), { dir: V(0, 1, 0) })
+    b.loft([[x, .055, .088, .026, .034, bt, f], [x, .058, .078, .04, .052, bt, f], [x, .062, .03, .044, .062, bt, f], [x, .06, -.02, .045, .058, bt, f], [x, .044, -.08, .05, .044, bt, f], [x, .036, -.13, .049, .036, bt, f], [x, .03, -.165, .034, .028, bt, f]], { dir: V(0, 0, -1), min: .002, flat: 1, sq: .8 })
+  }
+  return b.geo()
+}
+const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6)])
+const man = k => {
+  const g = new T3.Group(), [u, v] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
+  JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.97 + (i * 37 % 7) * .01)
+  return { g, m, J, u, v, wr: 0, wc: 0, wa: 0, id: i }
+}
+const suit = (o, k) => { [o.u, o.v] = gear(k); o.m.geometry = o.u }
+// 자세: 달리기(엉덩이·무릎·발목, 어깨 반대로 돌기), 무릎쏴, 서기, 쓰러짐. 디딘 발이 땅에 닿게 골반 높이를 맞춘다
+const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
+  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < 17 ? o.u : o.v
+  o.ph = (o.ph ?? o.id * 1.7) + dt * (10.4 + o.id % 5 * .3) * (run || 0) + dt * .9 * (run ? 0 : 1) * 0; o.br = (o.br || o.id) + dt * 1.6; o.wr += ((run && !fall ? 1 : 0) - o.wr) * k; o.wc += ((crouch && !fall ? 1 : 0) - o.wc) * k; o.wa += ((crouch || aim ? 1 : 0) - o.wa) * k
+  const r = o.wr, c = o.wc, s = max(0, 1 - r - c), p = o.ph; let up = -9
+  for (const [i, a, q] of [[4, 0, 0], [7, PI, 1]]) {
+    const w = p + a, S1 = sin(w), sw = max(0, cos(w + .35)), hR = .2 + .74 * S1, kR = -(.24 + 1.45 * sw ** 1.4), fR = -.55 * max(0, -S1) + .12 * max(0, S1)
+    const hC = q ? -.02 : 1.42, kC = q ? -1.52 : -1.42, fC = q ? -.5 : 0, hS = q ? -.06 : .1, kS = q ? -.06 : -.12
+    let H1 = hR * r + hC * c + hS * s, K1 = kR * r + kC * c + kS * s, F1 = fR * r + fC * c + (-(hS + kS)) * s; if (fall) { H1 = lerp(H1, q ? -.12 : .5, fall); K1 = lerp(K1, q ? -.2 : -.95, fall); F1 = lerp(F1, -.7, fall) }
+    J[i].rotation.set(H1, 0, (q ? 1 : -1) * (.03 + .1 * c * (q ? 0 : 1) + fall * .16)); J[i + 1].rotation.x = K1; J[i + 2].rotation.x = F1
+    up = max(up, .02 + .41 * cos(H1) + max(.39 * cos(H1 + K1) + .1, .075))
+  }
+  J[0].position.y = lerp(up + .045 * abs(cos(p + .3)) * r, .92, fall); J[0].rotation.set(-.1 * r, sin(p) * .14 * r, 0); J[1].rotation.set(-.2 * r - .1 * c + sin(o.br) * .012, -sin(p) * .3 * r + (fall ? .25 * fall : 0), sin(p) * .03 * r)
+  J[2].rotation.set(.24 * r + .02 * c - .06 * o.wa + fall * .5, sin(p) * .16 * r + sin(o.br * .37 + o.id) * .3 * (s + r * .25) * (1 - o.wa), fall * .4); const low = 1 - o.wa
+  J[3].rotation.set((-.3 + sin(p * 2) * .05 * r) * low + sin(o.br) * .01 + fall * 1.5, .5 * low * (.6 + .4 * r), -.12 * low)
+}
 
 const at = H
 // ── 상태 ──
@@ -279,7 +361,18 @@ function setGun() {
   if (gunM) { GUN.remove(gunM); gunM.geometry.dispose() } const gunB = new B(), sl = UN[NC][0]; gunB.box(.042, .055, .62, '#5a3a20', 0, -.028, -.2).box(.046, .07, .2, '#4a2f1a', 0, -.03, .08).box(.04, .12, .3, '#5a3a20', 0, -.085, .3, .16).box(.03, .026, .2, '#2b2c2b', 0, .006, .02).box(.03, .026, .36, '#54371f', 0, .01, -.3).cyl(.0095, .0095, .34, '#262726', 0, .006, -.64, PI / 2).cyl(.007, .007, .16, '#2b2c2b', 0, -.012, -.56, PI / 2).box(.0035, .036, .006, '#111', 0, .032, -.77).box(.003, .03, .01, '#1c1c1b', -.012, .038, -.77).box(.003, .03, .01, '#1c1c1b', .012, .038, -.77).box(.026, .01, .012, '#1c1c1b', 0, .02, -.77);
   if (DE) gunB.box(.006, .02, .012, '#1c1c1b', -.008, .036, -.12).box(.006, .02, .012, '#1c1c1b', .008, .036, -.12).box(.024, .02, .07, '#1c1c1b', 0, .022, -.12); else gunB.add(new T3.TorusGeometry(.0088, .0022, 8, 20), '#1c1c1b', 0, .05, .1).box(.012, .024, .012, '#1c1c1b', 0, .029, .1);
   if (NG.bolt) gunB.cyl(.006, .006, .05, '#3a3b3a', .04, .004, .1, 0, 0, PI / 2 - .5).ball(.012, '#3a3b3a', .062, -.008, .1); gunB.box(.02, .03, .05, '#2b2c2b', .026, .012, .02)
-gunB.box(.075, .06, .1, '#a97d5e', -.012, -.065, -.27, .1, .3).box(.09, .085, .34, sl, -.075, -.13, -.09, .45, -.42).box(.065, .075, .09, '#a97d5e', .012, -.08, .17, .3).box(.095, .095, .34, sl, .06, -.16, .36, .4, .25)
+{ // 총을 쥔 손과 소매
+  const q = new Body(16), c2 = dk(sl, .87), sk = '#b98c6c', sd = '#a3755a', F = V(0, 1, 0)
+  q.loft([[-.2, -.36, .3, .066, .066, sl], [-.15, -.265, .13, .06, .06, sl], [-.12, -.215, .04, .058, .057, c2], [-.095, -.175, -.03, .054, .053, sl], [-.07, -.14, -.095, .049, .048, c2], [-.056, -.12, -.13, .047, .046, sl], [-.05, -.112, -.146, .048, .047, c2], [-.049, -.111, -.148, .034, .033, c2]], { ref: F })
+  q.loft([[-.052, -.115, -.14, .026, .03, sd], [-.04, -.098, -.175, .025, .031, sk], [-.026, -.078, -.215, .024, .04, sk], [-.012, -.066, -.255, .022, .044, sk], [-.002, -.062, -.29, .018, .036, sk]], { ref: F, flat: 1 })
+  for (let i = 0; i < 4; i++) { const z = -.222 - i * .0225, r = i === 3 ? .0095 : .0112; q.loft([[-.004, -.068, z, r, r, sk], [.02, -.064, z - .003, r, r, sk], [.0315, -.046, z - .005, r, r, sd], [.032, -.026, z - .005, r * .95, r * .95, sk], [.027, -.012, z - .004, r * .8, r * .8, sk]], { ref: V(0, 0, 1), n: .6, flat: 1 }) }
+  q.loft([[-.034, -.08, -.215, .0125, .0125, sk], [-.036, -.062, -.245, .0115, .0115, sk], [-.034, -.048, -.278, .0105, .0105, sd], [-.03, -.04, -.302, .008, .008, sk]], { ref: V(0, 0, 1), n: .6, flat: 1 })
+  q.loft([[.13, -.36, .62, .07, .07, sl], [.095, -.25, .45, .063, .063, sl], [.075, -.2, .37, .06, .058, c2], [.055, -.155, .3, .054, .053, sl], [.044, -.13, .262, .05, .05, c2], [.04, -.12, .247, .049, .049, sl], [.039, -.118, .245, .034, .034, c2]], { ref: F })
+  q.loft([[.041, -.121, .255, .027, .03, sd], [.036, -.1, .225, .026, .032, sk], [.028, -.078, .19, .038, .024, sk], [.02, -.066, .16, .036, .022, sk], [.014, -.06, .14, .026, .018, sk]], { ref: F, flat: 1 })
+  for (let i = 0; i < 3; i++) { const y = -.05 - i * .021; q.loft([[.03, y, .165, .0112, .0112, sk], [.034, y - .002, .135, .0112, .0112, sd], [.018, y - .003, .112, .0105, .0105, sk], [-.006, y - .003, .108, .009, .009, sk]], { ref: F, n: .6, flat: 1 }) }
+  q.loft([[.034, -.055, .185, .0125, .0125, sk], [.031, -.03, .16, .0115, .0115, sk], [.029, -.018, .132, .0105, .0105, sd], [.028, -.014, .11, .008, .008, sk]], { ref: V(0, 0, 1), n: .6, flat: 1 })
+  const g = q.geo().toNonIndexed(), a = g.attributes; for (let i = 0; i < a.position.count * 3; i++) { gunB.p.push(a.position.array[i]); gunB.n.push(a.normal.array[i]); gunB.c.push(a.color.array[i]) }
+}
 gunM = gunB.mesh(MV, GUN); gunM.castShadow = false; gunM.receiveShadow = false
 }
 let gunM = null; setGun()
@@ -311,8 +404,8 @@ function reset() {
   SQ[10].bx = bx - 1; SQ[9].bx = bx - .3; SQ[9].bz = 1.4; SQ[10].bz = 1.6
   EN.forEach((e, i) => { const q = (US ? PITU : PIT)[i]; if (!q) { e.dead = true; e.fall = 1; e.y = -90; e.g.visible = false; return } Object.assign(e, q); e.dead = false; e.fall = 0; e.up = random() < .5; e.t = rr(1, 3); e.sh = rr(1, 4); e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.set(0, PI, 0); e.g.visible = true })
   GAPW.visible = true; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]); RAMP.rotation.x = 0; P.y = at(P.x, P.z)
-  const [u, v] = gear(DE ? 'GB' : NC); NEST[0].dead = NEST[1].dead = US; NEST[2].dead = !FR; NEST[3].dead = !US; if (US) TUBE.visible = false; G.fire = false; G.ph = 3; G.tk = 0; if (FR) tankAt(6, -25, PI / 2); else { TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50 } FIRES.length = 6
-  SQ.forEach(s => { s.b.geometry = u; s.l.geometry = s.r.geometry = v })
+  NEST[0].dead = NEST[1].dead = US; NEST[2].dead = !FR; NEST[3].dead = !US; if (US) TUBE.visible = false; G.fire = false; G.ph = 3; G.tk = 0; if (FR) tankAt(6, -25, PI / 2); else { TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50 } FIRES.length = 6
+  SQ.forEach(s => suit(s, DE ? 'GB' : NC))
   if (DE) { Object.assign(G, { stage: 11, boat: 104, left: 120, br: 0, cp: { stage: 11, x: 0, z: -17 } }); Object.assign(P, { x: 0, z: -17, yaw: PI, pit: -.03 }); P.y = at(0, -17); RAMP.rotation.x = -1.78; TUBE.visible = false; SQ.forEach(spawn) }
   hud()
 }
@@ -442,7 +535,7 @@ function guns(dt) {
 function squad(dt) {
   const quiet = NEST.every(n => !n.on)
   for (const s of SQ) {
-    if (s.dead) { s.fall = min(1, s.fall + dt * 2.2); s.g.rotation.x = -s.fall * 1.5; s.g.position.y = max(at(s.x, s.z), -.35) + .16 * s.fall; if (DE && G.stage === 11 && (s.w += dt) > 4) spawn(s); continue }
+    if (s.dead) { s.fall = min(1, s.fall + dt * 2.2); s.g.rotation.x = -s.fall * 1.5; s.g.position.y = max(at(s.x, s.z), -.35) + .16 * s.fall; pose(s, 0, 0, dt, s.fall); if (DE && G.stage === 11 && (s.w += dt) > 4) spawn(s); continue }
     if (!s.out) {
       s.x = s.bx; const z = G.boat + s.bz; if (G.stage > 0) { s.w -= dt; if (s.w < 0) { s.out = true; s.z = z; s.tx = G.bx + (s.bx - G.bx) * 3 + rr(-9, 9); s.tz = US ? rr(24, 31) : rr(76, 84); s.w = 0 } }
       if (!s.out) { s.g.position.set(s.bx, BOAT.position.y + .2, z); s.g.rotation.set(0, sin(s.i * 3) * .2, 0); pose(s, 0, G.stage === 0 && G.bt > 7 && random() < .98, dt); continue }
@@ -467,9 +560,9 @@ function squad(dt) {
 function rifles(dt) {
   const pc = chest().clone()
   for (const e of EN) {
-    if (e.dead) { e.fall = min(1, e.fall + dt * 3); e.g.position.y = e.y - .1 - e.fall * .9; e.g.rotation.x = e.fall * 1.2; if (e.fall >= 1) e.g.visible = false; continue }
+    if (e.dead) { if (e.y < -50) continue; e.fall = min(1, e.fall + dt * 3); pose(e, 0, 0, dt, e.fall); e.g.position.y = e.y - .1 - e.fall * .9; e.g.rotation.x = e.fall * 1.2; if (e.fall >= 1) e.g.visible = false; continue }
     e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2.6, 4.2) : rr(1.2, 2.6); e.sh = rr(.9, 1.6) } e.g.position.y = lerp(e.g.position.y, e.y - (e.up ? .1 : 1.25), .15)
-    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48 && !G.climb; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z))
+    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48 && !G.climb; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z)); pose(e, 0, 0, dt, 0, 1)
     if (!e.up) continue; e.sh -= dt; if (e.sh > 0) continue; e.sh = US ? rr(1, 1.7) : rr(1.5, 2.4); const a = tv.set(e.x, e.y + 1.25, e.z).clone(); sfx.far(a)
     if (on) { const s = blocked(a, pc), v = hypot(P.vx, P.vz), h = !s && random() < (G.stage === 21 ? .22 : US ? .3 : .27) * (v > 3 ? .5 : 1) * (P.cr ? .7 : 1); tracer(a, h ? pc : V(pc.x + rr(-1.5, 1.5), pc.y + rr(-.6, .6), pc.z + rr(-1, 1))); if (h) hurt(US ? 13 : 12); else sfx.whiz() } else if (DE) { const q = SQ[floor(random() * SQ.length)]; if (!q.dead) { const b = V(q.x, at(q.x, q.z) + .9, q.z); if (random() < .1 && q.run && !blocked(a, b)) { q.dead = true; q.w = 0 } tracer(a, b) } } else tracer(a, V(G.bx + rr(-15, 15), 1, US ? rr(12, 40) : rr(10, 60)))
   }
