@@ -5,6 +5,7 @@
 //   RecordishID.load() / save(값) / clear()  → 이 서비스의 저장 기록 (8KB 이하)
 //   RecordishID.ticket()           → 따로 있는 저장 서버에 본인임을 보이는 짧은 확인표
 //   RecordishID.hit({ s, r, k, sec })  → 이름 없는 플레이 기록. 추적 거부(GPC·DNT)나 자동 시험이면 보내지 않는다
+//   RecordishID.event('sol', { n, ends })  → 로그인한 회원의 활동 기록 한 건. 받는 이름은 worker.js 의 ACTS
 (function () {
   if (window.RecordishID) return
   var API = 'https://id.recordish.com', n = navigator, ua = n.userAgent, pid = null
@@ -37,6 +38,7 @@
     save: function (d) { return call('PUT', '/save', d, true) },
     clear: function () { return call('DELETE', '/save') },
     hit: function (o) { if ((quiet && !test) || !id()) return; call('POST', '/hit', Object.assign({ p: pid, lang: lang(), dev: dev, os: os }, o, test ? { test: 1 } : {}), true).catch(function () {}) },
+    event: function (a, d) { if (!R.user || (quiet && !test)) return; call('POST', '/event', { lang: lang(), dev: dev, os: os, list: [{ a: a, d: d }] }, true).catch(function () {}) },
     // 로그인 화면은 카카오톡·인스타그램 같은 앱 속 브라우저에서 구글이 막는다
     inApp: /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps/i.test(ua)
   }

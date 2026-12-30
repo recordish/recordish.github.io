@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
+import { logActivity } from '../services/activityService'
 
 // 메모 내용을 복사하는 버튼 (네모 두 개가 겹친 아이콘). 복사되면 잠깐 체크 표시로 바뀝니다.
 export default function CopyButton({ text }) {
@@ -27,6 +28,7 @@ export default function CopyButton({ text }) {
       if (!ok) return alert(t('복사하지 못했습니다. 글자를 길게 눌러 직접 복사해 주세요.'))
     }
     setCopied(true)
+    logActivity('copy')
   }
 
   return (
