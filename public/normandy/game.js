@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.5', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.6', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -792,7 +792,7 @@ function paint() {
   // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
   ;['terms', 'privacy'].forEach((d, i) => { const a = $('#pL').children[i]; a.textContent = LANGS[L][4 + i]; a.href = `https://recordish.com/${d}${L === 'ko' ? '' : '.' + L}.html?lang=${L}&from=normandy#games`; if (i) $('#tP').href = a.href })
   $('#oX').setAttribute('aria-label', X.acc.close); $('#kX').setAttribute('aria-label', X.back); $('#tS').setAttribute('aria-label', X.acc.set)
-  $('#kL').replaceChildren(...[['W A S D', X.hk[1]], ['← ↑ ↓ →', X.hk[3]], ['Space', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['F', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
+  $('#kL').replaceChildren(...[['W A S D', X.hk[1]], ['← ↑ ↓ →', X.hk[3]], ['Shift', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['F', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
   $('#bIn').innerHTML = GLOGO + '<span>' + X.acc.gin + '</span>'
   $('#sens').value = sens; hs = ''
 }
@@ -803,8 +803,8 @@ const K = new Set(); let jx = 0, jy = 0, jid = null, lid = null, lx = 0, ly = 0,
 let lkT = 0
 const look = (dx, dy, k) => { const s = k * sens * (P.aim ? .5 : 1); P.yaw -= dx * s; P.pit = clamp(P.pit - dy * s, -1.35, 1.35) }
 const tog = k => { P[k] = !P[k]; if (k === 'aim' && P.rl > 0) P.aim = false; btns() }
-addEventListener('keydown', e => { if (mode !== 'play') return; if (/Space|Arrow/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'Space') fireHeld = true; if (e.code === 'KeyV') tog('aim'); K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyF') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause() })
-addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'Space') fireHeld = false; if (e.code === 'KeyE') acting = false })
+addEventListener('keydown', e => { if (mode !== 'play') return; if (/Space|Arrow/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.key === 'Shift') fireHeld = true; if (e.code === 'KeyV') tog('aim'); K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyF') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause() })
+addEventListener('keyup', e => { K.delete(e.code); if (e.key === 'Shift') fireHeld = false; if (e.code === 'KeyE') acting = false })
 document.addEventListener('mousemove', e => { if (document.pointerLockElement && mode === 'play') look(e.movementX, e.movementY, .0022) })
 document.addEventListener('mousedown', e => { if (TOUCH || mode !== 'play' || e.target.id === 'pau') return; if (!document.pointerLockElement) { lock(); return } if (e.button === 0) fireHeld = true; if (e.button === 2) { P.aim = P.rl <= 0; btns() } })
 document.addEventListener('mouseup', e => { if (TOUCH) return; if (e.button === 0) fireHeld = false; if (e.button === 2) { P.aim = false; btns() } })
