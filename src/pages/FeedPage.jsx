@@ -3,10 +3,12 @@ import { friendlySaveError } from '../utils/updateCheck'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import MemoEditor from '../components/MemoEditor'
 import MemoList from '../components/MemoList'
+import OfflineNotice from '../components/OfflineNotice'
 import { useAuth } from '../contexts/AuthContext'
 import { isFirebaseConfigured } from '../firebase/config'
 import { useDialog } from '../hooks/useDialog'
 import { useFeed } from '../hooks/useMemos'
+import { useOffline } from '../hooks/useOffline'
 import { logActivity } from '../services/activityService'
 import { getPublicCountToday } from '../services/memoService'
 import { agreeTerms, hasAgreedTerms, REPORT_REASONS } from '../services/safetyService'
@@ -21,8 +23,21 @@ const PAGES = {
   public: { title: t('내가 쓴 공개메모'), subtabs: true, hasEditor: false, empty: t('아직 공개한 메모가 없습니다.') },
 }
 
-// mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
+// 오프라인에서는 비공개메모(나만보기)만 쓸 수 있고, 공개메모 화면에는 안내가 나옵니다 (사용자 결정)
+// 쓰던 글이 사라지지 않게 화면은 가려만 두고, 다시 연결되면 그대로 보여줍니다
 export default function FeedPage({ mode }) {
+  const { user } = useAuth()
+  const blocked = useOffline() && isFirebaseConfigured && mode !== 'mine'
+  return (
+    <>
+      {blocked && <OfflineNotice canReadMine={Boolean(user)} />}
+      <div hidden={blocked}><Feed mode={mode} /></div>
+    </>
+  )
+}
+
+// mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
+function Feed({ mode }) {
   const { memos, loading, loadingMore, error, unknown, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
   const { user, loading: authLoading } = useAuth()
   const isGuest = isFirebaseConfigured && !authLoading && !user
