@@ -7,14 +7,25 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Política de privacidad · Recordish</title>
   <script>
-    // 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다. ?original은 번역본에서 한국어 원문을 볼 때만
+    // 레코디시와 게임(Red Sand, 노르망디)이 함께 쓰는 문서. 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다
+    // 게임은 주소가 달라 고른 언어를 ?lang= 으로, 돌아갈 곳을 &from= 으로 넘긴다. ?original은 번역본에서 한국어 원문을 볼 때만
     (function () {
-      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], lang = null
-      if (!m || /[?&]original\b/.test(location.search)) return
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['en', 'es', 'fr', 'pt', 'id', 'de', 'ja', 'vi', 'ko', 'th', 'it', 'sv'], lang = null, s = location.search
+      if (!m || /[?&]original\b/.test(s)) return
       function known(c) { return all.indexOf(c) >= 0 }
-      try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      var q = (s.match(/[?&]lang=([a-z]{2})(?:&|$)/) || [])[1], from = (s.match(/[?&]from=(redsand|normandy)(?:&|$)/) || [])[1]
+      if (known(q)) lang = q
+      else try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
       if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
-      if (lang !== (m[3] || 'ko')) location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + location.hash)
+      if (lang !== (m[3] || 'ko')) return location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + s + location.hash)
+      if (known(q) || from) document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="/privacy"], a[href^="/terms"]').forEach(function (a) {
+          var h = a.getAttribute('href').split('#')
+          if (h[0].indexOf('?') < 0) a.setAttribute('href', h[0] + s + (h[1] ? '#' + h[1] : ''))
+        })
+        var b = document.querySelector('.back')
+        if (from) { b.href = 'https://' + from + '.recordish.com/'; b.textContent = '← ' + (from === 'redsand' ? 'Red Sand' : 'Normandy D-Day') }
+      })
     })()
   </script>
   <style>
@@ -29,6 +40,7 @@
     article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
     h1 { font-size: 22px; margin: 0 0 4px; }
     h2 { font-size: 17px; margin: 28px 0 8px; }
+    h3 { font-size: 15px; margin: 18px 0 4px; }
     p, li { font-size: 15px; }
     .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
@@ -44,9 +56,9 @@
     <a class="back" href="/">← Volver a Recordish</a> · <a class="back" href="/terms.es.html">Términos del servicio</a>
     <article>
       <h1>Política de privacidad</h1>
-      <p class="meta">En vigor desde el 7 de enero de 2027 (versión anterior: 13 de noviembre de 2026)<br />Esta traducción se ofrece como referencia. Si difiere del <a href="/privacy.html?original" lang="ko">original en coreano</a>, prevalece la versión coreana.</p>
+      <p class="meta">En vigor desde el 7 de enero de 2027 (versión anterior: 3 de enero de 2027)<br />Esta traducción se ofrece como referencia. Si difiere del <a href="/privacy.html?original" lang="ko">original en coreano</a>, prevalece la versión coreana.</p>
 
-      <p>Recordish (el «Servicio») valora tus datos personales y trata solo los necesarios para prestar el Servicio. Esta política se aplica tanto al sitio web (https://recordish.com) como a la aplicación para Android (com.recordish.app).</p>
+      <p>Recordish (el «Servicio») valora tus datos personales y trata solo los necesarios para prestar el Servicio. Esta política se aplica tanto al sitio web (https://recordish.com) como a la aplicación para Android (com.recordish.app). También cubre los juegos Red Sand (redsand.recordish.com) y Normandy D-Day (normandy.recordish.com). Las secciones 1 a 8 tratan de las notas de Recordish, la sección 9 trata de los juegos y las secciones 10 a 12 se aplican a todo.</p>
 
       <h2>1. Datos que tratamos</h2>
       <table>
@@ -60,16 +72,6 @@
         <tr><td>Registros de acceso</td><td>Dirección IP, información del navegador y del dispositivo (user agent)</td><td>GitHub (alojamiento del sitio web) y Google Firebase (inicio de sesión) los registran automáticamente por seguridad cuando visitas el sitio web o inicias sesión</td></tr>
       </table>
       <p>No usamos herramientas de publicidad ni de análisis, y no accedemos a información del dispositivo como la ubicación, los contactos o las fotos.</p>
-
-      <h2 id="games">Cuenta única y juegos</h2>
-      <p>Te registras una vez y usas la misma cuenta en Recordish, en nuestros juegos (Red Sand, Normandy D-Day) y en los servicios que añadamos. Iniciar o cerrar sesión en uno se aplica a todos.</p>
-      <ul>
-        <li><strong>Registros de la cuenta:</strong> número de cuenta, servicio en el que te registraste, primer y último uso y número de visitas en cada servicio, país, idioma, tipo de dispositivo, historial de inicios de sesión, progreso y mejores resultados en los juegos. Sirven para mantener tu sesión, para que continúes tus partidas y para que el operador vea cómo se usan los servicios. Aquí no guardamos tu nombre, tu correo ni tu dirección IP.</li>
-        <li><strong>Datos de juego sin nombre:</strong> cuando juegas, incluso sin iniciar sesión, registramos visitas, tiempo de juego, victorias, derrotas y finales, país, idioma y tipo de dispositivo con un número aleatorio. No se vincula a tu cuenta y no lo recogemos si tu navegador pide no ser rastreado.</li>
-        <li><strong>Dónde y durante cuánto tiempo:</strong> los datos se envían por la red a servidores de Cloudflare, Inc. (Estados Unidos) y pueden tratarse en otros países donde Cloudflare tiene centros de datos. El historial de inicios de sesión se borra a los 90 días. Los registros de uso diario y los datos de juego de quienes no vuelven en un año se borran al cabo de un año. El resto se conserva hasta que elimines tu cuenta.</li>
-        <li><strong>Cookie de sesión:</strong> una cookie mantiene tu sesión entre servicios durante un máximo de 180 días. No se usa para publicidad ni seguimiento.</li>
-        <li><strong>Eliminación:</strong> al eliminar tu cuenta en Mi página también se borran los registros de la cuenta y las partidas guardadas de todos los servicios.</li>
-      </ul>
 
       <h2>2. Para qué los usamos</h2>
       <ul>
@@ -123,14 +125,34 @@
       <h2>8. Almacenamiento del navegador</h2>
       <p>Usamos el almacenamiento del navegador (o de la aplicación) para mantener tu sesión y guardamos archivos de la aplicación en tu dispositivo para que cargue más rápido. También guardamos en este dispositivo una copia de tus notas privadas para que puedas leerlas sin conexión. Las que añadas o elimines sin conexión se conservan en el dispositivo y se aplican en el servidor al recuperarla. Al cerrar sesión o eliminar tu cuenta, se borran de este dispositivo. En un dispositivo compartido, cierra sesión al terminar. No usamos cookies de seguimiento ni de publicidad.</p>
 
-      <h2>9. Menores</h2>
+      <h2 id="games">9. Juegos (Red Sand, Normandy)</h2>
+      <ul><li>Juega enseguida, sin iniciar sesión.</li><li>No guardamos tu nombre, tu correo ni tu dirección IP en el servidor del juego.</li><li>Sin uso publicitario y sin venta de datos.</li></ul>
+      <h3>Cuenta única y juegos</h3>
+      <p>Te registras una vez y usas la misma cuenta en Recordish, en nuestros juegos (Red Sand, Normandy D-Day) y en los servicios que añadamos. Iniciar o cerrar sesión en uno se aplica a todos.</p>
+      <ul>
+        <li><strong>Registros de la cuenta:</strong> número de cuenta, servicio en el que te registraste, primer y último uso y número de visitas en cada servicio, país, idioma, tipo de dispositivo, historial de inicios de sesión, progreso y mejores resultados en los juegos. Sirven para mantener tu sesión, para que continúes tus partidas y para que el operador vea cómo se usan los servicios. Aquí no guardamos tu nombre, tu correo ni tu dirección IP.</li>
+        <li><strong>Datos de juego sin nombre:</strong> cuando juegas, incluso sin iniciar sesión, registramos visitas, tiempo de juego, victorias, derrotas y finales, país, idioma y tipo de dispositivo con un número aleatorio. No se vincula a tu cuenta y no lo recogemos si tu navegador pide no ser rastreado.</li>
+        <li><strong>Dónde y durante cuánto tiempo:</strong> los datos se envían por la red a servidores de Cloudflare, Inc. (Estados Unidos) y pueden tratarse en otros países donde Cloudflare tiene centros de datos. El historial de inicios de sesión se borra a los 90 días. Los registros de uso diario y los datos de juego de quienes no vuelven en un año se borran al cabo de un año. El resto se conserva hasta que elimines tu cuenta.</li>
+        <li><strong>Cookie de sesión:</strong> una cookie mantiene tu sesión entre servicios durante un máximo de 180 días. No se usa para publicidad ni seguimiento.</li>
+        <li><strong>Eliminación:</strong> al eliminar tu cuenta en Mi página también se borran los registros de la cuenta y las partidas guardadas de todos los servicios.</li>
+      </ul>
+      <h3>Red Sand</h3>
+      <p><strong>Si inicias sesión con Google</strong><br />Solo guardamos el progreso de tu partida, para que puedas continuar en otro dispositivo. Se identifica con un número que no permite saber cuál es tu cuenta y se conserva hasta que lo borres.</p>
+      <p><strong>Para mejorar el juego</strong><br />Consultamos datos de juego sin nombre: visitas, tiempo de juego, progreso y finales, país, idioma y tipo de dispositivo. Se borran tras un año sin visitas. Si tu navegador pide no ser rastreado, no los recogemos.</p>
+      <p><strong>Para borrar</strong><br />Con la sesión iniciada, pulsa dos veces «Borrar datos guardados» en Ajustes. Se borran los datos del servidor y de ese dispositivo. Sin sesión, borra los datos de este sitio en tu navegador.</p>
+      <h3>Normandy D-Day</h3>
+      <p>Puedes jugar sin iniciar sesión. Si la inicias, se guarda tu mejor tiempo con cada nación para que lo tengas en otros dispositivos. Los datos de juego sin nombre se recogen como se explica arriba en «Cuenta única y juegos». Los ajustes se guardan solo en tu dispositivo y desaparecen al borrar los datos de este sitio en el navegador.</p>
+      <h3>Servicios que utilizamos</h3>
+      <p><a href="https://policies.google.com/privacy?hl=es">Google</a> (inicio de sesión), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (entrega y almacenamiento), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (archivos del juego). Pueden tratar datos de conexión, como tu dirección IP, y estar fuera de tu país.</p>
+
+      <h2>10. Menores</h2>
       <p>El Servicio no está dirigido a menores de 14 años y no recogemos sus datos personales a sabiendas.</p>
 
-      <h2>10. Contacto</h2>
+      <h2>11. Contacto</h2>
       <p>Responsable de privacidad: operador de Recordish<br />
         Correo: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
 
-      <h2>11. Cambios en esta política</h2>
+      <h2>12. Cambios en esta política</h2>
       <p>Si esta política cambia, lo anunciaremos en esta página al menos 7 días antes de que entre en vigor.</p>
     </article>
   </main>

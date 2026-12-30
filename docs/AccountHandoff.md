@@ -17,7 +17,7 @@
 1. `tools/id/worker.js`의 `SVC`에 한 줄 넣고 Worker를 다시 올린다. 주소는 `*.recordish.com`이어야 쿠키가 통한다
 2. 서비스 화면에 `<script src="https://recordish.com/sso.js"></script>`를 넣고 `RecordishID`를 쓴다. 저장은 `load`·`save`(8KB까지), 플레이 기록은 `hit`
 3. `src/services/ssoService.js`의 `SERVICES`와 `src/admin/labels.js`에 이름과 색, `src/admin/AdminApp.jsx`의 `MENU`에 메뉴를 넣는다. 게임이면 `servicePages.jsx`의 Normandy 화면을 본뜬다
-4. 개인정보처리방침 10개 언어의 `#games` 항목에 이름을 넣는다. 모으는 것이 늘면 그것도 적는다
+4. 개인정보처리방침 12개 언어 9항(`#games`)에 이름을 넣는다. 모으는 것이 늘면 그것도 적는다
 
 ## 서버
 

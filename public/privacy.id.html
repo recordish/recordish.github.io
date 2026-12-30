@@ -7,14 +7,25 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Kebijakan Privasi · Recordish</title>
   <script>
-    // 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다. ?original은 번역본에서 한국어 원문을 볼 때만
+    // 레코디시와 게임(Red Sand, 노르망디)이 함께 쓰는 문서. 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다
+    // 게임은 주소가 달라 고른 언어를 ?lang= 으로, 돌아갈 곳을 &from= 으로 넘긴다. ?original은 번역본에서 한국어 원문을 볼 때만
     (function () {
-      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], lang = null
-      if (!m || /[?&]original\b/.test(location.search)) return
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['en', 'es', 'fr', 'pt', 'id', 'de', 'ja', 'vi', 'ko', 'th', 'it', 'sv'], lang = null, s = location.search
+      if (!m || /[?&]original\b/.test(s)) return
       function known(c) { return all.indexOf(c) >= 0 }
-      try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      var q = (s.match(/[?&]lang=([a-z]{2})(?:&|$)/) || [])[1], from = (s.match(/[?&]from=(redsand|normandy)(?:&|$)/) || [])[1]
+      if (known(q)) lang = q
+      else try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
       if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
-      if (lang !== (m[3] || 'ko')) location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + location.hash)
+      if (lang !== (m[3] || 'ko')) return location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + s + location.hash)
+      if (known(q) || from) document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="/privacy"], a[href^="/terms"]').forEach(function (a) {
+          var h = a.getAttribute('href').split('#')
+          if (h[0].indexOf('?') < 0) a.setAttribute('href', h[0] + s + (h[1] ? '#' + h[1] : ''))
+        })
+        var b = document.querySelector('.back')
+        if (from) { b.href = 'https://' + from + '.recordish.com/'; b.textContent = '← ' + (from === 'redsand' ? 'Red Sand' : 'Normandy D-Day') }
+      })
     })()
   </script>
   <style>
@@ -29,6 +40,7 @@
     article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
     h1 { font-size: 22px; margin: 0 0 4px; }
     h2 { font-size: 17px; margin: 28px 0 8px; }
+    h3 { font-size: 15px; margin: 18px 0 4px; }
     p, li { font-size: 15px; }
     .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
@@ -44,9 +56,9 @@
     <a class="back" href="/">← Kembali ke Recordish</a> · <a class="back" href="/terms.id.html">Ketentuan Layanan</a>
     <article>
       <h1>Kebijakan Privasi</h1>
-      <p class="meta">Berlaku sejak: 7 Januari 2027 (versi sebelumnya: 13 November 2026)<br />Terjemahan ini disediakan sebagai referensi. Jika berbeda dari <a href="/privacy.html?original" lang="ko">versi asli bahasa Korea</a>, versi bahasa Korea yang berlaku.</p>
+      <p class="meta">Berlaku sejak: 7 Januari 2027 (versi sebelumnya: 3 Januari 2027)<br />Terjemahan ini disediakan sebagai referensi. Jika berbeda dari <a href="/privacy.html?original" lang="ko">versi asli bahasa Korea</a>, versi bahasa Korea yang berlaku.</p>
 
-      <p>Recordish ("Layanan") menghargai informasi pribadi Anda dan hanya memproses informasi yang diperlukan untuk menyediakan Layanan. Kebijakan ini berlaku untuk situs web (https://recordish.com) dan aplikasi Android (com.recordish.app).</p>
+      <p>Recordish ("Layanan") menghargai informasi pribadi Anda dan hanya memproses informasi yang diperlukan untuk menyediakan Layanan. Kebijakan ini berlaku untuk situs web (https://recordish.com) dan aplikasi Android (com.recordish.app). Kebijakan ini juga mencakup permainan Red Sand (redsand.recordish.com) dan Normandy D-Day (normandy.recordish.com). Bagian 1 sampai 8 membahas catatan Recordish, bagian 9 membahas permainan, dan bagian 10 sampai 12 berlaku untuk semuanya.</p>
 
       <h2>1. Informasi yang kami proses</h2>
       <table>
@@ -60,16 +72,6 @@
         <tr><td>Log akses</td><td>Alamat IP, informasi browser dan perangkat (user agent)</td><td>Dicatat otomatis untuk keamanan oleh GitHub (hosting situs web) dan Google Firebase (proses masuk) saat Anda mengunjungi situs web atau masuk</td></tr>
       </table>
       <p>Kami tidak menggunakan alat iklan atau analitik, dan tidak mengakses informasi perangkat seperti lokasi, kontak, atau foto.</p>
-
-      <h2 id="games">Satu akun dan game</h2>
-      <p>Cukup daftar sekali, lalu gunakan akun yang sama untuk Recordish, game kami (Red Sand, Normandy D-Day), dan layanan yang kami tambahkan nanti. Masuk atau keluar di satu tempat berlaku di semua layanan.</p>
-      <ul>
-        <li><strong>Catatan akun:</strong> nomor akun, layanan tempat pertama mendaftar, waktu penggunaan pertama dan terakhir serta jumlah kunjungan di tiap layanan, negara, bahasa, jenis perangkat, riwayat masuk, kemajuan game, dan skor terbaik. Catatan ini dipakai agar Anda tetap masuk, dapat melanjutkan game, dan agar pengelola dapat melihat penggunaan layanan. Nama, email, dan alamat IP Anda tidak disimpan di sini.</li>
-        <li><strong>Catatan bermain tanpa nama:</strong> saat Anda bermain, meski tanpa masuk, kami mencatat kunjungan, waktu bermain, menang, kalah dan akhir cerita, negara, bahasa, serta jenis perangkat dengan nomor acak. Catatan ini tidak dihubungkan dengan akun Anda dan tidak dikumpulkan jika browser Anda meminta untuk tidak dilacak.</li>
-        <li><strong>Tempat dan lama penyimpanan:</strong> catatan dikirim melalui jaringan ke server Cloudflare, Inc. (Amerika Serikat) dan dapat diproses di negara lain tempat pusat data Cloudflare berada. Riwayat masuk dihapus setelah 90 hari. Catatan penggunaan harian dan catatan bermain orang yang tidak berkunjung selama setahun dihapus setelah satu tahun. Sisanya disimpan sampai Anda menghapus akun.</li>
-        <li><strong>Cookie masuk:</strong> cookie yang meneruskan status masuk antarlayanan disimpan paling lama 180 hari. Cookie ini tidak dipakai untuk iklan atau pelacakan.</li>
-        <li><strong>Penghapusan:</strong> menghapus akun di Halaman Saya juga menghapus catatan akun dan simpanan game di semua layanan.</li>
-      </ul>
 
       <h2>2. Tujuan penggunaan</h2>
       <ul>
@@ -123,14 +125,34 @@
       <h2>8. Penyimpanan browser</h2>
       <p>Kami menggunakan penyimpanan browser (aplikasi) agar Anda tetap masuk dan menyimpan file aplikasi di perangkat agar layar dimuat lebih cepat. Kami juga menyimpan salinan catatan pribadi Anda di perangkat ini agar dapat dibaca saat offline, dan catatan pribadi yang Anda tambahkan atau hapus saat offline disimpan di perangkat lalu diterapkan ke server saat Anda terhubung kembali. Data ini dihapus dari perangkat ini saat Anda keluar atau menghapus akun. Di perangkat yang dipakai bersama, keluarlah setelah selesai. Kami tidak menggunakan cookie untuk pelacakan atau iklan.</p>
 
-      <h2>9. Anak-anak</h2>
+      <h2 id="games">9. Permainan (Red Sand, Normandy)</h2>
+      <ul><li>Langsung main tanpa masuk.</li><li>Kami tidak menyimpan nama, email, atau alamat IP Anda di server permainan.</li><li>Tidak dipakai untuk iklan. Tidak dijual.</li></ul>
+      <h3>Satu akun dan game</h3>
+      <p>Cukup daftar sekali, lalu gunakan akun yang sama untuk Recordish, game kami (Red Sand, Normandy D-Day), dan layanan yang kami tambahkan nanti. Masuk atau keluar di satu tempat berlaku di semua layanan.</p>
+      <ul>
+        <li><strong>Catatan akun:</strong> nomor akun, layanan tempat pertama mendaftar, waktu penggunaan pertama dan terakhir serta jumlah kunjungan di tiap layanan, negara, bahasa, jenis perangkat, riwayat masuk, kemajuan game, dan skor terbaik. Catatan ini dipakai agar Anda tetap masuk, dapat melanjutkan game, dan agar pengelola dapat melihat penggunaan layanan. Nama, email, dan alamat IP Anda tidak disimpan di sini.</li>
+        <li><strong>Catatan bermain tanpa nama:</strong> saat Anda bermain, meski tanpa masuk, kami mencatat kunjungan, waktu bermain, menang, kalah dan akhir cerita, negara, bahasa, serta jenis perangkat dengan nomor acak. Catatan ini tidak dihubungkan dengan akun Anda dan tidak dikumpulkan jika browser Anda meminta untuk tidak dilacak.</li>
+        <li><strong>Tempat dan lama penyimpanan:</strong> catatan dikirim melalui jaringan ke server Cloudflare, Inc. (Amerika Serikat) dan dapat diproses di negara lain tempat pusat data Cloudflare berada. Riwayat masuk dihapus setelah 90 hari. Catatan penggunaan harian dan catatan bermain orang yang tidak berkunjung selama setahun dihapus setelah satu tahun. Sisanya disimpan sampai Anda menghapus akun.</li>
+        <li><strong>Cookie masuk:</strong> cookie yang meneruskan status masuk antarlayanan disimpan paling lama 180 hari. Cookie ini tidak dipakai untuk iklan atau pelacakan.</li>
+        <li><strong>Penghapusan:</strong> menghapus akun di Halaman Saya juga menghapus catatan akun dan simpanan game di semua layanan.</li>
+      </ul>
+      <h3>Red Sand</h3>
+      <p><strong>Jika Anda masuk dengan Google</strong><br />Kami hanya menyimpan progres permainan Anda agar bisa dilanjutkan di perangkat lain. Data itu dikenali dengan nomor yang tidak bisa dikembalikan menjadi akun Anda, dan disimpan sampai Anda menghapusnya.</p>
+      <p><strong>Untuk membuat permainan lebih baik</strong><br />Kami melihat catatan bermain tanpa nama: kunjungan, waktu bermain, progres, akhir cerita, negara, bahasa, dan jenis perangkat. Catatan dihapus setelah satu tahun tanpa kunjungan. Jika browser Anda meminta agar tidak dilacak, kami tidak mengumpulkannya.</p>
+      <p><strong>Untuk menghapus</strong><br />Jika sudah masuk: ketuk “Hapus data tersimpan” dua kali di Pengaturan. Data di server dan di perangkat itu akan dihapus. Jika tidak masuk: hapus data situs ini di browser Anda.</p>
+      <h3>Normandy D-Day</h3>
+      <p>Anda bisa bermain tanpa masuk. Jika masuk, waktu terbaik Anda untuk setiap negara disimpan agar tersedia di perangkat lain. Catatan bermain tanpa nama dikumpulkan seperti dijelaskan di atas pada “Satu akun dan game”. Pengaturan hanya disimpan di perangkat Anda dan hilang saat Anda menghapus data situs ini di browser.</p>
+      <h3>Layanan yang kami gunakan</h3>
+      <p><a href="https://policies.google.com/privacy?hl=id">Google</a> (masuk), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (pengiriman dan penyimpanan), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (berkas permainan). Layanan ini dapat memproses informasi koneksi seperti alamat IP Anda, dan mungkin berada di luar negara Anda.</p>
+
+      <h2>10. Anak-anak</h2>
       <p>Layanan ini tidak ditujukan untuk anak di bawah 14 tahun, dan kami tidak dengan sengaja mengumpulkan informasi pribadi mereka.</p>
 
-      <h2>10. Kontak</h2>
+      <h2>11. Kontak</h2>
       <p>Penanggung jawab privasi: Pengelola Recordish<br />
         Email: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
 
-      <h2>11. Perubahan kebijakan ini</h2>
+      <h2>12. Perubahan kebijakan ini</h2>
       <p>Jika kebijakan ini berubah, kami akan mengumumkannya di halaman ini setidaknya 7 hari sebelum berlaku.</p>
     </article>
   </main>
