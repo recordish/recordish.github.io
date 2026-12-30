@@ -34,7 +34,7 @@ function saved(d){const R=[[1,1],[2,5],[6,10],[11,15],[16,20],[21,1e9]],sum=(a,b
  <section><h2>본 결말</h2>${Object.keys(END).map(k=>bar(END[k],d.ends[k]||0,d.players)).join('')}<p class="s">로그인한 사람 가운데 그 결말을 본 비율입니다.</p></section>
  <section><h2>최근 저장</h2>${d.recent.length?'<ul>'+d.recent.map(r=>`<li><span>${when(+r.at)}</span><span class="s">${r.sol?'SOL '+n(r.sol):'진행 중인 판 없음'} · 결말 ${n(r.ends)}개</span></li>`).join('')+'</ul>':'<p class="s">저장한 기록이 없습니다.</p>'}</section>${d.more?'<p class="s">기록이 많아 앞의 2만 명만 셌습니다.</p>':''}`}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),mins=x=>{const m=Math.round(x/60);return x>0&&m<1?'1분 미만':m<60?m+'분':Math.floor(m/60)+'시간 '+m%60+'분'};
-const LN={en:'영어',ko:'한국어',ja:'일본어',es:'스페인어'},DV={phone:'휴대폰',tablet:'태블릿',pc:'PC'},OS={android:'안드로이드',ios:'아이폰·아이패드',windows:'윈도우',mac:'맥',linux:'리눅스',other:'기타'};
+const LN={en:'영어',ko:'한국어',ja:'일본어',es:'스페인어',pt:'포르투갈어',id:'인도네시아어',de:'독일어',it:'이탈리아어',th:'태국어',sv:'스웨덴어'},DV={phone:'휴대폰',tablet:'태블릿',pc:'PC'},OS={android:'안드로이드',ios:'아이폰·아이패드',windows:'윈도우',mac:'맥',linux:'리눅스',other:'기타'};
 let RN;try{RN=new Intl.DisplayNames('ko',{type:'region'})}catch(e){}const land=c=>{try{return c?RN.of(c):'모름'}catch(e){return c}};
 const day=d=>{const[,m,a]=d.split('-');return +m+'월 '+ +a+'일'};
 function every(d){const t=d.tot,h=d.days.find(x=>x.day===d.today)||{},all=t.players,mx=Math.max(1,...d.days.map(x=>x.people)),qs=d.quit.reduce((s,x)=>s+x.n,0),sec=(h2,a,f,all)=>`<section><h2>${h2}</h2>${a.length?a.map(x=>bar(esc(f(x.k)),x.n,all)).join(''):'<p class="s">아직 없습니다.</p>'}</section>`;
