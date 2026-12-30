@@ -405,14 +405,25 @@ const MH = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .88, met
 { const f0 = MH.onBeforeCompile; MH.onBeforeCompile = q => { f0(q); q.uniforms.hm = { value: HMAP }; q.uniforms.sl = { value: SKLUT }
   q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fu;varying vec3 vB,vF,vN0,vN1,vN2;varying float vI;').replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nmat3 bm=normalMatrix*mat3(skinMatrix);vN0=bm[0];vN1=bm[1];vN2=bm[2];\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
 vB=position;vF=fu;vI=fract(length(modelMatrix[0].xyz)*137.7);
-if(fu.z>.5&&fu.z<1.5){vec4 k=fract(vI*vec4(7.13,13.7,29.3,51.1))*2.-1.;vec3 p=transformed;float fr=smoothstep(.0,-.06,p.z);
-p.x*=1.+k.x*.075*smoothstep(1.6,1.53,p.y)+k.y*.03;p.y+=(p.y-1.62)*(k.z*.05*smoothstep(1.62,1.5,p.y));
-float ns=exp(-pow(p.x/.017,2.))*smoothstep(1.57,1.585,p.y)*smoothstep(1.64,1.6,p.y)*fr;p.z-=ns*k.w*.0045;p.x*=1.+ns*k.y*.16;p.z-=k.z*.003*exp(-pow((p.y-1.505)*60.,2.))*fr;p.z-=k.x*.0025*exp(-pow((p.y-1.643)*70.,2.))*fr;transformed=p;}`)
+vec4 k=fract(vI*vec4(7.13,13.7,29.3,51.1))*2.-1.,k2=fract(vI*vec4(71.9,97.3,37.7,19.1))*2.-1.;float bd=k2.w;bd=sign(bd)*pow(abs(bd),.65);{vec3 p=transformed;
+if(fu.z>.5&&fu.z<1.5||fu.z>3.5){ // 얼굴형: 폭, 턱, 볼살, 코, 이마, 입술, 귀
+float fr=smoothstep(.0,-.06,p.z),nk=smoothstep(1.515,1.485,p.y);p.x*=1.+(k.y*.06+bd*.04)*(1.-nk);p.x*=1.+(.05+k.x*.14+bd*.05)*smoothstep(1.6,1.53,p.y)*(1.-nk);
+float ck=exp(-pow(length(vec2(abs(p.x)-.047,p.y-1.562))*30.,2.));p.x+=sign(p.x)*ck*(bd*.6+k2.x*.4)*.0095;p.z-=ck*fr*(bd*.6+k2.x*.4)*.003;
+p.y+=(p.y-1.62)*k.z*.12*smoothstep(1.625,1.5,p.y)*(1.-nk);p.z-=(k2.y*.008)*exp(-pow((p.y-1.506)*48.,2.))*fr;
+float nm=smoothstep(1.565,1.582,p.y)*smoothstep(1.652,1.61,p.y)*fr,ns=exp(-pow(p.x/.018,2.))*nm;p.z-=ns*k.w*.0105;p.x*=1.+exp(-pow(p.x/.024,2.))*smoothstep(1.565,1.578,p.y)*smoothstep(1.615,1.592,p.y)*fr*k2.z*.42;p.y-=ns*max(k.w,0.)*.005;p.z-=exp(-pow(p.x/.009,2.))*exp(-pow((p.y-1.613)*75.,2.))*fr*max(k2.x,0.)*.006;
+p.z-=k.x*.005*exp(-pow((p.y-1.644)*62.,2.))*fr;p.y+=(p.y-1.5535)*exp(-pow((p.y-1.5535)*85.,2.))*k2.y*.55*fr*step(abs(p.x),.03);p.x+=sign(p.x)*smoothstep(.068,.082,abs(p.x))*k.y*.006;p.xz*=1.+bd*.14*nk;transformed=p;}
+#ifdef USE_SKINNING
+else if(fu.z<.5||fu.z>1.5&&fu.z<2.5){ // 체형: 마른 몸 ~ 다부진 몸, 어깨 폭, 배
+float wT=0.,wL=0.,wA=0.;for(int i=0;i<2;i++){float b=i==0?skinIndex.x:skinIndex.y,w=i==0?skinWeight.x:skinWeight.y;if(b<1.5)wT+=w;else if(b>2.5&&b<3.5)wA+=w;else if(b>3.5)wL+=w;}
+float sh=k2.z*.05*smoothstep(1.15,1.36,p.y);vec3 q=p;q.x*=1.+bd*.19+sh;q.z*=1.+bd*.25;q.z-=max(bd,0.)*.065*exp(-pow((p.y-1.09)*6.5,2.))*smoothstep(.05,-.08,p.z);p=mix(p,q,wT);
+float cx=sign(p.x)*.095,tl=smoothstep(.05,.3,p.y);q=p;q.x=cx*(1.+bd*.1)+(p.x-cx)*(1.+bd*.26*tl);q.z*=1.+bd*.24*tl;p=mix(p,q,wL);if(fu.z<.5)p+=normal*bd*.014*wA;transformed=p;}
+#endif
+}`)
   q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB,vF,vN0,vN1,vN2;varying float vI;uniform sampler2D hm,sl;float gSk=0.,gCv=.3,gOil=0.;').replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>' + BUMP)
   .replace('#include <lights_physical_pars_fragment>', T3.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color;\nvec3 gLt=texture2D(sl,vec2(dot(geometry.normal,directLight.direction)*.5+.5,gCv)).rgb;gLt*=gLt;').replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *', 'if(gSk>.5){reflectedLight.directSpecular+=irradiance*gOil*BRDF_Specular_GGX(directLight,geometry.viewDir,geometry.normal,vec3(.028),.3);irradiance=gLt*directLight.color;\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nirradiance*=PI;\n#endif\n}\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *'))
   .replace('#include <color_fragment>', `#include <color_fragment>
 float gh=0.,gr=0.,gAO=1.,gD=length(vViewPosition),gf=1.-smoothstep(2.,14.,gD);bool hd=vF.z>.5&&vF.z<1.5;vec4 hN=texture2D(hm,vF.xy);{vec3 c=diffuseColor.rgb;bool sk=vF.z>.5&&vF.z<2.5;vec2 nb=hd?vec2(atan(vB.x,-vB.z)*.075,vB.y)*11.:vec2(vB.x+vB.z*.31,vB.y);float n1=gN(nb*9.),n2=gN(nb*60.),n3=gN(nb*420.);
-if(sk){gSk=1.;gOil=.1;gr=-.1;vec3 tone=mix(vec3(.42,.235,.15),vec3(.62,.395,.285),fract(vI*3.7));c=tone*(.975+.05*n1)*(.985+.03*n3*gf);
+if(sk){gSk=1.;gOil=.1;gr=-.1;float tk=fract(vI*3.7);vec3 tone=tk<.16?vec3(.3,.165,.095):tk<.45?mix(vec3(.4,.235,.14),vec3(.5,.3,.195),(tk-.16)/.29):mix(vec3(.53,.325,.22),vec3(.63,.425,.32),(tk-.45)/.55);c=tone*(.975+.05*n1)*(.985+.03*n3*gf);
 if(hd){gAO=hN.a;float x=abs(vB.x),y=vB.y,F=-vB.z;gCv=mix(.12,.75,smoothstep(.0,.03,abs(F-.1)<.02?.03:.0)+.5*smoothstep(.035,.07,x)*smoothstep(1.57,1.6,y)*step(F,.02));
 float front=smoothstep(.02,.055,F);
 // 피가 도는 곳: 볼, 코끝, 귀. 이마는 누렇고 턱은 푸르다
@@ -420,11 +431,15 @@ float bl=exp(-pow(length(vec2(x-.041,y-1.588))*42.,2.))*front+.9*exp(-pow(length
 vec2 e=vec2(x-.0315,y-1.6225+(x-.0315)*.06);c=mix(c,c*vec3(.84,.72,.72),front*exp(-pow(length(e*vec2(1.,1.35)+vec2(0.,.004))*48.,2.))*.5);
 float bd=smoothstep(1.578,1.556,y+abs(x-.03)*.15)*smoothstep(-.012,.012,F)+exp(-pow((y-1.5685)*110.,2.))*smoothstep(.026,.018,x)*front;bd*=.3+.7*fract(vI*11.3);float st=gN(vF.xy*vec2(1500.,900.));c=mix(c,mix(c*vec3(.56,.58,.62),vec3(.05,.036,.028),smoothstep(.66,.95,st)*gf*.6),bd*.42);
 float lid=.0047*(1.-pow(abs(e.x)/.0148,2.));float ew=front*step(abs(e.x),.0148)*smoothstep(lid+.0005,lid-.0006,abs(e.y));
-vec2 ir=vec2(vB.x>0.?e.x:-e.x,e.y-.0006)+vec2(sin(vI*90.)*.0014,0.);float dI=length(ir);vec3 ic=fract(vI*5.3)<.45?vec3(.07,.13,.17):fract(vI*5.3)<.7?vec3(.09,.11,.06):vec3(.085,.04,.018);ic*=.55+1.1*gN(vec2(atan(ir.y,ir.x)*7.,dI*300.))*smoothstep(.001,.005,dI);
+vec2 ir=vec2(vB.x>0.?e.x:-e.x,e.y-.0006)+vec2(sin(vI*90.)*.0014,0.);float dI=length(ir);float ik=fract(vI*83.9+.37);vec3 ic=tk<.3||ik<.4?vec3(.075,.034,.015):ik<.62?vec3(.1,.115,.055):ik<.82?vec3(.07,.13,.17):vec3(.12,.135,.14);ic*=.55+1.1*gN(vec2(atan(ir.y,ir.x)*7.,dI*300.))*smoothstep(.001,.005,dI);
 vec3 ey=mix(vec3(.44,.4,.36),vec3(.4,.24,.2),smoothstep(.007,.0145,abs(e.x))*.7);ey=mix(ey,ic,smoothstep(.0061,.0054,dI));ey*=mix(1.,.25,smoothstep(.0012,.0,abs(dI-.0058)));ey=mix(ey,vec3(.003),smoothstep(.0027,.0021,dI));ey*=.35+.65*smoothstep(-.0004,.0032,lid-e.y);c=mix(c,ey,ew);gr=mix(gr,-.82,ew);gSk=mix(1.,0.,step(.5,ew));gAO=mix(gAO,max(gAO,.8),ew);
 c*=1.-.78*front*step(abs(e.x),.0162)*smoothstep(.0013,.0003,abs(e.y-lid-.0004));c=mix(c,vec3(.36,.17,.14),front*step(abs(e.x),.0145)*smoothstep(.0011,.0003,abs(e.y+lid+.0005))*.6);
-float by=y-1.6418-.0032*cos((x-.036)*62.)+.001*sin(vI*50.),hs=gN(vec2(x*520.-y*300.,y*900.));float bw=front*smoothstep(.0044,.0012,abs(by)*(1.+max(0.,x-.04)*60.))*smoothstep(.0115,.0165,x)*smoothstep(.055,.046,x);vec3 hr=mix(vec3(.014,.009,.006),vec3(.075,.043,.02),fract(vI*17.9));c=mix(c,hr*(.6+.8*hs),bw*(.7+.3*hs));
+float bt=fract(vI*41.7);float by=y-1.6418-.0032*cos((x-.036)*62.)+.001*sin(vI*50.),hs=gN(vec2(x*520.-y*300.,y*900.));float bw=front*smoothstep(.0036+.003*bt,.0012,abs(by+(x-.034)*(bt-.5)*.22)*(1.+max(0.,x-.04)*60.))*smoothstep(.0115,.0165,x)*smoothstep(.055,.046,x);float hk=fract(vI*17.9),ag=smoothstep(.55,.95,fract(vI*23.3));vec3 hr=hk<.3||tk<.2?vec3(.009,.007,.006):hk<.62?vec3(.035,.019,.01):hk<.8?vec3(.07,.038,.017):hk<.93?vec3(.2,.13,.055):vec3(.13,.042,.013);hr=mix(hr,vec3(.12,.115,.11),ag*.45);c=mix(c,hr*(.6+.8*hs),bw*(.7+.3*hs));
 float my=1.5538,mw=.0238;float lp=front*smoothstep(mw,mw-.006,x)*smoothstep(.0078-.004*smoothstep(.004,.02,x),.0045-.003*smoothstep(.004,.02,x),abs(y-my+.0006));c=mix(c,c*vec3(.92,.6,.58)*vec3(1.02,.98,.98),lp*.8);gr=mix(gr,-.42,lp);c*=1.-.7*front*smoothstep(mw+.001,mw-.003,x)*smoothstep(.0011,.0003,abs(y-my));
+// 나이 든 얼굴의 옅은 주름, 주근깨, 콧수염
+float wr=smoothstep(.0018,.0002,abs(abs(y-1.6625)-.0045-.001*cos(x*60.)))*smoothstep(.045,.025,x)+smoothstep(.0028,.0002,abs(x-.0235-(1.578-y)*.42))*smoothstep(1.546,1.556,y)*smoothstep(1.584,1.574,y)*1.3+smoothstep(.0009,.0002,abs(abs(e.y)-(e.x-.0165)*.55))*smoothstep(.0165,.018,e.x)*smoothstep(.028,.022,e.x);c*=1.-.17*ag*min(wr,1.)*front;
+float fk=step(.72,fract(vI*31.9))*step(.5,tk);c=mix(c,c*vec3(.72,.55,.45),fk*smoothstep(.7,.8,gN(vF.xy*620.))*exp(-pow(length(vec2(x-.022,y-1.6))*30.,2.))*front*.8);
+float mu=step(.86,fract(vI*67.9+.21))*front*smoothstep(.0315,.027,x)*smoothstep(1.5572-x*.09,1.5588-x*.09,y)*smoothstep(1.5682-x*.2,1.5664-x*.2,y)*(1.-.5*smoothstep(.003,.0,x));float ms=gN(vec2(x*700.+y*260.,y*160.));c=mix(c,hr*(.55+.9*ms),mu*(.8+.2*ms));gr=mix(gr,0.,mu);
 c=mix(c,vec3(.02,.008,.006),front*smoothstep(.0034,.0016,length(vec2(x-.0056,(y-1.5768)*1.15)))*.85);
 gOil+=.14*front*(exp(-pow(x*60.,2.))*smoothstep(1.57,1.6,y)+smoothstep(1.645,1.665,y));
 // 머리카락: 옆과 뒤를 짧게 깎은 모양
@@ -443,8 +458,8 @@ const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는
     for (let i = 0; i < 4; i++) { const w = [.0088, .0092, .0088, .0076][i], z = -.421 - i * .0195, y = -.272 - i * .019; fg([[.07, 1.246, z], [.098, 1.2385, z - .003], [.126, 1.249, z - .005], [.1305, 1.273, z - .005], [.122, 1.291, z - .003]], w); fg([[.146, 1.243, y], [.12, 1.24, y - .002], [.093, 1.25, y - .004], [.0875, 1.272, y - .004], [.095, 1.289, y - .002]], w) }
     fg([[.055, 1.25, -.415], [.066, 1.265, -.44], [.0725, 1.286, -.466], [.076, 1.298, -.486]], .0098); fg([[.148, 1.25, -.262], [.153, 1.281, -.276], [.141, 1.307, -.294], [.118, 1.3165, -.308]], .0098) }
   const A = [.15, 1.3, -.02], B = [.02, 1.3, -1.12], g = (t, y, a, h, k) => [lerp(A[0], B[0], t), 1.285 + y, lerp(A[2], B[2], t), a, h, k, 3]
-  b.loft([g(0, -.035, .02, .062, '#2b2c2b'), g(.015, -.035, .022, .064, wood), g(.14, -.018, .021, .045, wood), g(.22, -.004, .017, .026, wood), g(.26, 0, .023, .034, wood), g(.42, 0, .024, .034, wood), g(.7, .004, .019, .025, wood), g(.76, .006, .018, .022, '#2b2c2b'), g(.77, .012, .009, .009, '#262726'), g(1, .012, .008, .008, '#262726')], { n: .5, flat: 1 })
-  b.loft([g(.27, .034, .012, .013, '#2b2c2b'), g(.44, .034, .012, .013, '#2b2c2b')], { n: .4, flat: 1 })
+  b.loft([g(0, -.035, .02, .062, '#2b2c2b'), g(.015, -.035, .022, .064, wood), g(.14, -.018, .021, .045, wood), g(.22, -.004, .017, .026, wood), g(.26, 0, .023, .034, wood), g(.42, 0, .024, .034, wood), g(.7, .004, .019, .025, wood), g(.76, .006, .018, .022, '#2b2c2b'), g(.77, .012, .009, .009, '#262726'), g(1, .012, .008, .008, '#262726')], { n: .5, flat: 1, k: 3 })
+  b.loft([g(.27, .034, .012, .013, '#2b2c2b'), g(.44, .034, .012, .013, '#2b2c2b')], { n: .4, flat: 1, k: 3 })
 }
 const soldier = (k, n) => {
   const [c, d, h, gt] = UN[k], en = k === 'DE', b = new Body(n), hi = n > 9, web = en ? '#26261f' : '#7f7650', bt = en ? '#211e19' : '#38281b'
@@ -457,7 +472,7 @@ const soldier = (k, n) => {
   const cap = k === 'FR', hair = '#4a3626'
   b.head(...(n > 9 ? n < 12 ? [26, 30] : LOW ? [40, 44] : [56, 60] : n > 5 ? [18, 20] : [8, 8]), k === 'FR')
   if (hi) {
-    if (!cap) for (const x of [-1, 1]) { const Y = [[1.665, .026], [1.62, .031], [1.58, .036], [1.55, .042], [1.525, .052], [1.507, .064]], o = Y.map(([y, f]) => { let w = .1; for (let i = 0; i < 40; i++) w -= headF(w, y, f) * .8; return [x * (w + .0015), y, -f, .0022, .0068, '#3a2f22', 2] }); b.loft([...o, [x * .008, 1.4915, -.0725, .003, .0068, '#3a2f22', 2], [-x * .006, 1.4908, -.073, .003, .0068, '#3a2f22', 2]], { ref: V(1, 0, .4), n: .4, flat: 1 }) } }
+    if (!cap) for (const x of [-1, 1]) { const Y = [[1.665, .026], [1.62, .031], [1.58, .036], [1.55, .042], [1.525, .052], [1.507, .064]], o = Y.map(([y, f]) => { let w = .1; for (let i = 0; i < 40; i++) w -= headF(w, y, f) * .8; return [x * (w + .0015), y, -f, .0022, .0068, '#3a2f22', 2] }); b.loft([...o, [x * .008, 1.4915, -.0725, .003, .0068, '#3a2f22', 2], [-x * .006, 1.4908, -.073, .003, .0068, '#3a2f22', 2]], { ref: V(1, 0, .4), n: .4, flat: 1, k: 4 }) } }
   // 철모와 베레
   const hd = dk(h, .55), H2 = (R, f) => b.loft(R.map(r => [0, r[0], r[3] || .004, r[1], r[2], r[4] || h, 2]), { dir: V(0, 1, 0), n: hi ? 2 : 1.3, flat: 1, f })
   if (cap) { H2([[1.672, .078, .1, .004, '#1d261e'], [1.676, .081, .103, .004, '#1d261e'], [1.692, .081, .103, .004, '#1d261e'], [1.695, .094, .112, .004], [1.702, .107, .122, .005], [1.714, .115, .13, .006], [1.729, .116, .13, .007], [1.743, .104, .117, .008], [1.754, .08, .092, .008], [1.76, .048, .058, .008], [1.763, .016, .02, .008]], (t, r) => [1 + (r[1] > 1.695 ? cos(t) * .16 : 0), null, r[1] > 1.695 ? -cos(t) * .028 : 0]); if (hi) b.loft([[-.045, 1.706, -.1005, .012, .004, '#b9b08e', 2], [-.045, 1.731, -.1055, .012, .004, '#b9b08e', 2]], { dir: V(0, 1, 0), n: .4, flat: 1 }) }
@@ -491,7 +506,7 @@ const soldier = (k, n) => {
 const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 4), soldier(k, 10)])
 const man = k => {
   const g = new T3.Group(), [u, v, far, mid] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
-  JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.97 + (i * 37 % 7) * .01 + i * 1e-4)
+  JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.945 + (i * 37 % 11) * .0108 + i * 1.3e-4)
   return { g, m, J, u, v, far, mid, wr: 0, wc: 0, wa: 0, id: i }
 }
 const suit = (o, k) => { [o.u, o.v, o.far, o.mid] = gear(k); o.m.geometry = o.u }
