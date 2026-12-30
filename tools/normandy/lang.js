@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f ===
       await p.screenshot({ path: O + `nl_${l}_1.png`, timeout: 60000 })
       const over = () => p.evaluate(() => [...document.querySelectorAll('.m.on *, #mT.on button, .t, #act, #obj, #life, #ammo, #cov')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).display !== 'none' && (r.right > innerWidth + 1 || r.left < -1 || (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1)) }).map(e => e.id + ' ' + e.textContent.slice(0, 40)))
       ok(l + ' 첫 화면 안 넘침', !(await over()).length, await over())
-      await p.click('#tS'); ok(l + ' 설정 안 넘침', !(await over()).length, await over()); await p.click('#oX')
+      await p.click('#tS'); ok(l + ' 설정 안 넘침', !(await over()).length, await over()); await p.click('#kB'); ok(l + ' 단축키 안 넘침', await p.locator('#kL div').count() === 11 && !(await over()).length, await over()); await p.screenshot({ path: O + `nl_${l}_2.png`, timeout: 60000 }); await p.click('#kX'); await p.click('#oX')
       const near = await p.evaluate(() => { const r = [...document.querySelectorAll('#nl b')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect() }); return r.slice(1).map((x, i) => Math.round(x.left - r[i].right)) }); ok(l + ' 나라 이름이 안 붙음', near.every(v => v >= 4), near)
       await p.evaluate(() => document.querySelector('#nGB').click()); await p.waitForTimeout(1200)
       // 단추·행동 글 너비
