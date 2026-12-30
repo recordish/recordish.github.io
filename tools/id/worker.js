@@ -51,9 +51,43 @@ async function session(env, req) {
   const h = await sha(t), s = await env.DB.prepare('SELECT s.uid,s.last,a.sub FROM sessions s JOIN accounts a ON a.uid=s.uid WHERE s.h=? AND s.exp>?').bind(h, Date.now()).first();
   return s && { ...s, h, t };
 }
+// ---------- 회원 활동 기록 (관리자 페이지의 '활동 기록') ----------
+// 방침 9항에 알린 날(ACT_FROM)부터만, 추적 거부(Sec-GPC·DNT)를 켠 브라우저는 빼고 쌓는다. 메모 내용·이름·IP는 받지 않는다. 90일 뒤 지운다
+const ACT_FROM = Date.parse('2027-01-07T00:00:00+09:00');
+const REASON = ['spam', 'abuse', 'sexual', 'privacy', 'other'], ID = /^[\w-]{1,64}$/, END = /^[a-z0-9]{1,12}$/;
+// 화면이 보내는 활동. 여기 없는 이름과 값은 버린다. 로그인·접속·게임 저장은 서버가 직접 적는다
+const ACTS = {
+  recordish: { view: { k: ['mine', 'feed', 'public', 'account'] }, more: {}, reveal: {}, copy: {}, memo_add: {}, memo_edit: {}, memo_pub: {}, memo_priv: {}, memo_del: {}, limit: { k: ['pubs', 'chars'] }, name: { k: ['set', 'reset'] }, lang: { k: ['auto', ...LANG] }, terms: {}, report: { k: REASON }, block: {}, unblock: {} },
+  redsand: { sol: {}, clear: {} },
+};
+const actOn = (env, req) => Date.now() >= (env.ACT_FROM ?? ACT_FROM) && req.headers.get('sec-gpc') !== '1' && req.headers.get('dnt') !== '1';
+function detail(o, rule) {
+  const d = {}; if (!o || typeof o !== 'object') return d;
+  if (rule.k && rule.k.includes(o.k)) d.k = o.k;
+  if (o.pub !== undefined) d.pub = o.pub ? 1 : 0;
+  for (const f of ['n', 'was']) if (Number.isFinite(o[f])) d[f] = int(o[f], 0, 1e5);
+  if (typeof o.id === 'string' && ID.test(o.id) && d.pub !== 0) d.id = o.id; // 비공개 메모의 번호는 남기지 않는다
+  if (Array.isArray(o.ends)) d.ends = o.ends.filter(e => typeof e === 'string' && END.test(e)).slice(0, 7);
+  return d;
+}
+// 지운 계정에는 늦게 도착한 기록이 남지 않는다
+const act = (env, req, uid, svc, name, d = {}, o = {}, at = Date.now()) => env.DB.prepare('INSERT INTO events(at,uid,svc,act,d,country,lang,dev,os) SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9 WHERE EXISTS(SELECT 1 FROM accounts WHERE uid=?2)')
+  .bind(at, uid, svc, name, Object.keys(d).length ? JSON.stringify(d) : '', country(req), pick(o.lang, LANG), pick(o.dev, DEV), pick(o.os, OS));
+async function acts(env, req, svc, d) {
+  if (!ACTS[svc]) throw new Stop(404, 'none');
+  if (!actOn(env, req)) return { off: true };
+  const uid = svc === 'recordish' ? (await firebase(d.idToken))?.sub : (await session(env, req))?.uid; if (!uid) throw new Stop(401, 'login');
+  const now = Date.now(), list = (Array.isArray(d.list) ? d.list : []).slice(0, 30).filter(e => e && Object.hasOwn(ACTS[svc], e.a));
+  if (!list.length) return { ok: true };
+  if ((await env.DB.prepare('SELECT COUNT(*) n FROM events WHERE uid=? AND at>?').bind(uid, now - 36e5).first()).n > 1000) return { ok: true }; // 한 사람이 표를 채우지 못하게
+  await env.DB.batch(list.map(e => act(env, req, uid, svc, e.a, detail(e.d, ACTS[svc][e.a]), d, now - int(e.ago, 0, 36e5))));
+  return { ok: true };
+}
+
 async function visit(env, uid, svc, d, req) {
   const now = Date.now();
   await env.DB.batch([
+    ...(actOn(env, req) ? [act(env, req, uid, svc, 'visit', {}, d, now)] : []),
     env.DB.prepare("UPDATE accounts SET last=?2,visits=visits+1,country=CASE WHEN ?3='' THEN country ELSE ?3 END,lang=CASE WHEN ?4='' THEN lang ELSE ?4 END,dev=CASE WHEN ?5='' THEN dev ELSE ?5 END,os=CASE WHEN ?6='' THEN os ELSE ?6 END WHERE uid=?1").bind(uid, now, country(req), pick(d.lang, LANG), pick(d.dev, DEV), pick(d.os, OS)),
     env.DB.prepare('INSERT INTO uses(uid,svc,first,last,visits) VALUES(?1,?2,?3,?3,1) ON CONFLICT(uid,svc) DO UPDATE SET last=?3,visits=visits+1').bind(uid, svc, now),
     env.DB.prepare('INSERT INTO days(day,uid,svc,visits) VALUES(?1,?2,?3,1) ON CONFLICT(day,uid,svc) DO UPDATE SET visits=visits+1').bind(kst(now), uid, svc)]);
@@ -73,6 +107,7 @@ async function link(env, req, d, put) {
   const known = await env.DB.prepare('SELECT 1 x FROM accounts WHERE uid=?').bind(c.sub).first();
   if (!same && !app) q.push(env.DB.prepare('INSERT INTO sessions(h,uid,created,last,exp) VALUES(?1,?2,?3,?3,?4)').bind(await sha(t), c.sub, now, now + KEEP));
   if (!same && (!app || !known)) q.push(env.DB.prepare('INSERT INTO logins(at,uid,svc,country,dev,os) VALUES(?,?,?,?,?,?)').bind(now, c.sub, svc, country(req), pick(d.dev, DEV), pick(d.os, OS)));
+  if (!same && (!app || !known) && actOn(env, req)) q.push(act(env, req, c.sub, svc, 'login', { k: known ? 'again' : 'new' }, d, now));
   if (old && !same) q.push(env.DB.prepare('DELETE FROM sessions WHERE h=?').bind(old.h));
   await env.DB.batch(q);
   if (d.visit) await visit(env, c.sub, 'recordish', d, req);
@@ -109,7 +144,7 @@ async function admin(req) {
 async function clean(env) {
   const now = Date.now();
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(now), env.DB.prepare('DELETE FROM logins WHERE at<?').bind(now - 90 * DAY), env.DB.prepare('DELETE FROM days WHERE day<?').bind(kst(now - 365 * DAY)),
+    env.DB.prepare('DELETE FROM sessions WHERE exp<?').bind(now), env.DB.prepare('DELETE FROM logins WHERE at<?').bind(now - 90 * DAY), env.DB.prepare('DELETE FROM events WHERE at<?').bind(now - 90 * DAY), env.DB.prepare('DELETE FROM days WHERE day<?').bind(kst(now - 365 * DAY)),
     env.DB.prepare('DELETE FROM players WHERE last<?').bind(now - 365 * DAY), env.DB.prepare('DELETE FROM pdays WHERE day<?').bind(kst(now - 365 * DAY))]);
 }
 async function overview(env) {
@@ -125,6 +160,16 @@ async function overview(env) {
     all('SELECT svc,COUNT(*) n,MAX(at) last FROM saves GROUP BY svc'),
     all('SELECT day,uid FROM days WHERE day>=? GROUP BY day,uid', kst(now - 34 * DAY))]);
   return { now, today: kst(now), services: Object.keys(SVC), accounts, uses, daily, dailyAll, logins, sessions: sessions[0], saves, lastUse };
+}
+// 활동 기록을 최신 것부터 한 쪽씩. next 를 before 로 다시 보내면 그다음(더 오래된) 쪽
+async function events(env, p) {
+  const n = 200, w = ['1=1'], b = [], [at, row] = (p.get('before') || '').split('.').map(Number), names = (p.get('act') || '').split(',').filter(a => /^[a-z_]{1,20}$/.test(a)).slice(0, 30);
+  if (at && row) { w.push('(at<? OR (at=? AND rowid<?))'); b.push(at, at, row); }
+  if (p.get('uid')) { w.push('uid=?'); b.push(p.get('uid')); }
+  if (SVC[p.get('svc')]) { w.push('svc=?'); b.push(p.get('svc')); }
+  if (names.length) { w.push(`act IN (${names.map(() => '?')})`); b.push(...names); }
+  const list = (await env.DB.prepare(`SELECT rowid id,at,uid,svc,act,d,country,lang,dev,os FROM events WHERE ${w.join(' AND ')} ORDER BY at DESC,rowid DESC LIMIT ${n + 1}`).bind(...b).all()).results, more = list.length > n, last = more && list[n - 1];
+  return { from: env.ACT_FROM ?? ACT_FROM, list: list.slice(0, n).map(e => ({ ...e, d: e.d ? JSON.parse(e.d) : {} })), next: more ? `${last.at}.${last.id}` : null };
 }
 async function game(env, svc) {
   if (!SVC[svc] || !SVC[svc].modes) throw new Stop(404, 'none');
@@ -145,19 +190,28 @@ async function route(env, req, put) {
   const body = async () => { const t = await req.text(); if (t.length > MAX) throw new Stop(413, 'big'); let d; try { d = JSON.parse(t || '{}'); } catch { throw new Stop(400, 'bad'); } if (!d || typeof d !== 'object') throw new Stop(400, 'bad'); return d; };
   const mine = async () => { const s = await session(env, req); if (!s) throw new Stop(401, 'login'); return s; };
   if (at === 'POST /hit') return hit(env, req, svc, await body());
+  if (at === 'POST /event') return acts(env, req, svc, await body());
   if (at === 'POST /me') { // 지금 로그인한 사람. visit 이면 방문으로 센다
     const d = await body(), s = await session(env, req); if (!s) return { user: null, out: !!cookie(req, 'rout') };
     if (d.visit) await visit(env, s.uid, svc, d, req);
     if (Date.now() - s.last > DAY) { await env.DB.prepare('UPDATE sessions SET last=?,exp=? WHERE h=?').bind(Date.now(), Date.now() + KEEP, s.h).run(); put.push(setc('rid', s.t, KEEP / 1000)); }
     return { user: { id: s.uid } };
   }
-  if (at === 'POST /logout') { const s = await session(env, req); if (s) await env.DB.prepare('DELETE FROM sessions WHERE h=?').bind(s.h).run(); put.push(setc('rid', '', 0), setc('rout', '1', KEEP / 1000)); return { ok: true }; }
+  if (at === 'POST /logout') { const s = await session(env, req); if (s) await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE h=?').bind(s.h), ...(actOn(env, req) ? [act(env, req, s.uid, svc, 'logout')] : [])]); put.push(setc('rid', '', 0), setc('rout', '1', KEEP / 1000)); return { ok: true }; }
   if (at === 'POST /ticket') { const s = await mine(); return { ticket: await ticket(env, s.sub, svc, 120), id: s.uid }; }
   if (u.pathname === '/save') {
     const s = await mine();
     if (req.method === 'GET') { const r = await env.DB.prepare('SELECT json,at FROM saves WHERE uid=? AND svc=?').bind(s.uid, svc).first(); return { data: r ? JSON.parse(r.json) : null, at: r ? r.at : 0 }; }
-    if (req.method === 'PUT') { const d = await body(); await env.DB.prepare('INSERT INTO saves(uid,svc,json,at) VALUES(?1,?2,?3,?4) ON CONFLICT(uid,svc) DO UPDATE SET json=?3,at=?4').bind(s.uid, svc, JSON.stringify(d), Date.now()).run(); return { ok: true }; }
-    if (req.method === 'DELETE') { await env.DB.prepare('DELETE FROM saves WHERE uid=? AND svc=?').bind(s.uid, svc).run(); return { ok: true }; }
+    if (req.method === 'PUT') { 
+      const d = await body(), q = [env.DB.prepare('INSERT INTO saves(uid,svc,json,at) VALUES(?1,?2,?3,?4) ON CONFLICT(uid,svc) DO UPDATE SET json=?3,at=?4').bind(s.uid, svc, JSON.stringify(d), Date.now())];
+      if (actOn(env, req)) { // 달라진 최고 기록만 적는다
+        const was = await env.DB.prepare('SELECT json FROM saves WHERE uid=? AND svc=?').bind(s.uid, svc).first(), old = (was && JSON.parse(was.json).best) || {}, best = {};
+        for (const k of SVC[svc].modes || []) { const v = d.best && d.best[k]; if (Number.isFinite(v) && v !== old[k]) best[k] = int(v, 0, 1e7); }
+        if (!was || JSON.stringify(d) !== was.json) q.push(act(env, req, s.uid, svc, 'save', Object.keys(best).length ? { best } : {}));
+      }
+      await env.DB.batch(q); return { ok: true };
+    }
+    if (req.method === 'DELETE') { await env.DB.batch([env.DB.prepare('DELETE FROM saves WHERE uid=? AND svc=?').bind(s.uid, svc), ...(actOn(env, req) ? [act(env, req, s.uid, svc, 'clear')] : [])]); return { ok: true }; }
   }
   // 아래는 레코디시(recordish.com)에서만: 로그인, 계정, 관리자
   if (svc !== 'recordish') throw new Stop(404, 'none');
@@ -165,7 +219,7 @@ async function route(env, req, put) {
   if (u.pathname === '/account') {
     const c = await firebase(bearer(req)); if (!c) throw new Stop(401, 'login');
     if (req.method === 'GET') return { uses: (await env.DB.prepare('SELECT svc,first,last,visits FROM uses WHERE uid=?').bind(c.sub).all()).results };
-    if (req.method === 'DELETE') { await env.DB.batch(['sessions', 'uses', 'days', 'logins', 'saves', 'accounts'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid=?`).bind(c.sub))); put.push(setc('rid', '', 0)); return { ok: true }; }
+    if (req.method === 'DELETE') { await env.DB.batch(['sessions', 'uses', 'days', 'logins', 'saves', 'events', 'accounts'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE uid=?`).bind(c.sub))); put.push(setc('rid', '', 0)); return { ok: true }; }
   }
   if (at === 'POST /account/ticket') { // 계정 삭제 때 Red Sand 기록도 지우기 위한 확인표
     const c = await firebase(bearer(req)); if (!c) throw new Stop(401, 'login');
@@ -173,6 +227,7 @@ async function route(env, req, put) {
     return { ticket: await ticket(env, g && g[0] ? String(g[0]) : 'fb:' + c.sub, 'redsand', 120) };
   }
   if (at === 'GET /admin/overview') { await admin(req); return { ...await overview(env), ticket: await ticket(env, 'admin', 'admin', 600) }; }
+  if (at === 'GET /admin/events') { await admin(req); return events(env, u.searchParams); }
   if (at === 'GET /admin/game') { await admin(req); return game(env, u.searchParams.get('svc')); }
   throw new Stop(404, 'none');
 }

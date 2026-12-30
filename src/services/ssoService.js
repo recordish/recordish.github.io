@@ -6,6 +6,10 @@ import { lang } from '../i18n'
 const API = 'https://id.recordish.com'
 const RED_SAND = 'https://redsand-save.avecvalse.workers.dev/login'
 const PENDING = 'recordish:sso-logout' // 인터넷이 끊겨 못 보낸 로그아웃
+const LOGIN_AT = 'recordish:sso-login-at' // 이 브라우저의 어느 탭에서든 마지막으로 직접 로그인한 시각
+const LOGIN_RECENT = 10 * 60 * 1000
+const RECHECKS = 2 // 로그인 직후의 로그아웃 표시는 이만큼 다시 확인합니다
+const RECHECK_MS = 2000
 
 // 새 서비스는 여기와 tools/id/worker.js 의 SVC 에 한 줄씩 더합니다
 export const SERVICES = [
@@ -14,12 +18,13 @@ export const SERVICES = [
   { id: 'normandy', name: 'Normandy D-Day', url: 'https://normandy.recordish.com/' },
 ]
 // 배포된 사이트와 안드로이드 앱에서만 (앱은 쿠키 없이 가입 기록만 남김. 개발·에뮬레이터에서는 실제 계정 서버를 건드리지 않음)
-const enabled = typeof location !== 'undefined' && (location.hostname === 'recordish.com' || Capacitor.isNativePlatform())
+export const enabled = typeof location !== 'undefined' && (location.hostname === 'recordish.com' || Capacitor.isNativePlatform())
 
-async function call(method, path, { body, token } = {}) {
+export async function call(method, path, { body, token, keepalive } = {}) {
   const res = await fetch(API + path, {
     method,
     credentials: 'include',
+    keepalive,
     signal: AbortSignal.timeout(8000),
     headers: { ...(body ? { 'content-type': 'text/plain' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -40,7 +45,7 @@ export function returnTarget(search = location.hash.split('?')[1] ?? '') {
   }
 }
 
-function device() {
+export function device() {
   const ua = navigator.userAgent
   const tablet = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
   const os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || tablet ? 'ios' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|CrOS/.test(ua) ? 'linux' : 'other'
@@ -62,8 +67,13 @@ let fresh = false // 방금 직접 로그인했는지 (다른 서비스에서 �
 let linking = { uid: null, promise: null }
 export const markFreshLogin = () => {
   fresh = true
+  flag(localStorage, LOGIN_AT, String(Date.now()))
   linking = { uid: null, promise: null }
 }
+
+// 다른 탭에서 방금 로그인했는지. 그 탭이 로그아웃 표시를 지우기 전에 이 탭이 먼저 물으면 { out: true } 가 오는데,
+// 그대로 믿으면 방금 한 로그인이 모든 탭에서 풀립니다
+const justLoggedIn = () => Math.abs(Date.now() - Number(flag(localStorage, LOGIN_AT))) < LOGIN_RECENT
 
 // 통합 계정에 연결합니다. 결과 { out: true } 는 다른 서비스에서 로그아웃했다는 뜻입니다
 export function linkAccount(user, force = false) {
@@ -81,7 +91,13 @@ export function linkAccount(user, force = false) {
       lang,
       ...device(),
     }
-    const result = await call('POST', '/link', { body })
+    if (body.fresh) flag(localStorage, LOGIN_AT, String(Date.now())) // 구글 창에 오래 머물렀을 수 있어 다시 적습니다
+    let result = await call('POST', '/link', { body })
+    for (let i = 0; i < RECHECKS && result.out && justLoggedIn(); i++) {
+      await new Promise((done) => setTimeout(done, RECHECK_MS))
+      if (linking.promise !== promise) return {} // 그사이 로그아웃했거나 다른 사람이 로그인했습니다
+      result = await call('POST', '/link', { body })
+    }
     if (!result.out) flag(sessionStorage, visitKey, '1')
     fresh = false
     return result
@@ -128,3 +144,4 @@ export async function deleteEverywhere(user) {
 
 export const adminOverview = async (user) => call('GET', '/admin/overview', { token: await user.getIdToken() })
 export const adminGame = async (user, svc) => call('GET', `/admin/game?svc=${svc}`, { token: await user.getIdToken() })
+export const adminEvents = async (user, params) => call('GET', `/admin/events?${new URLSearchParams(params)}`, { token: await user.getIdToken() })

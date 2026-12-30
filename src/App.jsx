@@ -4,6 +4,7 @@ import Header from './components/Header'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { isFirebaseConfigured } from './firebase/config'
+import { logActivity, sendActivity } from './services/activityService'
 import AccountPage from './pages/AccountPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -16,6 +17,24 @@ function Home() {
   const { user, loading } = useAuth()
   if (loading) return <p className="empty">{t('불러오는 중…')}</p>
   return <Navigate to={!isFirebaseConfigured || user ? '/mine' : '/feed'} replace />
+}
+
+// 로그인한 회원이 연 화면을 활동 기록에 남깁니다
+const SCREENS = ['mine', 'feed', 'public', 'account']
+function Screens() {
+  const { user } = useAuth()
+  const { pathname } = useLocation()
+  const signedIn = Boolean(user?.getIdToken)
+  useEffect(() => {
+    const k = pathname.slice(1)
+    if (signedIn && SCREENS.includes(k)) logActivity('view', { k })
+  }, [signedIn, pathname])
+  useEffect(() => {
+    const leave = () => document.visibilityState === 'hidden' && sendActivity(true)
+    document.addEventListener('visibilitychange', leave)
+    return () => document.removeEventListener('visibilitychange', leave)
+  }, [])
+  return null
 }
 
 function ToAdmin() {
@@ -39,6 +58,7 @@ export default function App() {
   return (
     <AuthProvider>
       <HashRouter>
+        <Screens />
         <Layout>
           <Routes>
             {/* 나만보기: 내 비공개 (로그인 필요) / 공개메모 전체: 나와 다른 사람의 공개 / 내가 쓴 공개메모 (로그인 필요) */}

@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { isFirebaseConfigured } from '../firebase/config'
 import { useDialog } from '../hooks/useDialog'
 import { useFeed } from '../hooks/useMemos'
+import { logActivity } from '../services/activityService'
 import { getPublicCountToday } from '../services/memoService'
 import { agreeTerms, hasAgreedTerms, REPORT_REASONS } from '../services/safetyService'
 import { DAILY_PUBLIC_LIMIT } from '../utils/text'
@@ -157,7 +158,7 @@ export default function FeedPage({ mode }) {
       {stuck && <p className="notice">{t('아직 올리지 못한 메모가 있어요. 이 기기에만 저장되어 있어요.')} {stuck.pendingError}</p>}
       {!revealed ? (
         <div className="more">
-          <button type="button" onClick={() => setRevealed(true)}>{t('더보기##목록 보이기')}</button>
+          <button type="button" onClick={() => { setRevealed(true); logActivity('reveal') }}>{t('더보기##목록 보이기')}</button>
         </div>
       ) : loading ? (
         <p className="empty">{t('불러오는 중…')}</p>

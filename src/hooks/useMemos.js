@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import * as memoService from '../services/memoService'
 import { loadOffline } from '../services/offlineMemos'
 import * as safety from '../services/safetyService'
+import { logActivity } from '../services/activityService'
 import { t } from '../i18n'
 
 // 화면별 메모 목록
@@ -103,6 +104,7 @@ export function useFeed(mode) {
         return [...prev, ...page.memos.filter((m) => !seen.has(m.id))]
       })
       setNext(page.next)
+      logActivity('more')
     } catch (e) {
       if (!memoService.isNetworkError(e)) setError(e.message)
     } finally {
