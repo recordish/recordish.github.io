@@ -7,13 +7,13 @@ const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f ===
 const bot = async careful => {
   const g = window.G, P = g.P, D = 1 / 30, log = []; let t = 0, st = -1, last = 0, stuck = 0, side = 1
   const go = (x, z) => { P.yaw = Math.atan2(-(x - P.x), -(z - P.z)) + (stuck > 0 ? side * 1.2 : 0); g.K.add('KeyW') }, stop = () => g.K.delete('KeyW')
-  let hx = [], cov = null
+  let hx = [], cov = null, ct = 0 // 8초 넘게 못 닿은 엄폐물은 버리고 다음으로 간다
   while (t < 900 && g.mode !== 'end') {
     const S = g.G; if (g.mode === 'dead') { log.push(`죽음 단계${S.stage} z=${P.z.toFixed(0)}`); g.revive(); cov = null; if (S.deaths > 25) break }
     if (S.stage !== st) { log.push(`단계${S.stage} ${(t - last).toFixed(0)}초`); last = t; st = S.stage }
     const on = g.NEST.some(n => n.on); g.act(false); if (careful && g.canB()) g.cover(); if (careful && g.canS() && on && P.z < 60 && Math.random() < .02) { P.yaw = 0; P.pit = .1; g.step(.001); g.smoke() }
     if (S.stage === 11) { stop(); P.cr = P.hp < 60 || P.rl > 0 || (t % 4 < 1.6); const e = g.SQ.filter(s => !s.dead && !g.blocked({ x: P.x, y: P.y + 1.6, z: P.z }, { x: s.x, y: g.H(s.x, s.z) + 1, z: s.z })).sort((a, b) => a.z - b.z)[0]; if (e && !P.cr && P.eye > 1.5) { P.aim = true; P.yaw = Math.atan2(-(e.x - P.x), -(e.z - P.z)); P.pit = Math.atan2(g.H(e.x, e.z) + (e.run ? 1.15 : .73) - P.y - P.eye, Math.hypot(e.x - P.x, e.z - P.z)) + (Math.random() - .5) * .012; g.step(.001); if (careful && Math.random() < .05) g.fire() } }
-    if (S.stage === 1) { if (careful) { if (P.safe && on) { stop(); P.cr = true } else { P.cr = !P.safe && on && false; if (!cov || Math.hypot(cov[0] - P.x, cov[1] - P.z) < .6) { let b = null, bd = 99; for (const o of g.COV) { const z = o[1] + o[2] + (o[2] > 1.5 ? 1.6 : .5), dz = P.z - z; if (dz < 3) continue; const q = Math.hypot(o[0] - P.x, dz); if (q < bd && Math.abs(o[0]) < 30) { bd = q; b = [o[0], z] } } cov = P.z < 18 || !b ? [6, 3] : b } if (on && Math.hypot(cov[0] - P.x, cov[1] - P.z) < 1) { stop(); P.cr = true } else if (!on || !P.safe) go(...cov) } } else go(6, 3) }
+    if (S.stage === 1) { if (careful) { if (P.safe && on) { stop(); P.cr = true } else { P.cr = !P.safe && on && false; if (!cov || Math.hypot(cov[0] - P.x, cov[1] - P.z) < .6 || t - ct > 8 && !on) { ct = t; let b = null, bd = 99; for (const o of g.COV) { const z = o[1] + o[2] + (o[2] > 1.5 ? 1.6 : .5), dz = P.z - z; if (dz < 3) continue; const q = Math.hypot(o[0] - P.x, dz); if (q < bd && Math.abs(o[0]) < 30) { bd = q; b = [o[0], z] } } cov = P.z < 18 || !b ? [6, 3] : b } if (on && Math.hypot(cov[0] - P.x, cov[1] - P.z) < 1) { stop(); P.cr = true } else if (!on || !P.safe) go(...cov) } } else go(6, 3) }
     if (S.stage === 2) { P.cr = false; go(6.5, 3.2); if (Math.hypot(P.x - 6.5, P.z - 3.2) < 1.5) { stop(); g.act(true) } }
     if (S.stage === 3) { P.cr = false; if (P.z > .5 && Math.abs(P.x) > 2) go(1, 3); else if (P.z > -2.6) go(0, -3.5); else { stop(); g.act(true) } }
     if (S.stage === 4) { if (P.z < 1.5) go(0, 3); else if (P.x < 8) go(9, 3); else stop() }
