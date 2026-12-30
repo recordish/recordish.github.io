@@ -113,6 +113,8 @@ else if(gk<8.5){float st=gN(vec2(u.x*5.+vQ.w*9.,u.y*.7)),ch=smoothstep(.7,.8,gN(
 else if(gk<9.5){float cr=min(abs(gN(u*1.2+gN(u*3.)*.7+vQ.w*9.)-.5),abs(gN(u*2.7+gN(u*5.)*.5+vQ.w*5.)-.5)*1.6);float la=gN(vec2(u.x*.8,u.y*7.+n1*3.));c*=.62+.34*n1+.3*la+.16*n2;c*=1.-.5*smoothstep(.03,.0,cr)*gf2;gh=(n1*.07+la*.02+n2*.012+min(cr,.06)*.25)*gf2;}
 else if(gk<10.5){vec3 v=gVo(u*7.);c*=.42+.95*v.z*gf2+.45*(1.-gf2);c*=1.-.5*smoothstep(.0,.5,v.x)*gf2;gh=-v.x*.05*gf2;}
 else if(gk<11.5){float re=gN(u*1.6+gD*.05);c=mix(c*.6,vec3(.3,.34,.38),smoothstep(.45,.9,re)*.5);gr=-.6;}
+else if(gk>12.5&&gk<13.5){float a=gN(u*70.),b=gN(u*240.),d=gN(u*23.);c=mix(c,c*vec3(1.1,.74,.66),.45*d);c*=.86+.2*a+.1*b;c=mix(c,vec3(.07,.05,.03),smoothstep(.6,.9,gN(u*41.+3.)*.6+a*.4)*.55);gh=(a*.0006+b*.00022);gr=.02;}
+else if(gk>13.5){float wq=gN(u*9.),fo=gN(vec2(u.x*14.,u.y*22.)),fd=1.-abs(2.*gN(vec2(u.x*26.+wq*3.,u.y*9.+wq*2.))-1.);fd*=fd;float w=sin(u.x*1500.)*sin(u.y*1500.);c*=.62+.26*fo+.24*fd+.07*w+.1*n2;gh=fo*.006+fd*.0042;gr=.3;}
 else{c*=.75+.5*gN(vec2(u.x*3.,u.y*60.));c+=.012*n2;gr=-.12;}
 diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.12,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gh!=0.)normal=gB(normal,gh);') }; m.extensions = { derivatives: true }; return m }
 // 역광: 해 쪽 윤곽에 빛 테두리
@@ -186,7 +188,7 @@ class B {
     return this
   }
   box(w, h, d, c, ...r) { return this.add(KIND[c] === 7 ? pillow(w, h, d) : new T3.BoxGeometry(w, h, d), c, ...r) }
-  body(b, kd = 0) { const g = b.geo().toNonIndexed(), a = g.attributes, L = kuv(g, kd, 1); for (const [k, v] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) for (const x of a[v].array) this[k].push(x); for (const v of L) this.q.push(v[0], v[1], kd, .37); return this }
+  body(b, kd = 0) { const g = b.geo().toNonIndexed(), a = g.attributes, L = kuv(g, kd, 1); for (const [k, v] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) for (const x of a[v].array) this[k].push(x); const ac = a.color; for (let i = 0; i < L.length; i++) this.q.push(L[i][0], L[i][1], kd < 0 ? ac.getX(i) > ac.getY(i) * 1.6 ? 13 : 14 : kd, .37); return this }
   cyl(a, b, h, c, x, y, z, rx, ry, rz, s = 8) { return this.add(new T3.CylinderGeometry(a, b, h, s), c, x, y, z, rx, ry, rz) }
   ball(r, c, x, y, z, half) { return this.add(new T3.SphereGeometry(r, 12, 8, 0, PI * 2, 0, half ? PI / 2 : PI), c, x, y, z) }
   geo() { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(this.c, 3)); g.setAttribute('q', new T3.Float32BufferAttribute(this.q, 4)); return g }
@@ -342,7 +344,9 @@ let MANS = 0; const CW = V(0, 0, 0)
 // ── 사람 몸 (실물사람그래픽) ── 둥근 단면을 이어 만들고 뼈 10개로 움직인다. 한 사람이 그리기 한 번이다
 // loft: [x, y, z, 옆 반지름, 앞뒤 반지름, 색, 뼈a, 뼈b, b의 몫] 고리를 이어 만든다. o.sq 네모난 정도, o.f(각도, 고리)로 모양·색을 바꾼다
 class Body {
-  constructor(n) { this.n = n; this.p = []; this.c = []; this.u = []; this.si = []; this.sw = []; this.ix = [] }
+  constructor(n) { this.n = n; this.p = []; this.c = []; this.u = []; this.si = []; this.sw = []; this.ix = []; this.f = [] }
+  head(nu, nv) { const b0 = this.p.length / 3, k = col(SKIN); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = lerp(.004, .996, j / nv), d = hDir(u, v), x = u * (HW - 1), y = v * (HW - 1), a = min(floor(x), HW - 2), b = min(floor(y), HW - 2), t = lerp(lerp(HR[b * HW + a], HR[b * HW + a + 1], x - a), lerp(HR[(b + 1) * HW + a], HR[(b + 1) * HW + a + 1], x - a), y - b); this.p.push(d[0] * t, d[1] * t + HC0[1], -d[2] * t); this.c.push(k.r, k.g, k.b); this.u.push(.5, .5); this.f.push(u, v, 1); this.si.push(2, 0, 0, 0); this.sw.push(1, 0, 0, 0) }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b0 + j * (nu + 1) + i, b = a + nu + 1; this.ix.push(a, b, a + 1, a + 1, b, b + 1) } return this }
   loft(R, o = {}) {
     if (this.n < 5) { if (o.lo) return this; if (R.length > 4) R = R.filter((q, i) => i % 2 === 0 || i === R.length - 1) } const N = max(4, Math.round((o.n || 1) * this.n)), b0 = this.p.length / 3, D = V(0, 0, 0), A = V(0, 0, 0), E = V(0, 0, 0), ref = o.ref || V(1, 0, 0), L = [...R]; let len = 0
     const e0 = [...R[0]], e1 = [...R[R.length - 1]]; e0[3] = e0[4] = e1[3] = e1[4] = .0005; L.unshift(e0); L.push(e1)
@@ -351,37 +355,91 @@ class Body {
       A.copy(ref).addScaledVector(D, -ref.dot(D)).normalize(); E.crossVectors(D, A); if (i) len += hypot(r[0] - L[i - 1][0], r[1] - L[i - 1][1], r[2] - L[i - 1][2])
       for (let j = 0; j < N; j++) {
         const t = j / N * PI * 2, q = o.sq || 1, cs = cos(t), sn = sin(t), x = Math.sign(cs) * abs(cs) ** q, y = Math.sign(sn) * abs(sn) ** q, m = o.f && i && i < L.length - 1 ? o.f(t, r, i - 1) : null, g = m && m[0] || 1, k = col(m && m[1] || r[5]), h = o.ao ? o.ao(r[1], t) : 1, v = (o.flat ? 1 : 1 + sin(t * 3 + i * 2.1) * .025) * h
-        this.p.push(r[0] + A.x * x * r[3] * g + E.x * y * r[4] * g, max(r[1] + A.y * x * r[3] * g + E.y * y * r[4] * g + (m && m[2] || 0), o.min ?? -9), r[2] + A.z * x * r[3] * g + E.z * y * r[4] * g); this.c.push(k.r * v, k.g * v, k.b * v); this.u.push(...o.flat || r[5] === SKIN || r[5] === SKD ? [.5, .5] : [j / N * 1.2, len * 3]); this.si.push(r[6] || 0, r[7] || 0, 0, 0); this.sw.push(1 - (r[8] || 0), r[8] || 0, 0, 0)
+        this.p.push(r[0] + A.x * x * r[3] * g + E.x * y * r[4] * g, max(r[1] + A.y * x * r[3] * g + E.y * y * r[4] * g + (m && m[2] || 0), o.min ?? -9), r[2] + A.z * x * r[3] * g + E.z * y * r[4] * g); this.c.push(k.r * v, k.g * v, k.b * v); this.u.push(...o.flat || r[5] === SKIN || r[5] === SKD ? [.5, .5] : [j / N * 1.2, len * 3]); this.f.push(j / N, len, o.k ?? (r[5] === SKIN || r[5] === SKD ? 2 : 0)); this.si.push(r[6] || 0, r[7] || 0, 0, 0); this.sw.push(1 - (r[8] || 0), r[8] || 0, 0, 0)
       }
     })
     for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < N; j++) { const a = b0 + i * N + j, b = b0 + i * N + (j + 1) % N; this.ix.push(a, b, a + N, b, b + N, a + N) } return this
   }
-  geo() { const g = new T3.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T3.Float32BufferAttribute(a, k)); F('position', this.p, 3); F('color', this.c, 3); F('uv', this.u, 2); g.setAttribute('skinIndex', new T3.Uint16BufferAttribute(this.si, 4)); F('skinWeight', this.sw, 4); g.setIndex(this.ix); g.computeVertexNormals(); return g }
+  geo() { const g = new T3.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new T3.Float32BufferAttribute(a, k)); F('position', this.p, 3); F('color', this.c, 3); F('uv', this.u, 2); F('fu', this.f, 3); g.setAttribute('skinIndex', new T3.Uint16BufferAttribute(this.si, 4)); F('skinWeight', this.sw, 4); g.setIndex(this.ix); g.computeVertexNormals(); return g }
 }
+// ── 머리 조각 ── 뼈·살 덩어리(광대, 눈두덩, 눈꺼풀, 코, 입술, 턱, 귀)를 부드럽게 이어 붙인 모양을 광선으로 더듬어 표면을 찾는다.
+// 정밀한 표면의 방향과 그늘은 그림 한 장(HMAP, 노멀맵)에 굽고, 거리마다 다른 굵기의 머리 모형이 그 그림을 함께 쓴다
+const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25 }, smax = (a, b, k) => -smin(-a, -b, k)
+const ell = (x, y, z, a, b, c) => { const k0 = hypot(x / a, y / b, z / c), k1 = hypot(x / (a * a), y / (b * b), z / (c * c)); return k1 < 1e-9 ? -min(a, b, c) : k0 * (k0 - 1) / k1 }
+const cap3 = (x, y, z, ax, ay, az, bx, by, bz, r0, r1) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t = clamp(((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1); return hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - lerp(r0, r1, t) }
+const headF = (x, y, f) => { x = abs(x); // f는 앞쪽(+)
+  let d = ell(x, y - 1.657, f + .012, .0745, .086, .094)
+  d = smin(d, ell(x, y - 1.6, f - .018, .0625, .088, .0635), .03); d = smin(d, ell(x, y - 1.545, f - .02, .049, .042, .057), .03)
+  d = smin(d, hypot(x - .0405, y - 1.553, f + .002) - .013, .04); d = smin(d, ell(x, y - 1.5065, f - .0665, .0185, .0125, .0155), .022)
+  d = smin(d, ell(x - .043, y - 1.5965, f - .052, .0185, .013, .0205), .026) // 광대
+  d = smax(d, -(ell(x - .05, y - 1.562, f - .088, .012, .02, .011)), .03) // 볼
+  d = smin(d, cap3(x, y, f, .006, 1.6395, .0815, .046, 1.6425, .064, .0085, .0075), .016) // 눈두덩
+  d = smax(d, -ell(x - .0325, y - 1.6215, f - .0945, .0185, .0125, .0165), .013)
+  const ex = x - .0315, ey = y - 1.6225, ez = f - .0655, er = hypot(ex, ey, ez), op = .0047 * (1 - (ex / .0148) ** 2) + .0002, lid = max(er - .0146 - (ey > 0 ? .0006 : 0), (op - abs(ey + ex * .06)) * .75, abs(ex) - .017)
+  d = smin(d, lid, .004); d = min(d, er - .0131)
+  d = smin(d, cap3(x, y, f, 0, 1.636, .0815, 0, 1.592, .1025, .0058, .0082), .011); d = smin(d, ell(x, y - 1.5885, f - .103, .0092, .0085, .0095), .01); d = smin(d, ell(x - .0102, y - 1.5845, f - .0885, .0056, .0064, .0095), .012)
+  d = smax(d, -ell(x - .0056, y - 1.5775, f - .1005, .0029, .0036, .0052), .002) // 콧구멍
+  d = smin(d, ell(x, y - 1.556, f - .062, .029, .021, .0235), .02)
+  d = smin(d, cap3(x, y, f, .002, 1.5582, .0862, .0245, 1.5545, .0725, .0038, .0018), .004); d = smin(d, cap3(x, y, f, 0, 1.5488, .0855, .0215, 1.553, .0735, .0052, .002), .004)
+  d = smax(d, -cap3(x, y, f, 0, 1.5538, .0915, .0235, 1.5545, .077, .0012, .001), .003); d = smax(d, -cap3(x, y, f, 0, 1.573, .0935, 0, 1.564, .0905, .0022, .0026), .005); d = smax(d, -cap3(x, y, f, 0, 1.5385, .09, .012, 1.5395, .086, .004, .003), .012)
+  // 귀: 바퀴와 오목한 안쪽
+  const cx = x - .0785 - (f + .02) * -.32, cy = y - 1.61 + (f + .012) * .15, cf = f + .014; let e = ell(cx, cy, cf, .0065, .0315, .0185); e = smax(e, -ell(cx - .0085, cy - .003, cf - .001, .0075, .0235, .0125), .003); e = smin(e, ell(cx - .001, cy + .004, cf - .0095, .004, .006, .004), .003)
+  return smin(d, e, .008) }
+const HW = LOW ? 192 : 256, HC0 = [0, 1.597, 0], HR = new Float32Array(HW * HW), hDir = (u, v) => { const a = 2 * u - 1, q = Math.sign(a) * PI * (.42 * abs(a) + .58 * abs(a) ** 2.6), t = 2 * v - 1, l = Math.sign(t) * PI / 2 * (.62 * abs(t) + .38 * abs(t) ** 3); return [sin(q) * cos(l), sin(l), cos(q) * cos(l)] }
+const hTrace = (d, r0) => { let t = r0; for (let i = 0; i < 48; i++) { const q = headF(d[0] * t, HC0[1] + d[1] * t, d[2] * t); if (q < .00015) break; t -= q * .85; if (t < .02) break } return t }
+const HMAP = (() => { const px = new Uint8Array(HW * HW * 4), N2 = HW / 2, pos = (i, j) => { const d = hDir(i / (HW - 1), j / (HW - 1)), t = HR[j * HW + i]; return [d[0] * t, d[1] * t + HC0[1], d[2] * t] }
+  for (let j = 0; j < HW; j++) for (let i = 0; i <= N2; i++) { HR[j * HW + i] = hTrace(hDir(i / (HW - 1), j / (HW - 1)), i && j ? min(.15, max(HR[j * HW + i - 1], HR[(j - 1) * HW + i], HR[(j - 1) * HW + i + 1]) + .012) : .15) } for (let j = 0; j < HW; j++) for (let i = N2; i < HW; i++) HR[j * HW + i] = HR[j * HW + HW - 1 - i]
+  for (let j = 0; j < HW; j++) for (let i = 0; i < N2; i++) { const p = pos(i, j), e = .0005, F = headF; let nx = F(p[0] + e, p[1], p[2]) - F(p[0] - e, p[1], p[2]), ny = F(p[0], p[1] + e, p[2]) - F(p[0], p[1] - e, p[2]), nz = F(p[0], p[1], p[2] + e) - F(p[0], p[1], p[2] - e); const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l
+    const a1 = F(p[0] + nx * .004, p[1] + ny * .004, p[2] + nz * .004) / .004, a2 = F(p[0] + nx * .014, p[1] + ny * .014, p[2] + nz * .014) / .014, ao = clamp(.18 + .42 * a1 + .4 * a2, 0, 1)
+    for (const [I, m] of [[i, 1], [HW - 1 - i, -1]]) px.set([127.5 + 127 * nx * m, 127.5 + 127 * ny, 127.5 - 127 * nz, 255 * ao], (j * HW + I) * 4) }
+  const t = new T3.DataTexture(px, HW, HW, T3.RGBAFormat); t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.magFilter = T3.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t })()
+// 피부 빛 번짐 표(미리 계산한 곡률별 산란): 가로 N·L, 세로 곡률. 빨강이 가장 깊이 번진다
+const SKLUT = (() => { const w = 48, h = 8, px = new Uint8Array(w * h * 4), G = [[.0064, .233, .455, .649], [.0484, .1, .336, .344], [.187, .118, .198, 0], [.567, .113, .007, .007], [1.99, .358, .004, 0], [7.41, .078, 0, 0]]
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const th = Math.acos(i / (w - 1) * 2 - 1), rad = 1 / ((j + .5) / h), S3 = [0, 0, 0], T = [0, 0, 0]; for (let a = -PI; a <= PI; a += PI / 24) { const c = max(0, cos(th + a)), q = abs(2 * rad * sin(a / 2)); for (const g of G) { const e = exp(-q * q / (2 * g[0])) / (2 * PI * g[0]); for (let k = 0; k < 3; k++) { S3[k] += c * e * g[k + 1]; T[k] += e * g[k + 1] } } } px.set([...S3.map((v, k) => 255 * Math.sqrt(clamp(v / T[k], 0, 1))), 255], (j * w + i) * 4) }
+  const t = new T3.DataTexture(px, w, h, T3.RGBAFormat); t.minFilter = t.magFilter = T3.LinearFilter; t.needsUpdate = true; return t })()
 const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8]] // 골반 가슴 머리 팔 | 왼 허벅지 정강이 발 | 오른
 const MH = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, skinning: true }); if (GFX[1]) rimmed(MH)
 // 얼굴(눈·눈썹·코 그늘·입·수염 자국)과 옷감 결은 몸의 원래 자리(vB)를 보고 셰이더로 그린다. 사람마다 uId로 조금씩 다르다
-{ const f0 = MH.onBeforeCompile; MH.onBeforeCompile = q => { f0(q); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;varying float vI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=position;vI=fract(length(modelMatrix[0].xyz)*137.7);')
-  q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;varying float vI;').replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>' + BUMP).replace('#include <color_fragment>', `#include <color_fragment>
-float gh=0.,gD=length(vViewPosition),gf=1.-smoothstep(2.,14.,gD);{vec3 c=diffuseColor.rgb;bool sk=vColor.r>vColor.g*1.72&&vColor.r>vColor.b*1.9&&vColor.r>.1;float n1=gN(vB.xy*9.+vB.z*7.),n2=gN(vB.xy*60.+vB.z*40.);
-if(sk){c*=mix(vec3(.86,.84,.82),vec3(1.1,1.06,1.02),vI);c*=.93+.14*n1;
-if(vB.y>1.49&&vB.y<1.69&&vB.z<-.03){float x=abs(vB.x),y=vB.y;vec2 e=vec2(x-.0315,y-1.6225);c*=1.-.42*exp(-dot(e*vec2(38.,62.),e*vec2(38.,62.)));
-float lid=.0054*(1.-pow(abs(e.x)/.0145,2.));float ew=step(abs(e.x),.0145)*smoothstep(lid+.0012,lid-.0008,abs(e.y));c=mix(c,vec3(.52,.48,.43),ew);vec2 ir=vec2(vB.x>0.?e.x:-e.x,e.y-.0008);float d=length(ir);vec3 ic=mix(vec3(.05,.1,.14),vec3(.09,.045,.02),step(.45,vI));c=mix(c,ic,ew*smoothstep(.0058,.0046,d));c=mix(c,vec3(.004),ew*smoothstep(.003,.002,d));c+=ew*.5*smoothstep(.0014,.0006,length(ir-vec2(.0018,.0022)));
-c*=1.-.8*step(abs(e.x),.0165)*smoothstep(.0022,.0008,abs(e.y-lid-.0006));c*=1.-.3*step(abs(e.x),.014)*smoothstep(.0016,.0004,abs(e.y+lid+.0012));
-float bw=smoothstep(.0048,.0022,abs(y-1.6415-.0025*cos((x-.034)*70.)))*smoothstep(.0215,.017,abs(x-.034));c=mix(c,vec3(.055,.032,.018),bw*(.6+.3*n2));
-c*=1.-.2*smoothstep(.012,.0,abs(x-.019))*smoothstep(1.575,1.6,y)*smoothstep(1.632,1.615,y);gh=(.003*smoothstep(.02,.0,abs(y-1.645))*smoothstep(.05,.03,x)-.0035*exp(-dot(e*vec2(50.,75.),e*vec2(50.,75.)))+.0035*exp(-pow(length(vec2(x-.04,y-1.592))*52.,2.))+.003*exp(-pow(length(vec2(x*.8,y-1.523))*60.,2.))+n2*.0002)*smoothstep(3.5,1.5,gD);c*=1.-.6*smoothstep(.0042,.002,length(vec2(x-.0055,(y-1.578)*1.4)));
-float mw=.021+.004*vI,my=1.5535-.0008*cos(x*150.);float up=smoothstep(mw,mw-.007,x);c=mix(c,vec3(.33,.12,.09),up*smoothstep(.0072,.003,abs(y-my+.0004))*.62);c*=1.-.72*up*smoothstep(.0014,.0005,abs(y-my));gh+=up*.0009*smoothstep(.007,.001,abs(abs(y-my)-.003))*smoothstep(3.5,1.5,gD);gh*=smoothstep(-.03,-.05,vB.z)*smoothstep(1.49,1.505,y)*smoothstep(1.69,1.675,y);c*=1.-.25*smoothstep(.017,.008,x)*smoothstep(.004,.001,abs(y-1.5405));
-c*=1.-.22*smoothstep(.0035,.0,abs(x-.026-(1.578-y)*.35))*smoothstep(1.55,1.557,y)*smoothstep(1.585,1.572,y);
-float bd=smoothstep(1.572,1.548,y)*smoothstep(.0,.6,vI+.25);c=mix(c,c*vec3(.72,.76,.8),bd*(.35+.45*n2)*.8);c=mix(c,c*vec3(1.12,.86,.8),.55*exp(-pow(length(vec2(x-.042,y-1.59))*45.,2.)));}
-c=mix(c,vec3(.09,.065,.04),smoothstep(.66,.82,gN(vB.xy*23.+vI*40.)*.7+n2*.3)*.45);}
-else if(vB.y>1.655&&vColor.g>vColor.r*1.02&&vColor.g<vColor.r*2.2){float sc=smoothstep(.76,.82,gN(vec2(vB.x*90.+vB.z*40.,vB.y*230.)+vI*30.));c*=.78+.34*n1+.1*n2;c=mix(c,c*1.7,sc*.35*gf);c=mix(c,vec3(.13,.1,.06),smoothstep(.6,.8,gN(vB.xz*13.+vI*50.))*.35);}
-else{float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.8+.3*n1+.12*n2+.08*w*gf*step(gD,2.5);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);gh=(fo*.011+n2*.0012)*gf*smoothstep(1.45,1.38,vB.y);c*=.86+.26*fo;}
-diffuseColor.rgb=c;}`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gD<14.)normal=gB(normal,gh);') }; MH.extensions = { derivatives: true } }
+{ const f0 = MH.onBeforeCompile; MH.onBeforeCompile = q => { f0(q); q.uniforms.hm = { value: HMAP }; q.uniforms.sl = { value: SKLUT }
+  q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fu;varying vec3 vB,vF,vN0,vN1,vN2;varying float vI;').replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\n#ifdef USE_SKINNING\nmat3 bm=normalMatrix*mat3(skinMatrix);vN0=bm[0];vN1=bm[1];vN2=bm[2];\n#endif').replace('#include <begin_vertex>', `#include <begin_vertex>
+vB=position;vF=fu;vI=fract(length(modelMatrix[0].xyz)*137.7);
+if(fu.z>.5&&fu.z<1.5){vec4 k=fract(vI*vec4(7.13,13.7,29.3,51.1))*2.-1.;vec3 p=transformed;float fr=smoothstep(.0,-.06,p.z);
+p.x*=1.+k.x*.075*smoothstep(1.6,1.53,p.y)+k.y*.03;p.y+=(p.y-1.62)*(k.z*.05*smoothstep(1.62,1.5,p.y));
+float ns=exp(-pow(p.x/.017,2.))*smoothstep(1.57,1.585,p.y)*smoothstep(1.64,1.6,p.y)*fr;p.z-=ns*k.w*.0045;p.x*=1.+ns*k.y*.16;p.z-=k.z*.003*exp(-pow((p.y-1.505)*60.,2.))*fr;p.z-=k.x*.0025*exp(-pow((p.y-1.643)*70.,2.))*fr;transformed=p;}`)
+  q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB,vF,vN0,vN1,vN2;varying float vI;uniform sampler2D hm,sl;float gSk=0.,gCv=.3,gOil=0.;').replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>' + BUMP)
+  .replace('#include <lights_physical_pars_fragment>', T3.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color;\nvec3 gLt=texture2D(sl,vec2(dot(geometry.normal,directLight.direction)*.5+.5,gCv)).rgb;gLt*=gLt;').replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *', 'if(gSk>.5){reflectedLight.directSpecular+=irradiance*gOil*BRDF_Specular_GGX(directLight,geometry.viewDir,geometry.normal,vec3(.028),.3);irradiance=gLt*directLight.color;\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nirradiance*=PI;\n#endif\n}\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *'))
+  .replace('#include <color_fragment>', `#include <color_fragment>
+float gh=0.,gr=0.,gAO=1.,gD=length(vViewPosition),gf=1.-smoothstep(2.,14.,gD);bool hd=vF.z>.5&&vF.z<1.5;vec4 hN=texture2D(hm,vF.xy);{vec3 c=diffuseColor.rgb;bool sk=vF.z>.5&&vF.z<2.5;vec2 nb=hd?vF.xy*vec2(4.6,3.4):vec2(vB.x+vB.z*.31,vB.y);float n1=gN(nb*9.),n2=gN(nb*60.),n3=gN(nb*420.);
+if(sk){gSk=1.;gOil=.2;gr=-.2+.12*n1;vec3 tone=mix(vec3(.42,.235,.15),vec3(.62,.395,.285),fract(vI*3.7));c=tone*(.94+.12*n1)*(.98+.04*n3*gf);
+if(hd){gAO=hN.a;float x=abs(vB.x),y=vB.y,F=-vB.z;gCv=mix(.12,.75,smoothstep(.0,.03,abs(F-.1)<.02?.03:.0)+.5*smoothstep(.035,.07,x)*smoothstep(1.57,1.6,y)*step(F,.02));
+float front=smoothstep(.02,.055,F);
+// 피가 도는 곳: 볼, 코끝, 귀. 이마는 누렇고 턱은 푸르다
+float bl=exp(-pow(length(vec2(x-.041,y-1.588))*42.,2.))*front+.9*exp(-pow(length(vec2(x,y-1.588))*75.,2.))*front+.8*smoothstep(.07,.082,x)*step(F,.03);c=mix(c,c*vec3(1.13,.76,.68),bl*.42);c=mix(c,c*vec3(1.05,1.02,.9),smoothstep(1.645,1.67,y)*.6);
+vec2 e=vec2(x-.0315,y-1.6225+(x-.0315)*.06);c=mix(c,c*vec3(.84,.72,.72),front*exp(-pow(length(e*vec2(1.,1.35)+vec2(0.,.004))*48.,2.))*.75);
+float bd=smoothstep(1.578,1.556,y+abs(x-.03)*.15)*smoothstep(-.012,.012,F)+exp(-pow((y-1.5685)*110.,2.))*smoothstep(.026,.018,x)*front;bd*=.3+.7*fract(vI*11.3);float st=gN(vF.xy*vec2(1500.,900.));c=mix(c,mix(c*vec3(.56,.58,.62),vec3(.05,.036,.028),smoothstep(.66,.95,st)*gf*.6),bd*.5);
+float lid=.0047*(1.-pow(abs(e.x)/.0148,2.));float ew=front*step(abs(e.x),.0148)*smoothstep(lid+.0005,lid-.0006,abs(e.y));
+vec2 ir=vec2(vB.x>0.?e.x:-e.x,e.y-.0006)+vec2(sin(vI*90.)*.0014,0.);float dI=length(ir);vec3 ic=fract(vI*5.3)<.45?vec3(.07,.13,.17):fract(vI*5.3)<.7?vec3(.09,.11,.06):vec3(.085,.04,.018);ic*=.55+1.1*gN(vec2(atan(ir.y,ir.x)*7.,dI*300.))*smoothstep(.001,.005,dI);
+vec3 ey=mix(vec3(.44,.4,.36),vec3(.4,.24,.2),smoothstep(.007,.0145,abs(e.x))*.7);ey=mix(ey,ic,smoothstep(.0061,.0054,dI));ey*=mix(1.,.25,smoothstep(.0012,.0,abs(dI-.0058)));ey=mix(ey,vec3(.003),smoothstep(.0027,.0021,dI));ey*=.35+.65*smoothstep(-.0004,.0032,lid-e.y);c=mix(c,ey,ew);gr=mix(gr,-.82,ew);gSk=mix(1.,0.,step(.5,ew));gAO=mix(gAO,max(gAO,.8),ew);
+c*=1.-.78*front*step(abs(e.x),.0162)*smoothstep(.0013,.0003,abs(e.y-lid-.0004));c=mix(c,vec3(.36,.17,.14),front*step(abs(e.x),.0145)*smoothstep(.0011,.0003,abs(e.y+lid+.0005))*.6);
+float by=y-1.6418-.0032*cos((x-.036)*62.)+.001*sin(vI*50.),hs=gN(vec2(x*520.-y*300.,y*900.));float bw=front*smoothstep(.0044,.0012,abs(by)*(1.+max(0.,x-.04)*60.))*smoothstep(.0115,.0165,x)*smoothstep(.055,.046,x);vec3 hr=mix(vec3(.014,.009,.006),vec3(.075,.043,.02),fract(vI*17.9));c=mix(c,hr*(.6+.8*hs),bw*(.7+.3*hs));
+float my=1.5538,mw=.0238;float lp=front*smoothstep(mw,mw-.006,x)*smoothstep(.0078-.004*smoothstep(.004,.02,x),.0045-.003*smoothstep(.004,.02,x),abs(y-my+.0006));c=mix(c,c*vec3(.92,.6,.58)*vec3(1.02,.98,.98),lp*.8);gr=mix(gr,-.42,lp);c*=1.-.7*front*smoothstep(mw+.001,mw-.003,x)*smoothstep(.0011,.0003,abs(y-my));
+c=mix(c,vec3(.02,.008,.006),front*smoothstep(.0034,.0016,length(vec2(x-.0056,(y-1.5768)*1.15)))*.85);
+gOil+=.28*front*(exp(-pow(x*60.,2.))*smoothstep(1.57,1.6,y)+smoothstep(1.645,1.665,y));
+// 머리카락: 옆과 뒤를 짧게 깎은 모양
+float hl=max(smoothstep(1.678,1.688,y+.004*n2)*smoothstep(.0,.04,F),smoothstep(.022,.006,F+.05*smoothstep(1.62,1.56,y)-(y-1.66)*.35+.006*n2)*smoothstep(1.545,1.575,y+F*.12));hl*=1.-smoothstep(.0745,.079,x)*step(1.575,y)*step(y,1.645)*step(-.035,F);float hstr=gN(vec2(vB.x*300.+vB.z*340.,y*70.));c=mix(c,hr*(.45+1.*hstr),hl*(.8+.2*n2)*.95);gSk=mix(gSk,0.,step(.5,hl));gr=mix(gr,-.15,hl);gOil*=1.-hl;}
+else{gCv=.45;c*=mix(1.,.62,smoothstep(1.47,1.515,vB.y)*step(1.42,vB.y));c=mix(c,c*vec3(1.08,.82,.76),.35*n2);}
+c=mix(c,vec3(.1,.072,.047),smoothstep(.5,.85,gN(nb*5.+vI*40.)*.75+gN(nb*17.)*.25)*.42);gh+=n2*.00007*gf;}
+else if(vB.y>1.655&&vColor.g>vColor.r*1.02&&vColor.g<vColor.r*2.2){float sc=smoothstep(.79,.84,gN(vec2(vB.x*90.+vB.z*40.,vB.y*230.)+vI*30.));c*=.78+.34*n1+.1*n2;c=mix(c,c*1.6,sc*.3*gf);c=mix(c,vec3(.13,.1,.06),smoothstep(.6,.8,gN(vB.xz*13.+vI*50.))*.35);gr=-.12;gh=0.;}
+else{float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.82+.28*n1+.12*n2+.09*w*smoothstep(1.5,.7,gD);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);vec3 el=vec3(abs(vB.x)-.235,vB.y-1.125,vB.z+.09);float jk=exp(-pow((vB.y-.5)*6.5,2.))+exp(-pow((vB.y-.27)*13.,2.))+.8*exp(-pow((vB.y-1.045)*14.,2.))*step(abs(vB.x),.2)+exp(-dot(el,el)*95.)+.7*exp(-pow((vB.y-.86)*11.,2.))+.5*exp(-pow(length(vec2(abs(vB.x)-.16,vB.y-1.33))*11.,2.));jk=min(jk,1.)*step(vF.z,.5);float wq=gN(vB.xy*6.+vI*20.);float fd=1.-abs(2.*gN(vec2((vB.x+vB.z*.8)*6.+wq*1.5,vB.y*24.+wq*4.+abs(vB.x)*14.))-1.);float f2=1.-abs(2.*gN(vec2((vB.x-vB.z)*9.+wq,vB.y*6.+vB.x*8.))-1.);fd=pow(fd,1.6);gh=(fo*.009+fd*.0075*jk+f2*f2*.0035*(1.-jk)+n2*.0008)*gf*smoothstep(1.47,1.4,vB.y);c*=(.86+.2*fo)*(1.-.22*jk*(1.-fd));gAO=1.-.35*jk*(1.-fd);}
+diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.06,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(hd)normal=normalize(mat3(vN0,vN1,vN2)*(hN.xyz*2.-1.));if(gD<14.)normal=gB(normal,gh);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),gSk>.5?vec3(.18,.04,.02):vec3(0.));reflectedLight.directDiffuse*=.7+.3*gAO;reflectedLight.directSpecular*=gAO;reflectedLight.indirectSpecular*=gAO;') }; MH.extensions = { derivatives: true } }
 const dk = (q, m) => { const k = new T3.Color(q); return '#' + k.setRGB(min(1, k.r * m), min(1, k.g * m), min(1, k.b * m)).getHexString() }
 const SKIN = '#b9876a', SKD = '#96654c'
 const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는 가슴에, 손과 총은 팔 뼈에 붙는다
   const cd = dk(c, .88), arm = (s, e, h, w) => { const m = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)); const x = Math.sign(s[0]); b.loft([[x * .1, 1.395, .008, .036, .062, c, 1], [x * .14, 1.4, .006, .048, .07, c, 1], [x * .173, 1.38, .004, .058, .072, c, 1, 3, .15], [...m(s, e, .14), .064, .068, c, 1, 3, .4], [...m(s, e, .3), .066, .067, c, 1, 3, .7], [...m(s, e, .55), .06, .061, c, 1, 3, .9], [...m(s, e, .8), .053, .055, cd, 3], [...e, .055, .057, c, 3], [...m(e, h, .2), .052, .053, cd, 3], [...m(e, h, .55), .045, .046, c, 3], [...m(e, h, .78), .039, .041, c, 3], [...m(e, h, .82), .041, .043, cd, 3], [...m(e, h, .83), .026, .03, SKIN, 3], [...m(e, h, .95), .03, .034, SKIN, 3], [...h, .04, .043, SKIN, 3], [...w, .03, .035, SKD, 3]], { ref: V(0, .25, 1), n: b.n > 9 ? 1 : .75 }) }
-  arm([.182, 1.37, .005], [.285, 1.13, -.03], [.125, 1.225, -.27], [.09, 1.25, -.31]); arm([-.182, 1.37, .005], [-.2, 1.12, -.17], [.035, 1.225, -.45], [.075, 1.255, -.48])
+  arm([.19, 1.375, .005], [.29, 1.13, -.03], [.125, 1.225, -.27], [.09, 1.25, -.31]); arm([-.19, 1.375, .005], [-.215, 1.12, -.165], [.035, 1.225, -.45], [.075, 1.255, -.48])
+  if (b.n > 9) { const fg = (P, w) => b.loft(P.map((p, i) => [...p, w * (i === P.length - 1 ? .8 : i ? 1 : 1.12), w * (i === P.length - 1 ? .8 : 1), i % 2 ? SKD : SKIN, 3]), { ref: V(0, 0, 1), n: .5, k: 2 })
+    for (let i = 0; i < 4; i++) { const w = [.0088, .0092, .0088, .0076][i], z = -.421 - i * .0195, y = -.272 - i * .019; fg([[.07, 1.246, z], [.098, 1.2385, z - .003], [.126, 1.249, z - .005], [.1305, 1.273, z - .005], [.122, 1.291, z - .003]], w); fg([[.146, 1.243, y], [.12, 1.24, y - .002], [.093, 1.25, y - .004], [.0875, 1.272, y - .004], [.095, 1.289, y - .002]], w) }
+    fg([[.055, 1.25, -.415], [.066, 1.265, -.44], [.0725, 1.286, -.466], [.076, 1.298, -.486]], .0098); fg([[.148, 1.25, -.262], [.153, 1.281, -.276], [.141, 1.307, -.294], [.118, 1.3165, -.308]], .0098) }
   const A = [.15, 1.3, -.02], B = [.02, 1.3, -1.12], g = (t, y, a, h, k) => [lerp(A[0], B[0], t), 1.285 + y, lerp(A[2], B[2], t), a, h, k, 3]
   b.loft([g(0, -.035, .02, .062, '#2b2c2b'), g(.015, -.035, .022, .064, wood), g(.14, -.018, .021, .045, wood), g(.22, -.004, .017, .026, wood), g(.26, 0, .023, .034, wood), g(.42, 0, .024, .034, wood), g(.7, .004, .019, .025, wood), g(.76, .006, .018, .022, '#2b2c2b'), g(.77, .012, .009, .009, '#262726'), g(1, .012, .008, .008, '#262726')], { n: .5, flat: 1 })
   b.loft([g(.27, .034, .012, .013, '#2b2c2b'), g(.44, .034, .012, .013, '#2b2c2b')], { n: .4, flat: 1 })
@@ -390,22 +448,28 @@ const soldier = (k, n) => {
   const [c, d, h, gt] = UN[k], en = k === 'DE', b = new Body(n), hi = n > 9, web = en ? '#26261f' : '#7f7650', bt = en ? '#211e19' : '#38281b'
   const ao = (y, t) => y > 1.3 ? 1 : y < 1.02 && y > .96 ? .8 : 1
   // 웃옷: 허리가 잘록하고 밑단이 퍼진다
-  const T = [[0, en ? .77 : .86, 0, .17, .135, dk(c, .7), 0], [0, en ? .785 : .872, 0, en ? .2 : .196, .152, c, 0], [0, .9, 0, .19, .146, c, 0], [0, .955, 0, .173, .134, c, 0], [0, 1.0, 0, .152, .116, dk(c, .8), 0, 1, .3], [0, 1.05, 0, .16, .124, c, 0, 1, .6], [0, 1.14, 0, .17, .13, c, 1], [0, 1.24, -.004, .186, .138, c, 1], [0, 1.32, -.002, .19, .13, c, 1], [0, 1.385, .004, .176, .108, c, 1], [0, 1.425, .01, .115, .085, c, 1], [0, 1.445, .012, .074, .07, dk(c, .75), 1], [0, 1.475, .008, .068, .07, dk(c, 1.08), 1, 2, .4], [0, 1.48, .008, .056, .058, dk(c, .5), 1, 2, .5]]
+  const T = [[0, en ? .77 : .86, 0, .17, .135, dk(c, .7), 0], [0, en ? .785 : .872, 0, en ? .2 : .196, .152, c, 0], [0, .9, 0, .19, .146, c, 0], [0, .955, 0, .173, .134, c, 0], [0, 1.0, 0, .152, .116, dk(c, .8), 0, 1, .3], [0, 1.055, 0, .172, .134, c, 0, 1, .6], [0, 1.12, 0, .182, .14, c, 1], [0, 1.24, -.004, .194, .143, c, 1], [0, 1.32, -.002, .2, .136, c, 1], [0, 1.385, .004, .186, .112, c, 1], [0, 1.422, .012, .128, .088, c, 1], [0, 1.445, .012, .074, .07, dk(c, .75), 1], [0, 1.475, .008, .068, .07, dk(c, 1.08), 1, 2, .4], [0, 1.48, .008, .056, .058, dk(c, .5), 1, 2, .5]]
   b.loft(T, { ao, sq: .86, dir: V(0, 1, 0), f: (t, r) => { const f = sin(t); return [1, hi && f > .985 && r[1] < 1.4 && r[1] > .8 ? dk(c, .72) : null] } })
   b.loft([[0, .985, 0, .163, .127, dk(web, .7), 0], [0, .99, 0, .168, .132, web, 0], [0, 1.035, 0, .167, .131, web, 0], [0, 1.04, 0, .16, .125, dk(web, .7), 0]], { sq: .86, dir: V(0, 1, 0), flat: 1 })
   // 목과 머리: 앞은 -z. 눈두덩·볼·턱의 그늘은 색으로 넣는다
-  b.loft([[0, 1.43, .01, .052, .054, SKD, 1], [0, 1.47, .006, .05, .053, SKD, 1, 2, .6], [0, 1.53, 0, .05, .055, SKD, 2]], { dir: V(0, 1, 0), n: .8, flat: 1 })
+  b.loft([[0, 1.42, .012, .06, .056, SKD, 1], [0, 1.46, .009, .05, .052, SKD, 1, 2, .5], [0, 1.5, .004, .0475, .051, SKD, 2], [0, 1.545, .0, .0475, .052, SKD, 2]], { dir: V(0, 1, 0), n: .8, flat: 1 })
   const cap = k === 'FR', hair = '#4a3626'
-  b.loft([[0, 1.497, -.05, .022, .02, SKIN, 2], [0, 1.507, -.04, .038, .044, SKIN, 2], [0, 1.53, -.022, .055, .07, SKIN, 2], [0, 1.555, -.012, .063, .083, SKIN, 2], [0, 1.58, -.006, .069, .09, SKIN, 2], [0, 1.6, -.003, .073, .093, SKIN, 2], [0, 1.622, 0, .074, .093, SKIN, 2], [0, 1.645, 0, .075, .097, SKIN, 2], [0, 1.68, .004, .075, .096, cap ? hair : SKIN, 2], [0, cap ? 1.695 : 1.72, .006, .06, .078, hair, 2], [0, cap ? 1.7 : 1.74, .006, .03, .04, hair, 2]], { dir: V(0, 1, 0), n: 1.5, flat: 1, f: (t, r) => { const f = sin(t), s = abs(cos(t)), y = r[1], F = E => f > 0 && abs(s - E) < .16
-    if (f < -.1 && y > 1.545) return [1, hair]; if (f < .25 && y > 1.6) return [1, hair]; if (y === 1.622 && F(.42)) return [.955]; if (y === 1.645 && F(.4)) return [1.01]; if (y < 1.57 && f > .1) return [1, '#ae7f64']; return [1] } })
-  if (hi) { b.loft([[0, 1.645, -.086, .008, .009, SKIN, 2], [0, 1.628, -.087, .011, .0125, SKIN, 2], [0, 1.61, -.088, .0145, .018, SKIN, 2], [0, 1.596, -.088, .018, .0235, SKIN, 2], [0, 1.586, -.087, .0195, .0245, SKIN, 2], [0, 1.579, -.086, .017, .019, SKIN, 2], [0, 1.574, -.084, .01, .01, SKIN, 2]].reverse(), { dir: V(0, 1, 0), n: 1.7, flat: 1, sq: 1.5 }); for (const x of [-1, 1]) b.loft([[x * .075, 1.575, .008, .008, .012, SKD, 2], [x * .08, 1.6, .012, .01, .019, SKIN, 2], [x * .079, 1.625, .014, .009, .016, SKIN, 2]], { dir: V(0, 1, 0), n: .4, flat: 1 })
-    if (!cap) for (const x of [-1, 1]) b.loft([[x * .083, 1.65, -.02, .003, .008, '#3a2f22', 2], [x * .07, 1.56, -.035, .003, .008, '#3a2f22', 2], [x * .032, 1.5, -.062, .004, .008, '#3a2f22', 2], [-x * .008, 1.4915, -.067, .004, .008, '#3a2f22', 2]], { ref: V(1, 0, .4), n: .35, flat: 1 }) }
+  b.head(...n > 9 ? n < 12 ? [26, 26] : LOW ? [40, 40] : [56, 52] : n > 5 ? [18, 18] : [8, 8])
+  if (hi) {
+    if (!cap) for (const x of [-1, 1]) { const Y = [[1.665, .026], [1.62, .031], [1.58, .036], [1.55, .042], [1.525, .052], [1.507, .064]], o = Y.map(([y, f]) => { let w = .1; for (let i = 0; i < 40; i++) w -= headF(w, y, f) * .8; return [x * (w + .0015), y, -f, .0022, .0068, '#3a2f22', 2] }); b.loft([...o, [x * .008, 1.4915, -.0725, .003, .0068, '#3a2f22', 2], [-x * .006, 1.4908, -.073, .003, .0068, '#3a2f22', 2]], { ref: V(1, 0, .4), n: .4, flat: 1 }) } }
   // 철모와 베레
   const hd = dk(h, .55), H2 = (R, f) => b.loft(R.map(r => [0, r[0], r[3] || .004, r[1], r[2], r[4] || h, 2]), { dir: V(0, 1, 0), n: hi ? 2 : 1.3, flat: 1, f })
   if (cap) { H2([[1.672, .078, .1, .004, '#1d261e'], [1.676, .081, .103, .004, '#1d261e'], [1.692, .081, .103, .004, '#1d261e'], [1.697, .1, .118, .004], [1.725, .115, .128, .006], [1.75, .085, .1, .008], [1.76, .03, .04, .008]], (t, r) => [1 + (r[1] > 1.695 ? cos(t) * .16 : 0), null, r[1] > 1.695 ? -cos(t) * .028 : 0]); if (hi) b.loft([[-.045, 1.7, -.099, .012, .004, '#b9b08e', 2], [-.045, 1.725, -.099, .012, .004, '#b9b08e', 2]], { dir: V(0, 1, 0), n: .4, flat: 1 }) }
   else if (k === 'GB') H2([[1.668, .09, .11, .004, hd], [1.662, .15, .165, .004, hd], [1.664, .158, .173, .004], [1.671, .155, .17, .004], [1.688, .112, .132], [1.71, .104, .124], [1.74, .086, .104], [1.765, .052, .064], [1.775, .02, .025]])
   else if (en) H2([[1.64, .085, .106, .006, hd], [1.632, .122, .142, .01, hd], [1.637, .125, .145, .01], [1.668, .105, .127, .006], [1.7, .103, .124], [1.735, .092, .112], [1.765, .06, .075], [1.777, .022, .028]], (t, r) => [1, null, r[1] < 1.66 ? -max(0, .45 - sin(t)) * .036 + .008 : 0])
   else H2([[1.655, .085, .106, .004, hd], [1.646, .112, .136, .004, hd], [1.65, .115, .139, .004], [1.672, .107, .128], [1.705, .105, .125], [1.74, .092, .11], [1.77, .06, .074], [1.782, .022, .028]], (t, r) => [1 + (r[1] < 1.66 && sin(t) > .6 ? .06 : 0)])
+  if (hi) { const c2 = dk(c, .9), c3 = dk(c, 1.06)
+    for (const x of [-1, 1]) {
+      b.loft([[x * .07, 1.468, .03, .006, .02, c3, 1], [x * .073, 1.468, -.015, .006, .021, c3, 1], [x * .06, 1.458, -.055, .007, .023, c3, 1], [x * .042, 1.437, -.088, .008, .024, c3, 1], [x * .034, 1.415, -.106, .006, .017, c3, 1], [x * .034, 1.4, -.113, .003, .006, c3, 1]], { ref: V(1, .35, -.35), n: .6, flat: 1, sq: .8 })
+      b.loft([[x * .086, 1.225, -.1415, .042, .006, c2, 1], [x * .086, 1.232, -.144, .043, .008, c, 1], [x * .086, 1.3, -.143, .043, .008, c, 1], [x * .086, 1.306, -.142, .0445, .01, c2, 1], [x * .086, 1.33, -.135, .0445, .009, c3, 1], [x * .086, 1.334, -.131, .04, .005, c2, 1]].map(q => (q[2] += .012, q)), { dir: V(0, 1, 0), sq: .45, flat: 1, n: .8 })
+      b.loft([[x * .075, 1.446, .008, .018, .005, c3, 1], [x * .12, 1.431, .008, .02, .006, c3, 1], [x * .165, 1.408, .006, .021, .006, c3, 1], [x * .18, 1.394, .006, .02, .004, c2, 1]], { ref: V(0, 0, 1), sq: .5, flat: 1, n: .6 }) }
+    b.loft([[0, 1.045, -.122, .017, .006, c2, 0, 1, .6], [0, 1.14, -.1295, .017, .006, c3, 1], [0, 1.25, -.141, .017, .006, c3, 1], [0, 1.33, -.131, .017, .006, c3, 1], [0, 1.4, -.1, .015, .006, c3, 1], [0, 1.425, -.08, .01, .004, c2, 1]], { n: .5, flat: 1, sq: .5 })
+    if (k !== 'GB' && k !== 'FR') for (const [y, z] of [[1.09, -.1325], [1.17, -.139], [1.26, -.1475], [1.34, -.1335]]) b.loft([[0, y - .007, z, .004, .003, '#4a4030', 1], [0, y, z - .001, .0072, .0036, '#5a4e3a', 1], [0, y + .007, z, .004, .003, '#4a4030', 1]], { dir: V(0, 1, 0), n: .5, flat: 1 }) }
   // 멜빵·주머니·배낭
   for (const x of [-1, 1]) {
     b.loft([[x * .075, 1.03, -.125, .02, .006, web, 0, 1, .5], [x * .08, 1.15, -.136, .02, .006, web, 1], [x * .085, 1.28, -.14, .02, .006, web, 1], [x * .088, 1.37, -.112, .02, .006, web, 1], [x * .085, 1.425, -.03, .02, .006, web, 1], [x * .08, 1.42, .06, .02, .006, web, 1], [x * .075, 1.36, .118, .02, .006, web, 1]], { n: .4, flat: 1, sq: .5, lo: 1 })
@@ -418,33 +482,34 @@ const soldier = (k, n) => {
   // 다리: 무릎과 밑단에 천이 모인다
   for (const [x, t] of [[-.095, 4], [.095, 7]]) {
     const s = t + 1, f = t + 2, q = [x * .7, .95, 0, .07, .09, dk(d, .7), 0]
-    b.loft([q, [x * .9, .89, 0, .086, .108, dk(d, .8), 0, t, .4], [x, .84, 0, .097, .113, d, 0, t, .85], [x, .74, -.004, .09, .104, d, t], [x, .63, -.007, .08, .094, d, t], [x, .555, -.008, .073, .084, dk(d, .9), t, s, .2], [x, .515, -.01, .078, .086, d, t, s, .4], [x, .475, -.008, .07, .08, dk(d, .85), t, s, .65], [x, .43, 0, .074, .08, d, t, s, .9], [x, .35, .008, .072, .08, d, s], [x, .285, .008, .068, .074, d, s], [x, .25, .008, .07, .073, dk(d, .8), s], [x, .245, .01, .054, .06, dk(gt, .8), s], [x, .2, .012, .053, .059, gt, s], [x, .14, .014, .05, .057, gt, s], [x, .1, .012, .053, .064, dk(gt, .85), s, f, .5]].map(r => r).reverse(), { dir: V(0, 1, 0) })
-    b.loft([[x, .055, .088, .026, .034, bt, f], [x, .058, .078, .04, .052, bt, f], [x, .062, .03, .044, .062, bt, f], [x, .06, -.02, .045, .058, bt, f], [x, .044, -.08, .05, .044, bt, f], [x, .036, -.13, .049, .036, bt, f], [x, .03, -.165, .034, .028, bt, f]], { dir: V(0, 0, -1), min: .002, flat: 1, sq: .8 })
+    b.loft([q, [x * .9, .89, 0, .086, .108, dk(d, .8), 0, t, .4], [x, .84, 0, .102, .117, d, 0, t, .85], [x, .74, -.004, .1, .112, d, t], [x, .63, -.007, .092, .104, d, t], [x, .555, -.01, .084, .096, d, t, s, .2], [x, .515, -.013, .085, .096, d, t, s, .4], [x, .475, -.01, .081, .091, d, t, s, .65], [x, .43, 0, .084, .091, d, t, s, .9], [x, .35, .01, .085, .094, d, s], [x, .285, .01, .083, .09, d, s], [x, .245, .008, .072, .077, dk(d, .85), s], [x, .238, .01, .057, .064, dk(gt, .8), s], [x, .2, .012, .057, .064, gt, s], [x, .14, .014, .053, .061, gt, s], [x, .095, .008, .056, .07, dk(gt, .85), s, f, .5]].map(r => r).reverse(), { dir: V(0, 1, 0) })
+    b.loft([[x, .058, .086, .03, .038, bt, f], [x, .064, .076, .042, .056, bt, f], [x, .07, .03, .046, .068, bt, f], [x, .068, -.02, .048, .064, bt, f], [x, .054, -.075, .054, .05, bt, f], [x, .046, -.13, .055, .042, bt, f], [x, .042, -.165, .047, .036, bt, f], [x, .036, -.185, .03, .026, bt, f]], { dir: V(0, 0, -1), min: .002, flat: 1, sq: .8 }); if (hi) b.loft([[x, .003, -.015, .051, .102, '#15120e', f], [x, .02, -.015, .054, .107, '#15120e', f], [x, .027, -.015, .051, .103, '#1c1712', f]].map(q => [q[0], q[1], q[2] - .036, q[3], q[4] + .03, q[5], q[6]]), { dir: V(0, 1, 0), flat: 1, sq: .75 })
   }
   return b.geo()
 }
-const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 4)])
+const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 4), soldier(k, 10)])
 const man = k => {
-  const g = new T3.Group(), [u, v, far] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
+  const g = new T3.Group(), [u, v, far, mid] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
   JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.97 + (i * 37 % 7) * .01 + i * 1e-4)
-  return { g, m, J, u, v, far, wr: 0, wc: 0, wa: 0, id: i }
+  return { g, m, J, u, v, far, mid, wr: 0, wc: 0, wa: 0, id: i }
 }
-const suit = (o, k) => { [o.u, o.v, o.far] = gear(k); o.m.geometry = o.u }
+const suit = (o, k) => { [o.u, o.v, o.far, o.mid] = gear(k); o.m.geometry = o.u }
 // 자세: 달리기(엉덩이·무릎·발목, 어깨 반대로 돌기), 무릎쏴, 서기, 쓰러짐. 디딘 발이 땅에 닿게 골반 높이를 맞춘다
 const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
-  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < 14 ? o.u : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
+  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < (LOW ? 4.5 : 6) ? o.u : far < (LOW ? 11 : 15) ? o.mid : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
   o.ph = (o.ph ?? o.id * 1.7) + dt * (10.4 + o.id % 5 * .3) * (run || 0) + dt * .9 * (run ? 0 : 1) * 0; o.br = (o.br || o.id) + dt * 1.6; o.wr += ((run && !fall ? 1 : 0) - o.wr) * k; o.wc += ((crouch && !fall ? 1 : 0) - o.wc) * k; o.wa += ((crouch || aim ? 1 : 0) - o.wa) * k
   const r = o.wr, c = o.wc, s = max(0, 1 - r - c), p = o.ph; let up = -9
   for (const [i, a, q] of [[4, 0, 0], [7, PI, 1]]) {
     const w = p + a, S1 = sin(w), sw = max(0, cos(w + .35)), hR = .2 + .74 * S1, kR = -(.24 + 1.45 * sw ** 1.4), fR = -.55 * max(0, -S1) + .12 * max(0, S1)
-    const hC = q ? -.02 : 1.42, kC = q ? -1.52 : -1.42, fC = q ? -.5 : 0, hS = q ? -.06 : .1, kS = q ? -.06 : -.12
+    const wt = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)), ld = q ? wt : -wt, hC = q ? -.02 : 1.42, kC = q ? -1.52 : -1.42, fC = q ? -.5 : 0, hS = .05 + .09 * max(0, -ld) + (q ? -.03 : .04), kS = -.07 - .2 * max(0, -ld)
     let H1 = hR * r + hC * c + hS * s, K1 = kR * r + kC * c + kS * s, F1 = fR * r + fC * c + (-(hS + kS)) * s; if (fall) { H1 = lerp(H1, q ? -.12 : .5, fall); K1 = lerp(K1, q ? -.2 : -.95, fall); F1 = lerp(F1, -.7, fall) }
-    J[i].rotation.set(H1, 0, (q ? 1 : -1) * (.03 + .1 * c * (q ? 0 : 1) + fall * .16)); J[i + 1].rotation.x = K1; J[i + 2].rotation.x = F1
+    J[i].rotation.set(H1, (q ? -1 : 1) * (.16 * s + .05 * r), (q ? 1 : -1) * (.012 * r + .085 * s + .1 * c * (q ? 0 : 1) + fall * (.12 + o.id % 3 * .06))); J[i + 1].rotation.x = K1; J[i + 2].rotation.x = F1
     up = max(up, .02 + .41 * cos(H1) + max(.39 * cos(H1 + K1) + .1, .075))
   }
-  J[0].position.y = lerp(up + .045 * abs(cos(p + .3)) * r, .92, fall); J[0].rotation.set(-.1 * r, sin(p) * .14 * r, 0); J[1].rotation.set(-.2 * r - .1 * c + sin(o.br) * .012, -sin(p) * .3 * r + (fall ? .25 * fall : 0), sin(p) * .03 * r)
+  const sw2 = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)) * s * (1 - fall), tw = (o.id % 3 - 1) * fall
+  J[0].position.y = lerp(up + .045 * abs(cos(p + .3)) * r, .92, fall); J[0].position.x = sw2 * .022; J[0].rotation.set(-.12 * r, sin(p) * .15 * r + .06 * sw2, sin(p) * .035 * r - .045 * sw2 + tw * .3); J[1].rotation.set(-.22 * r - .1 * c - .035 * s + sin(o.br) * .014, -sin(p) * .32 * r - .1 * sw2 + (fall ? .25 * fall + tw * .5 : 0), sin(p) * .03 * r + .06 * sw2)
   J[2].rotation.set(.24 * r + .02 * c - .06 * o.wa + fall * .5, sin(p) * .16 * r + sin(o.br * .37 + o.id) * .3 * (s + r * .25) * (1 - o.wa), fall * .4); const low = 1 - o.wa
-  J[3].rotation.set((-.3 + sin(p * 2) * .05 * r) * low + sin(o.br) * .01 + fall * 1.5, .5 * low * (.6 + .4 * r), -.12 * low)
+  J[3].rotation.set((-.3 + sin(p * 2 - .7) * .075 * r) * low + sin(o.br - .5) * .014 + fall * (1.2 + tw * .3), (.5 * (.6 + .4 * r) + sin(p - .5) * .07 * r) * low, (-.12 + cos(p - .4) * .05 * r) * low + tw * .3); J[3].position.y = .3 + sin(p * 2 - .9) * .012 * r + sin(o.br) * .003
 }
 
 const at = H
@@ -483,7 +548,7 @@ function setGun() {
   q.loft([[.041, -.121, .255, .027, .03, sd], [.036, -.1, .225, .026, .032, sk], [.028, -.078, .19, .038, .024, sk], [.02, -.066, .16, .036, .022, sk], [.014, -.06, .14, .026, .018, sk]], { ref: F, flat: 1 })
   for (let i = 0; i < 3; i++) { const y = -.05 - i * .021; q.loft([[.03, y, .165, .0112, .0112, sk], [.034, y - .002, .135, .0112, .0112, sd], [.018, y - .003, .112, .0105, .0105, sk], [-.006, y - .003, .108, .009, .009, sk]], { ref: F, n: .6, flat: 1 }) }
   q.loft([[.034, -.055, .185, .0125, .0125, sk], [.031, -.03, .16, .0115, .0115, sk], [.029, -.018, .132, .0105, .0105, sd], [.028, -.014, .11, .008, .008, sk]], { ref: V(0, 0, 1), n: .6, flat: 1 })
-  gunB.body(q)
+  gunB.body(q, -1)
 }
 gunM = gunB.mesh(MV, GUN); gunM.castShadow = false; gunM.receiveShadow = false
 }
