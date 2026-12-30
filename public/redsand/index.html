@@ -1131,7 +1131,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.30';
+const VER='Red Sand BETA 0.31';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1334,7 +1334,7 @@ function zap([f0,f1,du]){try{if(navigator.vibrate)navigator.vibrate(du>.3?40:du<
 function gun(dt){const on=gunOn(),b=$('#fire');GF.forEach((o,i)=>o.visible=!S.guns[i]);{const v=on&&!modal&&S.guns.filter(Boolean).length>1,q=$('#gsw');if(q.sh!==v){q.sh=v;q.style.display=v?'flex':'none'}}if(gI!==(S.gw||0))setGun(S.gw||0);gHot=Math.max(0,gHot-dt);GN_.anim(dt,gKick,gHot>0);gUp+=((on?1:0)-gUp)*Math.min(1,dt*8);GN_.r.visible=gUp>.02&&!P.in&&!P.rv;const sh=on&&!modal;if(b.sh!==sh){b.sh=sh;b.style.display=sh?'flex':'none';$('#xh').style.display=sh?'block':'none';if(!sh){gOn=false;b.classList.remove('on')}
   if(sh&&!S.gun){S.gun=1;if(matchMedia('(pointer:coarse)').matches)toast('발사 단추를 누르고 있으면 광선총을 쏜다.');else toast('광선총은 Shift를 눌러 쏜다.')}}
  gCd-=dt;gE=Math.min(100,gE+dt*(gCd<-.35?26:7));gKick*=Math.exp(-dt*11);
- const tall=cam.aspect<.9,hw=tall?.052:.17;GN_.r.scale.setScalar(tall?.7:.95);gBob+=(Math.sin(P.bob)*.006-gBob)*.4;GN_.r.position.set(hw,(tall?-.15:-.175)-(1-gUp)*.35+gBob,-.5+gKick*.05);GN_.r.rotation.set(.05+gKick*.16-(1-gUp)*.7,.12,0);
+ const tall=cam.aspect<.9,hw=tall?.052:.17;GN_.r.scale.setScalar(tall?.6:.8);gBob+=(Math.sin(P.bob)*.006-gBob)*.4;GN_.r.position.set(hw,(tall?-.15:-.175)-(1-gUp)*.35+gBob,-.5+gKick*.05);GN_.r.rotation.set(.05+gKick*.16-(1-gUp)*.7,.12,0);
  if(sh&&!busy&&(gOn||keys.has('ShiftLeft')||keys.has('ShiftRight')||keys.has('KeyF'))&&gCd<=0){if(gE>=GW[gI].e){cam.updateMatrixWorld();shoot()}else{gCd=.5;blip(150,.09,'square',.05)}}
  const x=gX;if(x.t<1){x.t+=dt*2.2;const f=Math.max(0,1-x.t*3.2),e=Math.max(0,1-x.t);if(f>0)GN_.muz(gM);const bl=gM.distanceTo(gP);for(const m of x.bm){m.visible=f>0;m.material.opacity=m.o*f;const w=m.w*GW[gI].w*(.5+f*.5);m.position.copy(gM);m.lookAt(gP);m.scale.set(w,w,bl)} // 반동으로 총이 들려도 광선은 총구에서 나간다
   x.mz.visible=f>0;if(f>0){x.mz.position.copy(gM);x.mz.scale.setScalar(.34*f+.05);x.mz.material.opacity=f}if(x.hs.visible){x.hs.scale.setScalar(.5+1.5*Math.sqrt(x.t));x.hs.material.opacity=e*e;x.hs.visible=e>0}
