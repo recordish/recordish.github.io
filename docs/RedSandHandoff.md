@@ -24,7 +24,11 @@
   - 시험 `node tools/redsand/check/rover.js`. 속도를 재는 곳은 `G.drive`를 정해진 시간만큼 돌린다(시험용 컴퓨터가 느려 실제 시간으로는 벽까지 못 간다)
 - 행동 단추(사용자 2026-12-30 "1": 시안 1 헬멧 유리, BETA 0.25): `#act`, 시안 `tools/redsand/button_mock.html`. 그림은 `AI`(`class="f"`는 옅게 채우는 면), 작업 중에는 "…" 대신 테두리 `.pr`가 차오른다
 - 광선총(사용자 2026-12-30 "광선총 넣기", BETA 0.26): `/* 광선총 */` 칸. 바깥에서 걸을 때만 들고(`gunOn`), 단추 `#fire` 누르고 있기나 Shift·F로 쏜다. 맞는 것은 `gunRay()`(땅·바위·기지·탐사차·상자), 기운 `gE`는 저절로 찬다. 시험 `node tools/redsand/check/gun.js`
-- 외계인(사용자 2026-12-30 "온몸이 검은 물체, 냉장고만한 몸체, 1미터정도 다리 4개"): 시안 12개 `tools/redsand/alien_mock.js`, 찍기 `alien_shot.js`. 고르면 게임에 넣고 `gunRay()`에 더한다
+- 외계인(사용자 2026-12-30 "온몸이 검은 물체, 냉장고만한 몸체, 1미터정도 다리 4개" → 시안 12 뒤틀린 기둥, "크게모양이 살짝 다양하게 특히 크기는 아주다양하게", BETA 0.27): `/* 외계인 */` 칸. 여덟 마리(`AL`), 자리마다 크기 등급 `ASZ`(0.28배~4.8배)라 늘 작은 것부터 큰 것까지 섞인다. 모양은 나타날 때마다 `aShape()`가 새로 뽑는다(높이·굵기·비틀림·다리). 저장하지 않는다
+  - 기지 둘레 `SAFE()`(낮 23m, 밤 16m) 안에는 안 들어온다. 가까이 가면 쫓아와 우주복 산소를 깎고(큰 것이 더 세다), 탐사차 안은 안전하다. 작은 것은 탐사차에 치이고 큰 것에는 막힌다
+  - 맞는 횟수는 크기에 따라 1~14번(`aHurt`·`aKill`), 쓰러지면 38초 뒤 멀리서 다시 나타난다. 잡은 수는 `S.kills`(아직 화면에 안 보임)
+  - 시안 12개 `tools/redsand/alien_mock.js`·`alien_shot.js`, 시험 `node tools/redsand/check/alien.js`(`G.aliens`를 정해진 시간만큼 돌린다)
+- 광선총 모양 시안 12개(사용자 "광선총 시안12개 어벤저스 참고해서"): `tools/redsand/gun_mock.js`·`gun_shot.js`. 영화 속 물건을 그대로 베끼지 않는다. 고르면 `GN_`의 총 몸만 바꾼다(장갑·팔·총구 끝 `tip` 자리는 그대로)
 - 관리자 페이지는 https://recordish.com/admin/#redsand 로 합침(2026-12-30, 코드 `src/admin/`, 옛 주소는 저절로 넘어감). 자료는 두 곳에서 받는다
   - 익명 집계: Worker `redsand-log`(코드 `tools/redsand/log/worker.js`, 표 `schema.sql`, D1 `redsand-log`). 게임의 `LOG`가 방문·시작·2분마다·화면을 떠날 때·결말에 보낸다. 무작위 번호(localStorage `redsand_pid`), 나라·언어·기기·플레이 시간·SOL·결말만. 이름·이메일·IP는 넣지 않는다. 추적 거부(GPC·DNT)나 자동 시험(webdriver)은 안 보내고, 1년 방문이 없으면 지운다. 손으로 시험할 때는 주소에 `?logtest`(받기만 하고 쌓지 않음)
   - 로그인한 사람의 저장 기록 합계: Worker `redsand-save`의 `/admin`

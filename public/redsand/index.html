@@ -169,6 +169,7 @@ const P={x:0,z:1,yaw:Math.PI,pitch:0,in:true,bob:0,rv:false};
 // 코드 안의 글은 한국어 그대로 두고, 화면에 내보낼 때 tr()가 옮긴다(기본 영어, 기기 언어가 한국어·일본어·스페인어면 그 언어, 설정에서 고르기)
 // 숫자는 #로 바꿔 찾고 차례대로 다시 넣는다. 열 차례: 영어·일본어·스페인어. 새 글을 만들면 여기에도 넣는다(시험: tools/mars/check/tr.js)
 const TR={
+'검은 것이 다가온다. 광선총으로 쏘자.':['Something black is coming. Shoot it with the ray gun.','黒いものが近づいてくる。光線銃で撃とう。','Algo negro se acerca. Dispárale con la pistola de rayos.','Algo negro aproxima-se. Dispara com a pistola de raios.','Sesuatu yang hitam mendekat. Tembak dengan pistol sinar.','Etwas Schwarzes kommt näher. Schieß mit der Strahlenpistole.','Qualcosa di nero si avvicina. Spara con la pistola a raggi.','มีบางสิ่งสีดำกำลังเข้ามา ยิงด้วยปืนลำแสง','Något svart närmar sig. Skjut det med strålpistolen.','Une chose noire approche. Tire avec le pistolet laser.','Có thứ gì đó màu đen đang tới. Hãy bắn bằng súng tia.'],
 '발사':['Fire','発射','Fuego','Fogo','Tembak','Feuer','Fuoco','ยิง','Skjut','Tir','Bắn'],
 '발사 단추를 누르고 있으면 광선총을 쏜다.':['Hold the Fire button to shoot the ray gun.','発射ボタンを押し続けると光線銃を撃つ。','Mantén pulsado Fuego para disparar la pistola de rayos.','Mantém Fogo premido para disparar a pistola de raios.','Tahan tombol Tembak untuk menembakkan pistol sinar.','Halte Feuer gedrückt, um die Strahlenpistole abzufeuern.','Tieni premuto Fuoco per sparare con la pistola a raggi.','กดปุ่มยิงค้างไว้เพื่อยิงปืนลำแสง','Håll in Skjut för att skjuta med strålpistolen.','Maintiens Tir pour tirer au pistolet laser.','Giữ nút Bắn để bắn súng tia.'],
 '광선총은 Shift를 눌러 쏜다.':['Press Shift to shoot the ray gun.','光線銃はShiftで撃つ。','Pulsa Shift para disparar la pistola de rayos.','Carrega em Shift para disparar a pistola de raios.','Tekan Shift untuk menembakkan pistol sinar.','Mit Shift feuerst du die Strahlenpistole ab.','Premi Shift per sparare con la pistola a raggi.','กด Shift เพื่อยิงปืนลำแสง','Tryck på Shift för att skjuta med strålpistolen.','Appuie sur Maj pour tirer au pistolet laser.','Nhấn Shift để bắn súng tia.'],
@@ -947,7 +948,7 @@ function drive(dt){let f=joy.y,s=joy.x;const on=(...k)=>k.some(c=>keys.has(c)),v
  const ox=v.x,oz=v.z;v.x+=Math.cos(v.a)*RV.v*dt;v.z-=Math.sin(v.a)*RV.v*dt;let bx=0,bz=0;
  const push=(x,z)=>{v.x+=x;v.z+=z;bx+=x;bz+=z};
  for(const lx of[1.3,-.6,-2.3]){const R0=1.35,c=()=>rvAt(lx,0),ob=(ax,az,r)=>{const[x,z]=c(),dx=x-ax,dz=z-az;if(Math.abs(dx)>=r+R0||Math.abs(dz)>=r+R0)return;const q=Math.hypot(dx,dz);if(q<r+R0&&q>.001)push(dx/q*(r+R0-q),dz/q*(r+R0-q))};
-  for(const o of RB)ob(...o);for(const o of RB2)ob(...o);CR.forEach(([x,z],i)=>S.crates[i]&&ob(x,z,.8));LG.forEach(o=>ob(o[0],o[1],.35));ob(0,0,DOME+.4);
+  for(const o of RB)ob(...o);for(const o of RB2)ob(...o);CR.forEach(([x,z],i)=>S.crates[i]&&ob(x,z,.8));LG.forEach(o=>ob(o[0],o[1],.35));ob(0,0,DOME+.4);for(const e of AL)if(!e.dead){const[x,z]=c(),q=Math.hypot(e.x-x,e.z-z);if(q<R0+.4*e.s){if(e.s<1.15&&Math.abs(RV.v)>3.5){aKill(e);hit(.02,60)}else if(e.s>=1.15)ob(e.x,e.z,.4*e.s)}}
   const[x,z]=c(),nx=clamp(x,-2,2),nz=clamp(z,6,TZ1+1.6);ob(nx,nz,.01)} // 터널과 문 앞은 비워 둔다
  if(bx||bz){const l=Math.hypot(bx,bz),k=(Math.cos(v.a)*bx-Math.sin(v.a)*bz)/l*Math.sign(RV.v);if(k<0){if(Math.abs(RV.v)*-k>2.5){hit(.03,90);blip(70,.25,'sawtooth',.12)}RV.v*=Math.max(0,1+k)}}
  v.x=clamp(v.x,-540,540);v.z=clamp(v.z,-540,540);const m=Math.hypot(v.x-ox,v.z-oz);v.c=clamp(v.c-m*.11);if(v.c<=0&&!lowT)toast('탐사차 배터리가 떨어졌다. 천천히만 움직인다.');lowT=v.c<=0;
@@ -1006,7 +1007,7 @@ function endSol(forced){
  if(Math.random()<.15*hd){const v=Math.round(6*hd);S.water=clamp(S.water-v);out.push(tr('밤사이 물 재생기가 샜다. 물 −'+v))}
  {const v=S.rv,c=Math.round(Math.min(100-v.c,(Math.hypot(v.x,v.z)<40?60:25)*(st?.5:1)));if(c>0){v.c=clamp(v.c+c);out.push(tr('탐사차 배터리 +'+c))}}
  S.sol++;devX=null;fall=0;S.t=6;S.suit=100;S.storm=S.stormNext;S.stormNext=!S.storm&&Math.random()<.25;
- P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;
+ P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;AL.forEach(a=>{a.st=0;if(!a.dead&&Math.hypot(a.x,a.z)<34)aSpawn(a)});
  const dead=S.o2<=0?'산소가':S.water<=0?'물이':S.food<=0?'식량이':null;
  if(dead)return finish(false,dead);
  if(S.sol>=S.rescue)return finish(true);
@@ -1108,7 +1109,7 @@ let delT=0;$('#bDel').onclick=async()=>{const b=$('#bDel');if(!delT){b.textConte
  clearTimeout(delT);delT=0;b.textContent=tr('저장한 기록 지우기');try{await sent;await api('/save','DELETE');LOG.del();logK='';if(rid)rid.then(r=>r.event&&r.event('clear'),()=>{});[KEY,'redsand_end','redsand_at'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
 let introT=0;
 function start(cont){const o=mine().save||(S.id?S:null);S=fresh();if(cont)S=Object.assign(S,mine().save);else if(o)S.past=[gid(o),...(o.past||[])].slice(0,20);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- S.rv=Object.assign({},S.rv);rvOut(true);P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;mClose();audioInit();sync();LOG.send({s:1});
+ S.rv=Object.assign({},S.rv);rvOut(true);P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;AL.forEach(a=>aSpawn(a));devX=null;fall=shake=0;mClose();audioInit();sync();LOG.send({s:1});
  clearTimeout(introT);const L=S.sol===1?['폭풍이 지나가고 기지에 나 혼자다. 구조선은 20솔 뒤에 온다.',matchMedia('(pointer:coarse)').matches?'왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러본다.':'W A S D로 걷고, 마우스를 끌어 둘러본다. 행동은 E.','문 밖 태양판부터 닦자. 감자도 심어야 한다.']:['SOL '+S.sol];
  (function next(){if(!playing)return;toast(L.shift());if(L.length)introT=setTimeout(next,3600)})()}
 // 전체화면은 누른 순간에만 열 수 있다. 아이폰 사파리는 지원하지 않아 그냥 시작한다
@@ -1118,7 +1119,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.26';
+const VER='Red Sand BETA 0.27';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1205,9 +1206,62 @@ function hear(dt){if(!AC||!muf)return;const on=playing&&!modal,out=on&&!P.in&&!P
 function blip(fr,dur,type,vol){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.value=fr;
  g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+(dur||.12));o.connect(g);g.connect(muf||AC.destination);o.start();o.stop(t+(dur||.12))}
 
+/* ---------- 외계인 ---------- */
+// 사용자 2026-12-30: 온몸이 검은 뒤틀린 기둥에 다리 넷(시안 12). "모양은 살짝 다양하게, 크기는 아주 다양하게"
+// 자리마다 크기 등급(ASZ)이 있어 언제나 작은 것부터 큰 것까지 섞여 있다. 모양은 나타날 때마다 aShape()가 새로 뽑는다. 저장하지 않는다
+// 기지 둘레 SAFE 안에는 안 들어온다. 가까이 가면 쫓아와 부딪쳐 우주복 산소를 깎고, 탐사차 안은 안전하다
+const ASZ=[.28,.42,.62,.95,1.4,2.1,3.2,4.8],SAFE=()=>S.t>19?16:23,AL=[],aR=(a,b)=>a+Math.random()*(b-a);
+const aCyl=new THREE.CylinderGeometry(.68,1,1,12),aSeg=new THREE.InstancedMesh(aCyl,L(0x09090c,{roughness:.22,env:.55}),ASZ.length*12),aBall=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),L(0x09090c,{roughness:.22,env:.55}),ASZ.length*8);
+for(const m of[aSeg,aBall]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m)}
+// 쓰러질 때 흩어지는 검은 가루
+const aDu=(()=>{const n=90,g=new THREE.BufferGeometry(),p=new Float32Array(n*3).fill(-999);g.setAttribute('position',new THREE.BufferAttribute(p,3));const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),gr=q.createRadialGradient(16,16,3,16,16,15);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(0,0,32,32);const o=new THREE.Points(g,new THREE.PointsMaterial({color:0x050506,map:new THREE.CanvasTexture(c),size:.13,transparent:true,opacity:.92,depthWrite:false}));o.frustumCulled=false;o.renderOrder=6;scene.add(o);return{o,p,v:[...Array(n)].map(()=>new THREE.Vector3()),l:new Float32Array(n),i:0}})();
+function puff(x,y,z,s,n){for(let k=0;k<n;k++){const i=aDu.i++%90;aDu.p.set([x+aR(-.4,.4)*s,y+aR(-.7,.7)*s,z+aR(-.4,.4)*s],i*3);aDu.v[i].set(aR(-1,1),aR(.2,1.6),aR(-1,1)).multiplyScalar(.8+s*.7);aDu.l[i]=aR(.6,1.3)}}
+function aShape(){const h=aR(1.45,2.2),w=aR(.66,1),d=aR(.48,.76),tw=aR(1.2,2.9)*(Math.random()<.5?-1:1),pn=aR(.04,.2),tp=aR(-.22,.2),ln=aR(-.13,.13),sl=aR(-.35,.35),ph=aR(-.6,.6),g=new THREE.BoxGeometry(w,h,d,12,48,12),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/h,a=y*tw,k=(1+pn*Math.cos(y*6.283+ph))*(1+tp*y),x=p.getX(i)*k,z=p.getZ(i)*k,c=Math.cos(a),n=Math.sin(a);p.setXYZ(i,x*c-z*n+ln*Math.sin(y*3.1),p.getY(i)+(y>0?y*y*4*sl*x:0),x*n+z*c)}
+ g.computeVertexNormals();return{g,h,w,L:aR(.85,1.2),sp:aR(.85,1.25),th:aR(.8,1.35)}}
+function aSpawn(a,far){a.b.geometry.dispose();Object.assign(a,aShape());a.b.geometry=a.g;a.s=ASZ[a.i]*aR(.85,1.18);a.hp=a.mh=Math.max(1,Math.round(3*Math.pow(a.s,.9)));
+ let n=0;do{const t=Math.random()*6.283,d=aR(40,far?130:95);a.x=Math.cos(t)*d;a.z=Math.sin(t)*d}while(++n<60&&(Math.hypot(a.x-P.x,a.z-P.z)<(far?55:34)||RB.some(o=>Math.hypot(o[0]-a.x,o[1]-a.z)<o[2]+a.s*.7)));
+ a.y=Math.random()*6.283;a.ph=Math.random();a.v=0;a.st=0;a.hit=a.cd=a.fl=a.dead=a.dn=0;a.gy=H(a.x,a.z);a.tx=a.x;a.tz=a.z;a.wt=aR(0,3);a.b.scale.setScalar(a.s);a.b.visible=true}
+ASZ.forEach((_,i)=>{const b=new THREE.Mesh(new THREE.BufferGeometry(),L(0x09090c,{roughness:.22,env:.55}));b.castShadow=b.receiveShadow=true;b.rotation.order='YXZ';b.visible=false;scene.add(b);AL.push({i,b,dead:9,s:1})});
+const LEG=[[-1,1,0],[1,1,.5],[1,-1,0],[-1,-1,.5]],aA=new THREE.Vector3(),aB=new THREE.Vector3(),aC=new THREE.Vector3(),aD=new THREE.Vector3(),aQ=new THREE.Vector3(),aO=new THREE.Object3D(),STR=.33;
+function aHurt(a,x,y,z){if(a.dead)return;a.hp--;a.fl=1;a.hit=.28;a.st=2;puff(x,y,z,Math.min(1,a.s*.5),6);if(a.hp<=0)aKill(a);else blip(90/Math.sqrt(a.s)+30,.12,'square',.06)}
+function aKill(a){if(a.dead)return;a.dead=.001;S.kills=(S.kills||0)+1;puff(a.x,a.gy+1.6*a.s,a.z,a.s,26);blip(Math.max(28,120/a.s),.7,'sawtooth',.14)}
+// 광선이나 탐사차가 맞았는지 볼 몸통 공 셋(높이, 반지름)
+const aBody=a=>{const m=.955*a.L+a.h/2;return[[m-a.h*.32,.43],[m,.45],[m+a.h*.32,.43]].map(([y,q])=>[a.gy+y*a.s,q*a.s*(a.w/.82)+.1])};
+function aliens(dt){let si=0,bi=0,ch=0;const safe=SAFE(),out=!P.in&&Math.hypot(P.x,P.z)>safe-3;for(const a of AL)if(a.st===1&&!a.dead)ch++;
+ for(const a of AL){if(a.dead){a.dead+=dt;if(a.dead>3.4&&a.b.visible)a.b.visible=false;if(a.dead>38)aSpawn(a,true);if(!a.b.visible)continue}
+  const s=a.s,dx=P.x-a.x,dz=P.z-a.z,q=Math.hypot(dx,dz)||1,see=24+7*s;a.hit=Math.max(0,a.hit-dt);a.cd-=dt;a.fl=Math.max(0,a.fl-dt*4);let want=0,ty=a.y;
+  if(!a.dead){
+   // 0 거닐기 · 1 알아채고 쫓기 · 2 맞아서 쫓기
+   if(!a.st&&out&&q<see&&ch<3){a.st=1;ch++;blip(Math.max(30,85/Math.sqrt(s)),.9,'sawtooth',.09);if(!S.al){S.al=1;toast('검은 것이 다가온다. 광선총으로 쏘자.')}}
+   if(a.st&&(!out||q>(a.st>1?110:see*1.7)))a.st=0;
+   const reach=.62*s+.75;if(a.st){ty=Math.atan2(dx,dz);want=q>reach?(2.7+1.5*Math.min(1.4,Math.pow(s,.5))):0;
+    if(q<reach+.35&&a.cd<=0&&!a.hit){a.cd=1.5;a.lu=1;if(!P.rv){S.suit=clamp(S.suit-(6+5*Math.min(s,3.5)));hit(.03+.012*Math.min(s,4),160);P.x+=dx/q*.5*Math.min(2,s);P.z+=dz/q*.5*Math.min(2,s)}else hit(.02,60);blip(62,.3,'sawtooth',.2)}}
+   else{a.wt-=dt;const gx=a.tx-a.x,gz=a.tz-a.z,g=Math.hypot(gx,gz);if(g>1.2+s){ty=Math.atan2(gx,gz);want=.9+.35*s}else if(a.wt<0){const t=Math.random()*6.283,d=aR(safe+8,120);a.tx=Math.cos(t)*d;a.tz=Math.sin(t)*d;a.wt=aR(2,7)}}
+   if(a.hit)want*=.15;const da=Math.atan2(Math.sin(ty-a.y),Math.cos(ty-a.y)),tr=(a.st?3.4:1.5)/Math.pow(s,.35)*dt;a.y+=clamp(da,-tr,tr);want*=Math.max(.15,Math.cos(da));a.v+=(want-a.v)*Math.min(1,dt*4);
+   let nx=a.x+Math.sin(a.y)*a.v*dt,nz=a.z+Math.cos(a.y)*a.v*dt;const pushO=(x,z,R0)=>{const ex=nx-x,ez=nz-z,e=Math.hypot(ex,ez);if(e<R0&&e>.001){nx=x+ex/e*R0;nz=z+ez/e*R0;return true}};
+   let bump=pushO(0,0,safe+.6*s);for(const o of RB)if(o[2]>s*.75&&Math.abs(o[0]-nx)<9&&Math.abs(o[1]-nz)<9)bump=pushO(o[0],o[1],o[2]+.55*s)||bump;for(const o of RVO)pushO(o[0],o[1],o[2]+.4*s);for(const o of AL)if(o!==a&&!o.dead&&o.s>=s)pushO(o.x,o.z,.55*(s+o.s));
+   if(bump&&!a.st&&Math.random()<dt)a.wt=a.tx=0,a.tx=a.x,a.tz=a.z;
+   const mv=Math.hypot(nx-a.x,nz-a.z);a.x=clamp(nx,-520,520);a.z=clamp(nz,-520,520);const p0=a.ph;a.ph=(a.ph+Math.min(mv/(4*STR*s),dt*5))%1;
+   if(s>1.8&&q<45&&(p0<.5)!==(a.ph<.5)&&a.v>.4){blip(34,.16,'sine',Math.min(.22,.05*s*(1-q/50)));shake=Math.max(shake,.0022*s*(1-q/45))}}
+  a.lu=Math.max(0,(a.lu||0)-dt*3);
+  // 몸통: 걸음에 맞춰 흔들리고, 덤빌 때 숙이고, 죽으면 옆으로 쓰러져 모래로 가라앉는다
+  const f=a.dead?Math.min(1,a.dead/.75):0,fall=f*f,sink=a.dead>1.7?(a.dead-1.7)*1.1*s:0,mid=.955*a.L+a.h/2,go=Math.min(1,a.v/2),w2=a.ph*12.566,tm=U.uTime.value;
+  a.b.position.set(a.x,a.gy+s*(mid*(1-fall)+.42*fall+(.035*Math.cos(w2)*go+.012*Math.sin(tm*1.7+a.i))*(1-fall))-sink,a.z);a.b.rotation.set(.07*go+Math.sin(a.lu*3.14)*.4-a.hit*.7,a.y+.05*Math.sin(tm*.9+a.i*2),.045*Math.sin(w2/2)*go+fall*1.45);a.b.material.emissive.setHex(0x2affc4);a.b.material.emissiveIntensity=a.fl*a.fl*.55;a.b.updateMatrixWorld();
+  const c=Math.cos(a.y),n=Math.sin(a.y);let gs=0;
+  LEG.forEach(([lx,lz,o],k)=>{const t=(a.ph+o)%1,sw=t>.5,u=sw?(t-.5)*2:t*2,off=(sw?-1+2*u*u*(3-2*u)*1:1-2*u)*STR*go,up=sw?Math.sin(u*Math.PI)*.2*go:0,S2=a.sp;
+   aA.set(lx*.26*a.w/.82,1.02*a.L-mid,lz*.22).applyMatrix4(a.b.matrixWorld);
+   const W=(v,x,y,z,g)=>v.set(a.x+(x*c+z*n)*s,(g===undefined?a.gy:g)+y*s,a.z+(-x*n+z*c)*s),fx=lx*.48*S2,fz=lz*.52*S2+off;W(aD,fx,0,fz);const gh=H(aD.x,aD.z);gs+=gh;W(aD,fx,.02+up,fz,gh);
+   const e=1-fall*.75;W(aB,lx*(.46+.35*fall)*S2,.74*a.L*e+up*.5,lz*.62*S2+off*.35);W(aC,lx*(.46+.2*fall)*S2,.3*a.L*e+up,lz*.3*S2+off*.8);if(sink){aB.y-=sink;aC.y-=sink;aD.y-=sink}
+   for(const[A,B,r0]of[[aA,aB,.095],[aB,aC,.06],[aC,aD,.042]]){aQ.subVectors(B,A);const l=aQ.length()||.001;aO.position.addVectors(A,B).multiplyScalar(.5);aO.quaternion.setFromUnitVectors(UP,aQ.multiplyScalar(1/l));aO.scale.set(r0*a.th*s,l,r0*a.th*s);aO.updateMatrix();aSeg.setMatrixAt(si++,aO.matrix)}
+   for(const[A,r0]of[[aB,.064],[aC,.046]]){aO.position.copy(A);aO.scale.setScalar(r0*a.th*s);aO.updateMatrix();aBall.setMatrixAt(bi++,aO.matrix)}});
+  a.gy+=(gs/4-a.gy)*Math.min(1,dt*6)}
+ aSeg.count=si;aBall.count=bi;aSeg.instanceMatrix.needsUpdate=aBall.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<90;i++)if(aDu.l[i]>0){aDu.l[i]-=dt;const v=aDu.v[i];v.y-=2.6*dt;for(let j=0;j<3;j++)aDu.p[i*3+j]+=v.getComponent(j)*dt;if(aDu.l[i]<=0)aDu.p[i*3+1]=-999}aDu.o.geometry.attributes.position.needsUpdate=true}
+
 /* ---------- 광선총 ---------- */
 // 사용자 2026-12-30 "광선총 넣기". 바깥에서 걸을 때만 든다. 발사: 단추를 누르고 있기, 자판 Shift·F. 기운(gE)은 쏘면 줄고 저절로 찬다(저장하지 않음)
-// 맞는 것은 gunRay()가 찾는다. 외계인을 넣으면 여기에 더한다
+// 맞는 것은 gunRay()가 찾는다
 const GC1=0x6affdc,GN_=(()=>{const g=new THREE.Group(),r=new THREE.Group(),W=L(0xd6d0c4,{roughness:.38,metalness:.25,env:.8}),D=L(0x2b2e33,{roughness:.45,metalness:.6,env:.7}),O=L(0xc9551f,{roughness:.5}),Q=L(0x9a9ea4,{roughness:.3,metalness:.85,env:1}),GL=L(0xc8c4bb,{roughness:.85}),GR=L(0x4a4d52,{roughness:.8}),hot=glow(GC1,{fog:false});
  const c=(r0,r1,l,m,z,n)=>{const o=add(new THREE.CylinderGeometry(r1,r0,l,n||20),m,0,0,z,g);o.rotation.x=-Math.PI/2;return o},ri=(R0,t,m,z)=>add(new THREE.TorusGeometry(R0,t,8,28),m,0,0,z,g);
  const lt=add(new THREE.LatheGeometry([[0,-.13],[.026,-.128],[.044,-.1],[.052,-.05],[.05,0],[.04,.05],[.026,.09],[.022,.12]].map(a=>new THREE.Vector2(...a)),28),W,0,0,0,g);lt.rotation.x=-Math.PI/2;
@@ -1232,15 +1286,16 @@ const gX=(()=>{const N=64,c=document.createElement('canvas');c.width=c.height=N;
  return{bm,mz,hs,pm,P0,v:[...Array(n)].map(()=>new THREE.Vector3()),sc,si:0,t:1}})();
 let gE=100,gCd=0,gOn=false,gKick=0,gUp=0,gBob=0;const gO=new THREE.Vector3(),gD=new THREE.Vector3(),gM=new THREE.Vector3(),gP=new THREE.Vector3();
 const gunOn=()=>playing&&!P.in&&!P.rv;
-// 눈에서 화면 가운데로 곧게: 땅·바위·기지·탐사차·보급 상자 가운데 가장 가까운 것 {t 거리, k 종류}
-function gunRay(o,d,max){let t=max,k='';const ball=(x,y,z,r,n)=>{const a=o.x-x,b=o.y-y,c=o.z-z,B=a*d.x+b*d.y+c*d.z,q=B*B-(a*a+b*b+c*c-r*r);if(q<0)return;const u=-B-Math.sqrt(q);if(u>.2&&u<t){t=u;k=n}};
+// 눈에서 화면 가운데로 곧게: 땅·바위·기지·탐사차·보급 상자 가운데 가장 가까운 것 {t 거리, k 종류, a 외계인}
+function gunRay(o,d,max){let t=max,k='',al=null;const ball=(x,y,z,r,n)=>{const a=o.x-x,b=o.y-y,c=o.z-z,B=a*d.x+b*d.y+c*d.z,q=B*B-(a*a+b*b+c*c-r*r);if(q<0)return;const u=-B-Math.sqrt(q);if(u>.2&&u<t){t=u;k=n;return true}};
  for(const q of RB)if(Math.hypot(q[0]-o.x,q[1]-o.z)<max+q[2])ball(q[0],H(q[0],q[1])+q[2]*.25,q[1],q[2]*1.04,'rock');
  ball(0,0,0,DOME,'base');for(const q of RVO)ball(q[0],RV.r.position.y+1.8,q[1],1.7,'rover');CR.forEach(([x,z],i)=>S.crates[i]&&ball(x,H(x,z)+.6,z,.85,'crate'));
+ for(const e of AL)if(!e.dead)for(const[y,q]of aBody(e))if(ball(e.x,y,e.z,q,'alien'))al=e;
  let a=0;for(let u=.5;u<t;u+=.5+u*.02){if(o.y+d.y*u<H(o.x+d.x*u,o.z+d.z*u)){let b=u;for(let i=0;i<9;i++){const m=(a+b)/2;if(o.y+d.y*m<H(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}t=b;k='ground';break}a=u}
- return{t,k}}
+ return{t,k,a:k==='alien'?al:null}}
 function shoot(){gE-=7;gCd=.2;gKick=1;cam.getWorldPosition(gO);cam.getWorldDirection(gD);const h=gunRay(gO,gD,140);gP.copy(gO).addScaledVector(gD,h.t);GN_.tip.getWorldPosition(gM);G.shot={k:h.k,t:h.t,n:(G.shot?G.shot.n:0)+1};
  const l=gM.distanceTo(gP);for(const m of gX.bm){m.position.copy(gM);m.lookAt(gP);m.scale.set(m.w,m.w,l);m.visible=true}gX.t=0;gX.mz.visible=true;gX.hs.visible=gX.pm.visible=!!h.k;gX.hs.position.copy(gP).addScaledVector(gD,-.12);
- if(h.k){for(let i=0;i<gX.v.length;i++){gX.P0.set([gP.x,gP.y,gP.z],i*3);gX.v[i].set(Math.random()-.5,Math.random()*.9+.1,Math.random()-.5).multiplyScalar(3.2).addScaledVector(gD,-1.2)}
+ if(h.a)aHurt(h.a,gP.x,gP.y,gP.z);if(h.k){for(let i=0;i<gX.v.length;i++){gX.P0.set([gP.x,gP.y,gP.z],i*3);gX.v[i].set(Math.random()-.5,Math.random()*.9+.1,Math.random()-.5).multiplyScalar(3.2).addScaledVector(gD,-1.2)}
   if(h.k==='ground'){fv.set(H(gP.x-.3,gP.z)-H(gP.x+.3,gP.z),.6,H(gP.x,gP.z-.3)-H(gP.x,gP.z+.3)).normalize();fo.quaternion.setFromUnitVectors(UP,fv);fo.position.set(gP.x,H(gP.x,gP.z)+.02,gP.z);fo.updateMatrix();gX.sc.setMatrixAt(gX.si++%48,fo.matrix);gX.sc.instanceMatrix.needsUpdate=true;gX.sc.count=Math.min(48,gX.si)}}
  zap()}
 function zap(){try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}if(!AC)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);g.connect(AC.destination);for(const[ty,a,b]of[['sawtooth',1500,130],['sine',2300,240]]){const o=AC.createOscillator();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.2);o.connect(g);o.start();o.stop(t+.25)}}
@@ -1320,7 +1375,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
  if(playing&&!modal){
   if(busy){busy-=dt;{const c=$('#act .pr');if(c)c.style.strokeDashoffset=276.5*clamp(busy,0,1)}if(busy<=0){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}
   else if(P.rv)drive(dt);else move(dt);
-  S.t+=dt/HOUR;evTick(dt);
+  S.t+=dt/HOUR;evTick(dt);aliens(dt);
   if(P.in)S.suit=clamp(S.suit+dt*30);else if(P.rv)S.suit=clamp(S.suit+dt*6);else{S.suit=clamp(S.suit-dt);if(S.suit<=0){S.o2=clamp(S.o2-10);toast('우주복 산소가 떨어져 쓰러졌다. 기지 산소 −10');endSol(true)}}
   if(S.t>=22&&!modal)endSol(true);
   near=null;let best=1e9;const sn=-Math.sin(P.yaw),cs=-Math.cos(P.yaw);
@@ -1348,6 +1403,6 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
  }
 }
 LOG.send({v:1});
-window.G={GATE,RV,RI,drive,keys,get MISS(){return[...MISS]},get LANG(){return LANG},setLang,tr,keep,get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
+window.G={AL,aliens,aSpawn,GATE,RV,RI,drive,keys,get MISS(){return[...MISS]},get LANG(){return LANG},setLang,tr,keep,get S(){return S},P,endSol,start,R,IT,RB,vis:()=>[fb.visible,met.visible,leakL.visible],pickEv,close:mClose,goal,finish,run(){if(busy){busy=0;$('#act').classList.remove('busy');const f=busyFn;busyFn=null;f()}}};
 requestAnimationFrame(frame);
 </script></body></html>
