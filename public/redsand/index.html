@@ -315,7 +315,7 @@ THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';
 THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogP=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear,fogFar;varying vec3 vFogP;\n'+SKYF+'\n#endif';
 THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\nfloat fogD=length(vFogP);gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(vFogP/fogD),smoothstep(fogNear,fogFar,fogD));\n#endif';
-const U={uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uSunD:{value:new THREE.Vector3(0,1,0)},uDisc:{value:1},uTime:{value:0},uStorm:{value:0},uGust:{value:0},uNight:{value:0},uStar:{value:0}};
+const U={uHor:{value:new THREE.Color()},uZen:{value:new THREE.Color()},uGlow:{value:new THREE.Color()},uSunD:{value:new THREE.Vector3(0,1,0)},uDisc:{value:1},uTime:{value:0},uStorm:{value:0},uGust:{value:0},uNight:{value:0},uStar:{value:0},uDay:{value:1},uFl:{value:0}};
 
 const R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
 const PR=Math.min(window.devicePixelRatio||1,2),QFIX=/[?&]q=fix/.test(location.search);
@@ -358,6 +358,11 @@ const NLIT=`if(uNight>.001&&gl_FrontFacing&&length(vW)>7.7&&!(abs(vW.x)<1.55&&vW
  vec3 li=vec3(1.,.68,.34)*4.2*pow(max(1.-d/17.,0.),2.2)*max(dot(normal,(viewMatrix*vec4(q/d,0.)).xyz)*.8+.2,0.);
  q=vec3(11.6,1.7,-13.)-vW;d=length(q);q/=d;li+=vec3(1.,.85,.6)*3.*pow(max(1.-d/36.,0.),1.3)*smoothstep(.9,.985,dot(-q,vec3(.946,-.325,0.)))*max(dot(normal,(viewMatrix*vec4(q,0.)).xyz),0.);
  reflectedLight.directDiffuse+=li*uNight*material.diffuseColor;}
+ // 기지 안(사용자 2026-12-30 "1 2"): 밭 위 재배등 넷(좌우 대칭이라 둘만 셈), 화면 셋의 푸른빛, 낮에 천막으로 스며드는 빛
+ if(length(vW)<8.03&&!(gl_FrontFacing&&length(vW)>7.88)){vec3 li=vec3(1.,.86,.72)*uDay*.16,a=vec3(abs(vW.x),vW.yz),q=vec3(5.1,2.05,1.6)-a;float d=dot(q,q),dn=max(normal.x*viewMatrix[1].x+normal.y*viewMatrix[1].y+normal.z*viewMatrix[1].z,0.);
+  li+=vec3(.95,.66,1.)*(dn*.85+.15)*step(vW.y,2.02)*2.1/(1.+d*d*.5);q=vec3(3.3,2.05,4.3)-a;d=dot(q,q);li+=vec3(.95,.66,1.)*(dn*.85+.15)*step(vW.y,2.02)*2.1/(1.+d*d*.5);
+  q=vec3(0.,1.35,-5.9)-vW;d=dot(q,q);li+=vec3(.25,.75,.8)*.55*max(dot(normal,(viewMatrix*vec4(normalize(q),0.)).xyz)*.8+.2,0.)*step(-6.3,vW.z)/(1.+d*.7);
+  reflectedLight.directDiffuse+=li*material.diffuseColor;}
 `;
 function mat(c,o,patch){o=o||{};const amb=o.amb===undefined?1:o.amb,env=o.env||0;delete o.amb;delete o.env;
  const m=new THREE.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85,metalness:0},o));m.env=env;if(env)shiny.push(m);
@@ -368,7 +373,7 @@ function mat(c,o,patch){o=o||{};const amb=o.amb===undefined?1:o.amb,env=o.env||0
    w=instanceMatrix*w;n=mat3(instanceMatrix)*n;
    #endif
    vW=(modelMatrix*w).xyz;vWN=mat3(modelMatrix)*n;}`);
-  s.fragmentShader='varying vec3 vW,vWN;uniform sampler2D tNoise;uniform float uTime,uStorm,uNight;\n'+s.fragmentShader.replace('#include <aomap_fragment>',NLIT+'float amb='+(o.side===THREE.DoubleSide&&amb<1?'gl_FrontFacing?1.:':'')+amb.toFixed(3)+';reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=amb;\n#include <aomap_fragment>');
+  s.fragmentShader='varying vec3 vW,vWN;uniform sampler2D tNoise;uniform float uTime,uStorm,uNight,uDay;\n'+s.fragmentShader.replace('#include <aomap_fragment>',NLIT+'float amb='+(o.side===THREE.DoubleSide&&amb<1?'gl_FrontFacing?1.:':'')+amb.toFixed(3)+';reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=amb;\n#include <aomap_fragment>');
   if(patch)patch(s)};
  m.customProgramCacheKey=()=>(patch?patch.toString():'')+amb+(o.side||0);return m}
 const shiny=[],IN=.24;
@@ -473,7 +478,7 @@ const skyG=new THREE.SphereGeometry(10,32,20),skyB=new THREE.Mesh(skyG,skyM);sky
 // 유리·금속에 비치는 하늘: 하루에 몇 번만 다시 굽는다
 const pm=new THREE.PMREMGenerator(R),envS=new THREE.Scene(),envG=new THREE.Mesh(new THREE.CircleGeometry(60,24),new THREE.MeshBasicMaterial({color:lin(0x7a4024)}));
 envS.add(new THREE.Mesh(skyG,skyM));envG.rotation.x=-Math.PI/2;envG.position.y=-3;envS.add(envG);let envK=null,envRT=null;
-function bake(){const k=(S.storm?100:0)+(S.t<8?0:S.t<16?1:S.t<17.7?2:S.t<18.7?3:S.t<20?4:5);if(k===envK)return;envK=k;const o=envRT;envRT=pm.fromScene(envS,0,.1,100);shiny.forEach(m=>{m.envMap=envRT.texture;m.needsUpdate=!o});if(o)o.dispose()}
+function bake(){const k=(U.uStorm.value>.5?100:0)+(S.t<8?0:S.t<16?1:S.t<17.7?2:S.t<18.7?3:S.t<20?4:5);if(k===envK)return;envK=k;const o=envRT;envRT=pm.fromScene(envS,0,.1,100);shiny.forEach(m=>{m.envMap=envRT.texture;m.needsUpdate=!o});if(o)o.dispose()}
 
 /* 발자국 */
 const FN=160,feet=(()=>{const N=64,h=new Float32Array(N*N),al=new Float32Array(N*N);
@@ -503,6 +508,35 @@ const dustP=(()=>{const n=640,p=new Float32Array(n*3),k=new Float32Array(n);for(
    vec3 c=skyCol(normalize(vD))*(vK>.8?mix(.72,1.3,fract(vK*37.)):1.3)+.05*uLi;gl_FragColor=vec4(c,a*vA);}`});
  const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=6;scene.add(o);return o})();
 
+// 몰려오는 먼지 벽(사용자 2026-12-30): 전날 오후 지평선에서 솟아오르고, 폭풍 날 아침 6시에 다가와 FRONT시에 기지를 덮는다. 바람은 -x에서 +x로 분다. 폭풍 속에서는 같은 식으로 그린 겹(near)이 둘레를 흘러간다
+const FRONT=8.4,dustW=(()=>{const mk=near=>{const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false,uniforms:Object.assign({tNoise:{value:tNoise},uA:{value:0},uK:{value:0},uSp:{value:1},uFa:{value:0},uSz:{value:new THREE.Vector2(1,1)}},U),
+  vertexShader:'varying vec3 vP;varying vec3 vD;void main(){vP=vec3(position.x,uv.y,position.z);vec4 w=modelMatrix*vec4(position,1.);vD=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform sampler2D tNoise;uniform vec2 uSz;uniform float uA,uK,uSp,uTime,uFa,uFl;varying vec3 vP,vD;'+SKYF+(near?`
+   void main(){float a=abs(atan(vP.z,-vP.x)),t=uTime*uSp;float n=texture2D(tNoise,vec2(a*.42-t*.16,vP.y*.55+a*.12+uK)).r,b=texture2D(tNoise,vec2(a*1.1-t*.34,vP.y*1.5-t*.03+uK*2.)).g;
+    float k=smoothstep(.42,.78,n*.62+b*.45)*smoothstep(0.,.12,vP.y)*smoothstep(1.,.45,vP.y);vec3 c=skyCol(normalize(vD))*mix(.68,1.22,smoothstep(.35,.7,b))+vec3(.5,.42,.4)*uFl*.25;gl_FragColor=vec4(c,k*uA);`:`
+   void main(){float a=atan(vP.z,-vP.x),h=vP.y,t=uTime*uSp;vec2 q=vec2(a,h)*uSz/125.;float w=texture2D(tNoise,q*.35+vec2(t*.004,-t*.006)).r-.5;
+    // 뭉게뭉게 솟는 덩어리: 노이즈를 접어 둥근 봉우리로 만든다
+    float n1=1.-abs(texture2D(tNoise,q*.55+w*.35+vec2(uK,-t*.012)).g*2.-1.),n2=1.-abs(texture2D(tNoise,q*1.35+w*.5+vec2(-t*.008,-t*.026)).r*2.-1.),n3=texture2D(tNoise,q*3.4+w+vec2(t*.01,-t*.05)).b*.6+texture2D(tNoise,q*11.+w*2.+vec2(t*.03,-t*.09)).r*.4;
+    float bl=n1*.5+n2*.33+n3*.17,top=.55+.5*(texture2D(tNoise,vec2(a*.33+uK,.37)).r-.3)+(bl-.6)*.42;
+    float k=smoothstep(top+.015,top-.05,h)*smoothstep(1.56,.95,abs(a));
+    vec3 hz=uHor,lit=hz*vec3(1.02,.82,.62)+uGlow*.1,dk=hz*vec3(.42,.27,.17);float e=smoothstep(.5,.92,bl+(h/max(top,.1)-.75)*.26);
+    vec3 c=mix(dk,lit,e*.85);c=mix(c,hz*vec3(.74,.55,.4),smoothstep(.22,.0,h)*.8);c=mix(c,skyCol(normalize(vD)),uFa);
+    c+=vec3(.75,.62,.6)*uFl*exp(-pow((a-w*2.)*2.6,2.)-pow((h-.32)*4.,2.))*(.35+bl);gl_FragColor=vec4(c,k*uA);`)+`
+    gl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(2.2));
+   #include <encodings_fragment>
+   }`});
+  const o=new THREE.Mesh(near?new THREE.CylinderGeometry(1,1,1,40,1,true):new THREE.CylinderGeometry(1,1,1,64,1,true,Math.PI,Math.PI),m);o.geometry.translate(0,.5,0);o.frustumCulled=false;o.visible=false;scene.add(o);return o};
+ const far=mk(false),n1=mk(true),n2=mk(true);far.renderOrder=5.5;n1.renderOrder=6.2;n2.renderOrder=6.4;n2.material.uniforms.uK.value=.37;n2.material.uniforms.uSp.value=1.5;
+ let fl=0,next=6;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ return dt=>{const t=S.t,st=U.uStorm.value,g=H(P.x,P.z);let D=0,hi=0,al=0;
+  if(S.storm&&t<FRONT+.6){const k=clamp((t-6)/(FRONT-6),0,1);D=8+280*Math.pow(1-k,1.2);hi=78+42*k;al=1-smooth(FRONT-.25,FRONT+.35,t)}
+  else if(S.stormNext&&!S.storm&&t>12){const k=clamp((t-12)/8,0,1);D=288;hi=78*Math.pow(k,.7);al=Math.min(1,(t-12)*.8)}
+  far.visible=al>.004&&!P.in;if(far.visible){far.position.set(P.x,g-14,P.z);far.scale.set(D,hi+14,D);const u=far.material.uniforms;u.uA.value=al;u.uFa.value=S.storm?clamp((D-120)/700,0,.25):.5-.25*clamp((t-12)/8,0,1);u.uSz.value.set(D,hi+14);u.uSp.value=1+3*clamp(1-D/200,0,1)}
+  for(const[o,R0,h,a]of[[n1,24,17,.62],[n2,8.5,8,.42]]){o.visible=st>.02&&!P.in;if(o.visible){o.position.set(P.x,g-1.5,P.z);o.scale.set(R0,h,R0);o.material.uniforms.uA.value=a*st}}
+  // 먼지끼리 부딪쳐 구름 속이 이따금 은은하게 번쩍인다(부드럽게 켜졌다 꺼짐). 움직임 줄이기를 켠 기기는 뺀다
+  next-=dt;if(next<0&&!calm&&(st>.5||far.visible)){next=7+Math.random()*11;fl=1}fl=Math.max(0,fl-dt*1.1);U.uFl.value=Math.sin(Math.min(1,fl)*Math.PI)*(st>.5?.5:1)}})();
+function smooth(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
+
 /* ---------- 기지 ---------- */
 const GAP=.5;
 // 천막 벽: 이음매와 부푼 칸. 바닥: 미끄럼 막이 철판
@@ -511,13 +545,22 @@ const tFloor=bump(256,wn.map((v,i)=>{const X=i%256,Y=i/256|0,e=Math.min(X,Y,255-
 // 바깥 면에는 오래 쌓인 흙먼지: 아래쪽은 짙고 위로는 흘러내린 줄무늬
 const wall=mat(0xe9ddcc,{side:THREE.DoubleSide,normalMap:tWall,normalScale:new THREE.Vector2(.9,.9),roughness:.7,amb:IN,shadowSide:THREE.FrontSide},s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  if(gl_FrontFacing){float a=atan(vW.z,vW.x),n=texture2D(tNoise,vW.xz*.09+vW.y*.05).r,k=texture2D(tNoise,vec2(a*1.9,vW.y*.035)).g;
-  float u=smoothstep(3.4,.1,vW.y+(n-.5)*4.)*.72+smoothstep(.5,.72,k)*smoothstep(7.4,3.,vW.y)*.3+smoothstep(.5,.75,n)*.16+smoothstep(6.8,8.,vW.y)*.22;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.20,.095),clamp(u,0.,.82));}`)});
+  float u=smoothstep(3.4,.1,vW.y+(n-.5)*4.)*.72+smoothstep(.5,.72,k)*smoothstep(7.4,3.,vW.y)*.3+smoothstep(.5,.75,n)*.16+smoothstep(6.8,8.,vW.y)*.22;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.20,.095),clamp(u,0.,.82));}
+ else{// 안쪽: 누빈 단열 천. 이음매에 바느질, 아래는 은회색 단열 띠, 낮에는 해가 드는 쪽 천이 밝게 비치고 폭풍이면 먼지 그림자가 지나간다
+  vec2 g=vUv*2.,f=abs(fract(g)-.5);float n=texture2D(tNoise,vUv*vec2(.31,.4)).r,sm=max(smoothstep(.44,.5,f.x),smoothstep(.43,.5,f.y)),st=smoothstep(.012,.006,abs(f.x-.455))*step(.45,fract(g.y*14.))+smoothstep(.014,.007,abs(f.y-.44))*step(.45,fract(g.x*14.));
+  diffuseColor.rgb*=vec3(.93,.95,1.)*(.86+.2*n)*(1.-.28*sm);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.15,.12),clamp(st,0.,1.)*.55);
+  float lo=smoothstep(1.28,1.24,vW.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.28,.30)*(.8+.4*n),lo);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.13,.04),smoothstep(.035,.02,abs(vW.y-1.3)));
+  diffuseColor.rgb*=mix(.45,1.,smoothstep(-.1,1.1,vW.y));
+  vec3 d=normalize(vW);float sn=max(dot(d,uSunD),0.),sh=uStorm>.01?mix(1.,.25+1.1*smoothstep(.3,.7,texture2D(tNoise,vec2(atan(d.z,d.x)*.35-uTime*.23,vW.y*.07)).r),uStorm):1.;
+  totalEmissiveRadiance+=mix(vec3(1.,.83,.62),vec3(.62,.27,.11),uStorm)*uDay*(.1+.62*sn*sn)*(1.-.55*sm)*(1.-lo)*(.8+.35*n)*sh*.62;
+  // 테두리 등: 뼈대 고리 위로 번지는 빛
+  totalEmissiveRadiance+=vec3(1.,.74,.46)*diffuseColor.rgb*exp(-max(vW.y-2.72,0.)*1.5)*step(2.72,vW.y)*.42;}`)});
 add(new THREE.SphereGeometry(DOME,40,16,Math.PI/2+GAP/2,Math.PI*2-GAP,0,Math.PI/2),wall,0,0,0);
-add(new THREE.SphereGeometry(DOME,6,10,Math.PI/2-GAP/2,GAP,0,1.24),wall,0,0,0);
+{const g=new THREE.SphereGeometry(DOME,6,10,Math.PI/2-GAP/2,GAP,0,1.24),u=g.attributes.uv,k=GAP/(Math.PI*2-GAP);for(let i=0;i<u.count;i++)u.setXY(i,(u.getX(i)-1)*k,1-(1-u.getY(i))*1.24/(Math.PI/2));add(g,wall,0,0,0)} // 문 위 조각도 천 무늬가 이어지게
 const tAOin=aoMap(512,DOME*2,(dot,rect,g)=>{const q=g.createRadialGradient(0,0,DOME-1.8,0,0,DOME);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.7)');g.fillStyle=q;g.fillRect(-8,-8,16,16);
- rect(-4.6,-2.6,2.2,1,.6,.8);rect(0,-6.4,2.4,.8,.6,.75);[[-6.6,-.6],[-2.9,-6.3],[2.9,-6.35],[6.6,-.5]].forEach(([x,z])=>dot(x,z,1.5,.75,.5));dot(.35,-5.15,.6,.6);dot(4.6,-2.6,1.25,.95,.45);[[-5.1,1.6],[-3.3,4.3],[3.3,4.3],[5.1,1.6]].forEach(([x,z])=>rect(x,z,1.6,1.6,.6,.8));rect(2.05,7.75,.35,.7,.4,.7);rect(-2.05,7.75,.35,.7,.4,.7)});
-const fl=add(new THREE.CircleGeometry(DOME,40),mat(0x77736e,{normalMap:tFloor,roughness:.5,metalness:.35,amb:IN},s=>{s.uniforms.tAOin={value:tAOin};
- s.fragmentShader='uniform sampler2D tAOin;\n'+s.fragmentShader.replace('#include <map_fragment>','float fa=texture2D(tAOin,vW.xz/16.+.5).r;{vec3 q=texture2D(tNoise,vW.xz*.13).rgb;diffuseColor.rgb*=(.7+.5*q.r)*mix(.3,1.,fa);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.17,.07),smoothstep(3.,9.,vW.z+q.g*4.)*.55);}')
+ rect(-4.6,-2.6,2.2,1,.6,.8);rect(0,-6.4,2.4,.8,.6,.75);[[-6.6,-.6],[-2.9,-6.3],[2.9,-6.35],[6.6,-.5]].forEach(([x,z])=>dot(x,z,1.5,.75,.5));dot(.35,-5.15,.6,.6);dot(4.6,-2.6,1.25,.95,.45);[[-5.1,1.6],[-3.3,4.3],[3.3,4.3],[5.1,1.6]].forEach(([x,z])=>rect(x,z,1.6,1.6,.6,.8));rect(2.05,7.75,.35,.7,.4,.7);rect(-2.05,7.75,.35,.7,.4,.7);[-1,1].forEach(q=>dot(q*5.3,-4.8,1.25,.9,.5));rect(-2.5,-2.7,2.3,1.5,.25,.4)});
+const fl=add(new THREE.CircleGeometry(DOME,40),mat(0x83878b,{normalMap:tFloor,roughness:.46,metalness:.3,amb:IN*1.5},s=>{s.uniforms.tAOin={value:tAOin};
+ s.fragmentShader='uniform sampler2D tAOin;\n'+s.fragmentShader.replace('#include <map_fragment>','float fa=texture2D(tAOin,vW.xz/16.+.5).r;{vec3 q=texture2D(tNoise,vW.xz*.13).rgb;diffuseColor.rgb*=(.7+.5*q.r)*mix(.3,1.,fa);float pth=smoothstep(1.5,.2,abs(vW.x+sin(vW.z*.6)*.3)+q.g*.8)*smoothstep(-5.6,-3.5,vW.z);diffuseColor.rgb*=1.+.28*pth;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.17,.07),clamp(smoothstep(5.2,9.4,vW.z+q.g*3.2-abs(vW.x)*.35)*.62+pth*.1,0.,.7));}')
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*(.7+.7*texture2D(tNoise,vW.xz*.21).g);')}),0,.03,0);fl.rotation.x=-Math.PI/2;
 box(.35,2.8,.7,0xd9cbb8,2.05,1.4,7.75);box(.35,2.8,.7,0xd9cbb8,-2.05,1.4,7.75);box(4.45,.35,.7,0xd9cbb8,0,2.8,7.75);
 add(new THREE.SphereGeometry(.12,8,8),glow(0x7fe0b0),0,3.1,8.1);
@@ -565,13 +608,25 @@ const bunk=(x,z,ry,made)=>{const g=grp(x,z,ry);for(const a of[-1,1])for(const b 
  else{const r=cy(.15,.8,M.mat,-.8,.6,0,g,16);r.rotation.x=Math.PI/2;for(const q of[-.22,.22]){const t=add(new THREE.TorusGeometry(.155,.014,6,18),M.or,-.8,.6,q,g)}for(let i=0;i<9;i++)add(new THREE.BoxGeometry(.03,.02,.88),M.rub,-.45+i*.17,.465,0,g)}return g};
 const bulb=(x,y,z,c,r)=>add(new THREE.SphereGeometry(r||.05,10,8),glow(c),x,y,z);
 
- lamp.color.copy(lin(0xffc58a));add(rb(3,.05,1.35,.06),I(0xcdbfa8,{roughness:.7}),0,1.98,-7.12).rotation.x=Math.PI/2;for(const x of[-1.2,1.2])add(new THREE.BoxGeometry(.06,1.6,.06),M.al,x,.8,-7.12);
+ lamp.color.copy(lin(0xffd8b0));add(rb(3,.05,1.35,.06),I(0xcdbfa8,{roughness:.7}),0,1.98,-7.12).rotation.x=Math.PI/2;for(const x of[-1.2,1.2])add(new THREE.BoxGeometry(.06,1.6,.06),M.al,x,.8,-7.12);
  bunk(-4.6,-2.6,.35,true);for(const[x,z,r]of[[-6.6,-.6,1.45],[-2.9,-6.3,-.35],[2.9,-6.35,.3],[6.6,-.5,1.7]])bunk(x,z,r,false);
  for(let i=0;i<5;i++){const x=-1.0+i*.5;const g=grp(x,-7.08,0,2.42);cy(.02,.12,M.al,0,0,.05,g).rotation.x=Math.PI/2;if(i===2){add(rb(.42,.72,.22,.1),M.wh,0,-.45,.06,g);for(const s of[-1,1]){const a=cy(.075,.62,M.wh,s*.27,-.48,.06,g);a.rotation.z=s*.12}const h=add(new THREE.SphereGeometry(.17,18,14),I(0x9a6a2a,{roughness:.1,metalness:.7}),0,.08,.1,g);add(new THREE.TorusGeometry(.17,.03,8,20),M.or,0,-.05,.08,g).rotation.x=1.4}}
  for(let i=0;i<5;i++)cy(.05,.11,I([0xc9551f,0x3f7d8c,0xd8b04a,0x6c7a4a,0xb8b8b8][i],{roughness:.4}),-1.02+i*.13,.95,-6.12);
  const p=[],B=6;for(let i=0;i<=B*8;i++){const u=i%8/8,a=-3.05+i*.062,y=3.4-1.5*u*(1-u);p.push([Math.cos(a)*6.3,y,Math.sin(a)*6.3]);if(i%8===2||i%8===4||i%8===6)bulb(p[i][0],y-.08,p[i][2],0xffd58a,.055)}
  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q))),96,.011,5),M.rub,0,0,0);
  const ph=(x,y,a)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.22),I([0xb06a44,0x7f9bb0,0xc9a070,0x5f7a55][a%4],{roughness:.5}));m.position.set(x,y,-7.075);m.rotation.z=(a%3-1)*.08;scene.add(m)};[[-1.2,2.36],[-1.18,2.05],[1.16,2.3],[1.22,1.98]].forEach((q,i)=>ph(q[0],q[1],i));
+// 벽과 천장을 채우는 것(사용자 2026-12-30): 환기 천관, 고리 등, 재배등, 보관 상자, 깔개
+ const TA=I(0xc9c2b4,{roughness:.9}),LED=glow(0xffe0b0),GL=glow(0xf0d2ff);
+ {const t=add(new THREE.TorusGeometry(6.02,.2,10,72),TA,0,4.72,0);t.rotation.x=Math.PI/2;for(let i=0;i<20;i++){const a=i/20*Math.PI*2+.1,c=Math.cos(a),n=Math.sin(a);const b=add(new THREE.TorusGeometry(.212,.014,6,16),M.dk,c*6.02,4.72,n*6.02);b.rotation.y=-a;if(i%2){const v=cy(.075,.03,M.dk,c*5.9,4.55,n*5.9);v.rotation.set(n*.5,0,-c*.5)}
+   const l=cy(.007,.5,M.rub,c*6.1,5.1,n*6.1);l.rotation.set(n*.2,0,-c*.2)}}
+ {const t=add(new THREE.TorusGeometry(7.36,.022,6,80),LED,0,2.77,0);t.rotation.x=Math.PI/2;t.castShadow=t.receiveShadow=false}
+ PLOT.forEach(([x,z])=>{const g=grp(x,z,0);add(rb(1.5,.07,.34,.05),M.wh,0,2.12,0,g);for(const q of[-.09,.09])add(new THREE.BoxGeometry(1.36,.012,.07),GL,0,2.078,q,g);for(const q of[-.78,.78]){cy(.022,1.62,M.al,q,1.34,0,g);add(new THREE.BoxGeometry(.05,.05,.3),M.al,q,.56,0,g)}pipe([[.7,2.14,0],[.78,1.9,.05],[.81,1.2,.03],[.83,.55,.02]],.012,M.rub,g)});
+ {const lab=(t,c)=>{const v=document.createElement('canvas');v.width=128;v.height=64;const g=v.getContext('2d');g.fillStyle='#e8e2d4';g.fillRect(0,0,128,64);g.fillStyle=c;g.fillRect(0,0,128,14);g.fillStyle='#2a2522';g.font='bold 24px sans-serif';g.fillText(t,10,42);for(let i=0;i<22;i++)g.fillRect(10+i*3.4,49,(i*7%3)+.6,9);const q=new THREE.CanvasTexture(v);q.encoding=THREE.sRGBEncoding;return I(0xffffff,{map:q,roughness:.7})},LB=[lab('FOOD-3','#c9551f'),lab('MED-1','#3f7d8c'),lab('TOOL-7','#d8b04a')];
+  const C=[M.wh,I(0xa9acaa,{roughness:.55}),I(0xb4562a,{roughness:.6})],crate=(g,x,y,z,ry,w,h,d,c,l)=>{const b=new THREE.Group();b.position.set(x,y+h/2,z);b.rotation.y=ry;g.add(b);add(rb(w,h*.76,d,.05),C[c],0,-h*.12,0,b);add(rb(w+.03,h*.22,d+.03,.05),C[c],0,h*.39,0,b);for(const q of[-.3,.3]){add(new THREE.BoxGeometry(.07,.12,.025),M.dk,q*w,h*.24,d/2+.012,b)}for(const q of[-1,1])add(new THREE.BoxGeometry(.03,.045,.24),M.dk,q*(w/2+.012),0,0,b);
+   const p=add(new THREE.PlaneGeometry(.3,.15),LB[l],0,-h*.12,d/2+.006,b);p.castShadow=false};
+  for(const q of[-1,1]){const g=grp(q*5.3,-4.8,-q*.83);crate(g,-.36,0,0,.04,.7,.5,.55,q>0?0:1,0);crate(g,.4,0,.02,-.06,.7,.5,.55,2,2);crate(g,-.1,.5,-.02,.12*q,.74,.44,.52,q>0?1:0,q>0?1:0);if(q>0)crate(g,.02,.94,-.03,-.1,.46,.3,.38,2,1)}}
+ {const v=document.createElement('canvas');v.width=256;v.height=160;const g=v.getContext('2d');g.fillStyle='#b9ab93';g.fillRect(0,0,256,160);['#8c3f22','#2f4a5c','#8c3f22','#d2a24c','#2f4a5c','#8c3f22'].forEach((c,i)=>{g.fillStyle=c;g.fillRect([14,40,74,120,176,222][i],0,[14,22,8,16,22,14][i],160)});for(let y=0;y<160;y+=3){g.fillStyle='rgba(0,0,0,'+(y%2?.16:.07)+')';g.fillRect(0,y,256,1)}g.fillStyle='#d8ccb6';for(let y=2;y<160;y+=6){g.fillRect(0,y,5,3);g.fillRect(251,y,5,3)}
+  const q=new THREE.CanvasTexture(v);q.encoding=THREE.sRGBEncoding;q.anisotropy=4;const k=add(new THREE.PlaneGeometry(2.2,1.4),I(0xffffff,{map:q,roughness:1,amb:IN*1.6}),-2.5,.045,-2.7);k.rotation.set(-Math.PI/2,0,.35);k.castShadow=false}
 weld(scene.children.slice(kidA));
 // 침대 옆 등 하나만 진짜 빛을 낸다(줄전구는 빛나 보이기만 한다)
 const warm=new THREE.PointLight(lin(0xffb060),1.7,9,1.4);warm.position.set(-3.9,2.1,-2.2);scene.add(warm);
@@ -767,7 +822,7 @@ PLOT.forEach(([x,z],i)=>{OB.push([x,z,1.1]);it(x,z,()=>{const n=S.plots[i];
  ()=>work(1,()=>{if(S.plots[i]===0){S.plots[i]=1;S.water=clamp(S.water-5);toast('감자를 심었다. 4솔 뒤에 캘 수 있다.')}else{S.plots[i]=0;S.food=clamp(S.food+18);toast('감자를 캤다. 식량 +18')}}),2.6)});
 OB.push([4.6,-2.6,1]);it(4.6,-2.6,()=>['물 재생기 · 전력 −8, 물 +10',S.pow>=8&&S.water<100?'물 만들기':null],()=>work(1,()=>{S.pow=clamp(S.pow-8);S.water=clamp(S.water+10);toast('물을 만들었다. 물 +10')}),2.6);
 OB.push([-4.6,-2.6,1.3]);it(-4.6,-2.6,()=>['침대','자기'],()=>endSol(false),2.8);
-OB.push([0,-6.4,.9],[-.9,-6.4,.75],[.9,-6.4,.75],[.35,-5.15,.28],[-6.6,-.6,.8],[-2.9,-6.3,.8],[2.9,-6.35,.8],[6.6,-.5,.8]);it(0,-6.4,()=>['기지 기록 장치','보기'],showLog,2.8);
+OB.push([0,-6.4,.9],[-.9,-6.4,.75],[.9,-6.4,.75],[.35,-5.15,.28],[-6.6,-.6,.8],[-2.9,-6.3,.8],[2.9,-6.35,.8],[6.6,-.5,.8],[5.3,-4.8,.75],[-5.3,-4.8,.75]);it(0,-6.4,()=>['기지 기록 장치','보기'],showLog,2.8);
 OB.push([ANT[0],ANT[1],.95],[...FPOLE,.12]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
  ()=>work(2,()=>{S.ant=true;S.rescue=Math.min(S.rescue,Math.max(S.sol+4,12));toast('지구와 연결됐다. 구조선이 SOL '+S.rescue+'에 온다.')}),3.4);
 OB.push([9,-13,3]);
@@ -969,7 +1024,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.19';
+const VER='Red Sand BETA 0.20';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1054,14 +1109,14 @@ function env(dt){
  const t=clamp(S.t,6,23);let i=0;while(i<SKY.length-2&&t>SKY[i+1][0])i++;
  const A=SKY[i],B=SKY[i+1],k=clamp((t-A[0])/(B[0]-A[0]),0,1),mx=n=>A[n]+(B[n]-A[n])*k;
  U.uHor.value.copy(A[1]).lerp(B[1],k);U.uZen.value.copy(A[2]).lerp(B[2],k);U.uGlow.value.copy(A[3]).lerp(B[3],k);sun.color.copy(A[6]).lerp(B[6],k);
- let li=mx(4),am=mx(5);U.uStorm.value+=((S.storm?1:0)-U.uStorm.value)*Math.min(1,dt*3);const st=U.uStorm.value;
+ let li=mx(4),am=mx(5);U.uStorm.value+=((S.storm?.06+.94*smooth(FRONT-.7,FRONT+.15,S.t):0)-U.uStorm.value)*Math.min(1,dt*3);const st=U.uStorm.value;
  if(st>.001){const dim=.35+.65*Math.min(1,am/.7);ca.setHex(0xb27344).multiplyScalar(dim);cb.setHex(0x7d4a2a).multiplyScalar(dim);U.uHor.value.lerp(ca,st*.85);U.uZen.value.lerp(cb,st*.85);U.uGlow.value.multiplyScalar(1-st*.75);li*=1-st*.75;am*=1-st*.05}
  U.uDisc.value=1-st;U.uStar.value=clamp(Math.max((S.t-19)/1.8,(6.6-S.t)/1.2),0,1)*(1-st);sky.copy(U.uHor.value);
- scene.fog.color.copy(sky);const near=40+(1-40)*st,far=520+(44-520)*st;scene.fog.near+=(near-scene.fog.near)*.1;scene.fog.far+=(far-scene.fog.far)*.1;
+ scene.fog.color.copy(sky);const gu=.5+.5*Math.sin(U.uTime.value*.31)*Math.sin(U.uTime.value*.173+1),near=40+(1-40)*st,far=520+(34+24*gu-520)*Math.pow(st,.6);scene.fog.near+=(near-scene.fog.near)*.1;scene.fog.far+=(far-scene.fog.far)*.1;
  const a=(t-6)/14*Math.PI;v3.set(Math.cos(a)*.9,Math.sin(a)+.02,.35).normalize();U.uSunD.value.copy(v3);
- sun.intensity=li*clamp(v3.y*12,0,1);hemi.intensity=am;
+ sun.intensity=li*clamp(v3.y*12,0,1);hemi.intensity=am+U.uFl.value*st*.25;
  shiny.forEach(m=>m.envMapIntensity=m.env*(P.in?.6:1));
- wind+=dt*(1.1+st*17);U.uTime.value+=dt;U.uGust.value+=dt*(2.2+st*9);U.uNight.value=clamp((S.t-18.6)/.8,0,1);NL(U.uNight.value,U.uTime.value);aim(dt);const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
+ wind+=dt*(1.1+st*17);U.uTime.value+=dt;U.uGust.value+=dt*(2.2+st*9);U.uNight.value=clamp((S.t-18.6)/.8,0,1);NL(U.uNight.value,U.uTime.value);aim(dt);dustW(dt);U.uDay.value=clamp(v3.y*3.2,0,1)*(1-st*.72);const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
  // 그림자 틀은 사람을 따라가되 칸 단위로만 움직여 떨리지 않게 한다
  if(tick++%4===0){const e=SH*2/1024;sx.set(v3.z,0,-v3.x).normalize();sy.crossVectors(v3,sx);const px=P.x-Math.sin(P.yaw)*SH*.55,pz=P.z-Math.cos(P.yaw)*SH*.55,u=px*sx.x+pz*sx.z,w=px*sy.x+pz*sy.z;
   sun.target.position.set(px,0,pz).addScaledVector(sx,Math.round(u/e)*e-u).addScaledVector(sy,Math.round(w/e)*e-w);sun.position.copy(sun.target.position).addScaledVector(v3,110);R.shadowMap.needsUpdate=sun.intensity>0}
@@ -1112,8 +1167,8 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   near=null;let best=1e9;const sn=-Math.sin(P.yaw),cs=-Math.cos(P.yaw);
   for(const o of IT){const dx=o.x-P.x,dz=o.z-P.z,q=Math.hypot(dx,dz);if(q<o.r&&q<best&&(dx*sn+dz*cs)/q>.2&&o.look()){best=q;near=o}}
  }
- gates(dt);lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?.0035+.004*Math.max(0,Math.sin(ts*.0011)):0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1))}
- lamp.intensity=P.in?.85:.5;warm.intensity=P.in?1.7:.9;if(windG)windG.gain.value+=((!playing||modal?0:P.in?.03:S.storm?.6:.2)-windG.gain.value)*.05;
+ gates(dt);lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?(.0035+.004*Math.max(0,Math.sin(ts*.0011)))*U.uStorm.value:0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1))}
+ {const w=U.uStorm.value,fk=w>.5?1-.3*Math.pow(Math.max(0,Math.sin(ts*.0013)*Math.sin(ts*.0171)*Math.sin(ts*.0057+1)),2)*4:1;lamp.intensity=(P.in?.62-.2*U.uDay.value:.5)*Math.max(.55,fk)}warm.intensity=P.in?1.5:.9;if(windG)windG.gain.value+=((!playing||modal?0:P.in?.03+.05*U.uStorm.value:.2+.4*U.uStorm.value)-windG.gain.value)*.05;
  R.render(scene,cam);
  acc+=dt;if(acc>.1){acc=0;
   const l=near&&!modal?near.look():null,tip=$('#tip'),ab=$('#act');
