@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.6', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.7', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -172,6 +172,8 @@ const GFX = ((/[?&]gfx=([\d.,]+)/.exec(location.search) || [])[1] || '.8,.8,.8')
 const SUNL = 'normalize(vec3(-.8,.3,.3))', GLSL = `
 float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
+// 미군 얼룩무늬: 황록 바탕에 풀색·갈색 얼룩, 갈색 둘레에 어두운 점
+vec3 gCamo(vec2 p){vec2 w=p+vec2(gN(p*31.),gN(p*31.+7.))*.022;float a=gN(w*17.),b=gN(w*21.+11.),d=gN(w*33.+23.),e=gN(w*27.+37.);vec3 c=vec3(.225,.215,.115);c=mix(c,vec3(.13,.155,.062),smoothstep(.5,.54,e));c=mix(c,vec3(.066,.082,.036),smoothstep(.55,.59,a));c=mix(c,vec3(.088,.054,.029),smoothstep(.6,.64,b));return mix(c,vec3(.03,.026,.016),smoothstep(.72,.75,d));}
 vec3 gHaze(vec3 f,vec3 d){float s=max(dot(normalize(vec3(d.x,d.y*.6,d.z)),normalize(vec3(-.8,.12,.3))),0.);return f+vec3(.62,.33,.12)*(pow(s,5.)*.55+pow(s,26.)*.5)*${F(GFX[1])};}
 vec3 gGrade(vec3 c){float k=${F(GFX[2])},l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.-.22*k);c*=mix(vec3(1.),mix(vec3(.84,.97,1.1),vec3(1.09,1.01,.88),smoothstep(.12,.72,l)),k);return mix(c,c*c*(3.-2.*c),.3*k);}
 #ifdef STANDARD
@@ -227,7 +229,7 @@ else if(gk<9.5){float cr=min(abs(gN(u*1.2+gN(u*3.)*.7+vQ.w*9.)-.5),abs(gN(u*2.7+
 else if(gk<10.5){vec3 v=gVo(u*7.);c*=.42+.95*v.z*gf2+.45*(1.-gf2);c*=1.-.5*smoothstep(.0,.5,v.x)*gf2;gh=-v.x*.05*gf2;}
 else if(gk<11.5){float re=gN(u*1.6+gD*.05);c=mix(c*.6,vec3(.3,.34,.38),smoothstep(.45,.9,re)*.5);gr=-.6;}
 else if(gk>12.5&&gk<13.5){float a=gN(u*70.),b=gN(u*240.),d=gN(u*23.);c=mix(c,c*vec3(1.1,.74,.66),.45*d);c*=.94+.08*a+.04*b;c=mix(c,vec3(.07,.05,.03),smoothstep(.5,1.,gN(u*23.+3.))*.25);gh=b*.00008;gr=.02;}
-else if(gk>13.5){float wq=gN(u*9.),fo=gN(vec2(u.x*14.,u.y*22.)),fd=1.-abs(2.*gN(vec2(u.x*26.+wq*3.,u.y*9.+wq*2.))-1.);fd*=fd;float w=sin(u.x*1500.)*sin(u.y*1500.);c*=.78+.16*fo+.12*fd+.06*w+.05*n2;gh=fo*.0035+fd*.0016;gr=.3;}
+else if(gk>13.5){if(gk>14.5)c=gCamo(u)*1.1;float wq=gN(u*9.),fo=gN(vec2(u.x*14.,u.y*22.)),fd=1.-abs(2.*gN(vec2(u.x*26.+wq*3.,u.y*9.+wq*2.))-1.);fd*=fd;float w=sin(u.x*1500.)*sin(u.y*1500.);c*=.78+.16*fo+.12*fd+.06*w+.05*n2;gh=fo*.0035+fd*.0016;gr=.3;}
 else{c*=.75+.5*gN(vec2(u.x*3.,u.y*60.));c+=.012*n2;gr=-.12;}
 diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.12,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gh!=0.)normal=gB(normal,gh);') }; m.extensions = { derivatives: true }; return m }
 // 역광: 해 쪽 윤곽에 빛 테두리
@@ -301,7 +303,7 @@ class B {
     return this
   }
   box(w, h, d, c, ...r) { return this.add(KIND[c] === 7 ? pillow(w, h, d) : new T3.BoxGeometry(w, h, d), c, ...r) }
-  body(b, kd = 0) { const g = b.geo().toNonIndexed(), a = g.attributes, L = kuv(g, kd, 1); for (const [k, v] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) for (const x of a[v].array) this[k].push(x); const ac = a.color; for (let i = 0; i < L.length; i++) this.q.push(L[i][0], L[i][1], kd < 0 ? ac.getX(i) > ac.getY(i) * 1.6 ? 13 : 14 : kd, .37); return this }
+  body(b, kd = 0) { const g = b.geo().toNonIndexed(), a = g.attributes, L = kuv(g, kd, 1); for (const [k, v] of [['p', 'position'], ['n', 'normal'], ['c', 'color']]) for (const x of a[v].array) this[k].push(x); const ac = a.color; for (let i = 0; i < L.length; i++) this.q.push(L[i][0], L[i][1], kd < 0 ? ac.getX(i) > ac.getY(i) * 1.6 ? 13 : a.fu.getX(i) > 2.5 ? 15 : 14 : kd, .37); return this }
   cyl(a, b, h, c, x, y, z, rx, ry, rz, s = 8) { return this.add(new T3.CylinderGeometry(a, b, h, s), c, x, y, z, rx, ry, rz) }
   ball(r, c, x, y, z, half) { return this.add(new T3.SphereGeometry(r, 12, 8, 0, PI * 2, 0, half ? PI / 2 : PI), c, x, y, z) }
   geo() { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(this.c, 3)); g.setAttribute('q', new T3.Float32BufferAttribute(this.q, 4)); return g }
@@ -452,10 +454,11 @@ const sfx = (() => {
 })()
 
 // ── 사람 ──
-const UN = { US: ['#6b6545', '#585338', '#50533a', '#77704f'], GB: ['#75633f', '#625334', '#4f5236', '#6d6a4c'], FR: ['#75633f', '#625334', '#2f5a3c', '#6d6a4c'], DE: ['#5c6456', '#4c5348', '#474d44', '#2a2a24'] }, GEO = {}
+const UN = { US: ['#6a7048', '#656a44', '#50533a', '#77704f'], GB: ['#75633f', '#625334', '#4f5236', '#6d6a4c'], FR: ['#75633f', '#625334', '#2f5a3c', '#6d6a4c'], DE: ['#5c6456', '#4c5348', '#474d44', '#2a2a24'] }, GEO = {}
 let MANS = 0; const CW = V(0, 0, 0)
 // ── 사람 몸 (실물사람그래픽) ── 둥근 단면을 이어 만들고 뼈 10개로 움직인다. 한 사람이 그리기 한 번이다
 // loft: [x, y, z, 옆 반지름, 앞뒤 반지름, 색, 뼈a, 뼈b, b의 몫] 고리를 이어 만든다. o.sq 네모난 정도, o.f(각도, 고리)로 모양·색을 바꾼다
+const isCam = h => { const v = parseInt(h.slice(1), 16), a = v >> 16, g = v >> 8 & 255, b = v & 255; return abs(g / a - 1.055) < .03 && abs(b / a - .678) < .03 } // 얼룩무늬 천의 색(UN.US)인가
 class Body {
   constructor(n) { this.n = n; this.p = []; this.c = []; this.u = []; this.si = []; this.sw = []; this.ix = []; this.f = [] }
   head(nu, nv, cap) { const b0 = this.p.length / 3, k = col(SKIN); for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = lerp(.004, .996, j / nv), d = hDir(u, v), x = u * (HW - 1), y = v * (HW - 1), a = min(floor(x), HW - 2), b = min(floor(y), HW - 2), t = lerp(lerp(HR[b * HW + a], HR[b * HW + a + 1], x - a), lerp(HR[(b + 1) * HW + a], HR[(b + 1) * HW + a + 1], x - a), y - b); const hy = d[1] * t + HC0[1]; this.p.push(d[0] * t, cap && hy > 1.68 ? 1.68 + (hy - 1.68) * .3 : hy, -d[2] * t); this.c.push(k.r, k.g, k.b); this.u.push(.5, .5); this.f.push(u, v, 1); this.si.push(2, 0, 0, 0); this.sw.push(1, 0, 0, 0) }
@@ -468,7 +471,7 @@ class Body {
       A.copy(ref).addScaledVector(D, -ref.dot(D)).normalize(); E.crossVectors(D, A); if (i) len += hypot(r[0] - L[i - 1][0], r[1] - L[i - 1][1], r[2] - L[i - 1][2])
       for (let j = 0; j < N; j++) {
         const t = j / N * PI * 2, q = o.sq || 1, cs = cos(t), sn = sin(t), x = Math.sign(cs) * abs(cs) ** q, y = Math.sign(sn) * abs(sn) ** q, m = o.f && i && i < L.length - 1 ? o.f(t, r, i - 1) : null, g = m && m[0] || 1, k = col(m && m[1] || r[5]), h = o.ao ? o.ao(r[1], t) : 1, v = (o.flat ? 1 : 1 + sin(t * 3 + i * 2.1) * .025) * h
-        this.p.push(r[0] + A.x * x * r[3] * g + E.x * y * r[4] * g, max(r[1] + A.y * x * r[3] * g + E.y * y * r[4] * g + (m && m[2] || 0), o.min ?? -9), r[2] + A.z * x * r[3] * g + E.z * y * r[4] * g); this.c.push(k.r * v, k.g * v, k.b * v); this.u.push(...o.flat || r[5] === SKIN || r[5] === SKD ? [.5, .5] : [j / N * 1.2, len * 3]); this.f.push(j / N, len, o.k ?? (r[5] === SKIN || r[5] === SKD ? 2 : 0)); this.si.push(r[6] || 0, r[7] || 0, 0, 0); this.sw.push(1 - (r[8] || 0), r[8] || 0, 0, 0)
+        this.p.push(r[0] + A.x * x * r[3] * g + E.x * y * r[4] * g, max(r[1] + A.y * x * r[3] * g + E.y * y * r[4] * g + (m && m[2] || 0), o.min ?? -9), r[2] + A.z * x * r[3] * g + E.z * y * r[4] * g); this.c.push(k.r * v, k.g * v, k.b * v); this.u.push(...o.flat || r[5] === SKIN || r[5] === SKD ? [.5, .5] : [j / N * 1.2, len * 3]); this.f.push(this.cam && isCam(m && m[1] || r[5]) ? 3 : j / N, len, o.k ?? (r[5] === SKIN || r[5] === SKD ? 2 : 0)); this.si.push(r[6] || 0, r[7] || 0, 0, 0); this.sw.push(1 - (r[8] || 0), r[8] || 0, 0, 0)
       }
     })
     for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < N; j++) { const a = b0 + i * N + j, b = b0 + i * N + (j + 1) % N; this.ix.push(a, b, a + N, b, b + N, a + N) } return this
@@ -560,7 +563,7 @@ float hl=max(smoothstep(1.678,1.688,y+.004*n2)*smoothstep(.0,.04,F),smoothstep(.
 else{gCv=.45;c*=mix(1.,.62,smoothstep(1.47,1.515,vB.y)*step(1.42,vB.y));c=mix(c,c*vec3(1.08,.82,.76),.15*n1);}
 c=mix(c,vec3(.1,.072,.047),smoothstep(.45,1.,gN(nb*4.+vI*40.))*.2);}
 else if(vB.y>1.655&&vColor.g>vColor.r*1.02&&vColor.g<vColor.r*2.2){float sc=smoothstep(.79,.84,gN(vec2(vB.x*90.+vB.z*40.,vB.y*230.)+vI*30.));c*=.78+.34*n1+.1*n2;c=mix(c,c*1.6,sc*.3*gf);c=mix(c,vec3(.13,.1,.06),smoothstep(.6,.8,gN(vB.xz*13.+vI*50.))*.35);gr=-.12;gh=0.;}
-else{float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.9+.16*n1+.06*n2+.07*w*smoothstep(1.5,.7,gD);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);vec3 el=vec3(abs(vB.x)-.235,vB.y-1.125,vB.z+.09);float jk=exp(-pow((vB.y-.5)*6.5,2.))+exp(-pow((vB.y-.27)*13.,2.))+.8*exp(-pow((vB.y-1.045)*14.,2.))*step(abs(vB.x),.2)+exp(-dot(el,el)*95.)+.7*exp(-pow((vB.y-.86)*11.,2.))+.5*exp(-pow(length(vec2(abs(vB.x)-.16,vB.y-1.33))*11.,2.));jk=min(jk,1.)*step(vF.z,.5);float wq=gN(vB.xy*6.+vI*20.);float fd=1.-abs(2.*gN(vec2((vB.x+vB.z*.8)*6.+wq*1.5,vB.y*24.+wq*4.+abs(vB.x)*14.))-1.);float f2=1.-abs(2.*gN(vec2((vB.x-vB.z)*9.+wq,vB.y*6.+vB.x*8.))-1.);fd=smoothstep(.15,1.,fd);gh=(fo*.0045+fd*.0036*jk+f2*f2*.0008*(1.-jk)+n2*.0003)*gf*smoothstep(1.47,1.4,vB.y);c*=(.93+.1*fo)*(1.-.1*jk*(1.-fd));gAO=1.-.2*jk*(1.-fd);}
+else{if(vF.x>2.5)c=gCamo(vec2(vB.x+vB.z*.8+vI*3.,vB.y+vB.z*.3-vB.x*.15))*clamp(c.g*7.5,.55,1.15);float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.9+.16*n1+.06*n2+.07*w*smoothstep(1.5,.7,gD);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);vec3 el=vec3(abs(vB.x)-.235,vB.y-1.125,vB.z+.09);float jk=exp(-pow((vB.y-.5)*6.5,2.))+exp(-pow((vB.y-.27)*13.,2.))+.8*exp(-pow((vB.y-1.045)*14.,2.))*step(abs(vB.x),.2)+exp(-dot(el,el)*95.)+.7*exp(-pow((vB.y-.86)*11.,2.))+.5*exp(-pow(length(vec2(abs(vB.x)-.16,vB.y-1.33))*11.,2.));jk=min(jk,1.)*step(vF.z,.5);float wq=gN(vB.xy*6.+vI*20.);float fd=1.-abs(2.*gN(vec2((vB.x+vB.z*.8)*6.+wq*1.5,vB.y*24.+wq*4.+abs(vB.x)*14.))-1.);float f2=1.-abs(2.*gN(vec2((vB.x-vB.z)*9.+wq,vB.y*6.+vB.x*8.))-1.);fd=smoothstep(.15,1.,fd);gh=(fo*.0045+fd*.0036*jk+f2*f2*.0008*(1.-jk)+n2*.0003)*gf*smoothstep(1.47,1.4,vB.y);c*=(.93+.1*fo)*(1.-.1*jk*(1.-fd));gAO=1.-.2*jk*(1.-fd);}
 diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.06,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(hd)normal=normalize(mat3(vN0,vN1,vN2)*(hN.xyz*2.-1.));if(gD<14.)normal=gB(normal,gh);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),gSk>.5?vec3(.18,.04,.02):vec3(0.));reflectedLight.directDiffuse*=.82+.18*gAO;reflectedLight.directSpecular*=gAO;reflectedLight.indirectSpecular*=gAO;') }; MH.extensions = { derivatives: true } }
 const dk = (q, m) => { const k = new T3.Color(q); return '#' + k.setRGB(min(1, k.r * m), min(1, k.g * m), min(1, k.b * m)).getHexString() }
 const SKIN = '#b9876a', SKD = '#96654c'
@@ -576,6 +579,7 @@ const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는
 }
 const soldier = (k, n) => {
   const [c, d, h, gt] = UN[k], en = k === 'DE', b = new Body(n), hi = n > 9, web = en ? '#26261f' : '#7f7650', bt = en ? '#211e19' : '#38281b'
+  b.cam = k === 'US'
   const ao = (y, t) => y > 1.3 ? 1 : y < 1.02 && y > .96 ? .8 : 1
   // 웃옷: 허리가 잘록하고 밑단이 퍼진다
   const T = [[0, en ? .77 : .86, 0, .17, .135, dk(c, .7), 0], [0, en ? .785 : .872, 0, en ? .2 : .196, .152, c, 0], [0, .9, 0, .19, .146, c, 0], [0, .955, 0, .173, .134, c, 0], [0, 1.0, 0, .152, .116, dk(c, .8), 0, 1, .3], [0, 1.055, 0, .172, .134, c, 0, 1, .6], [0, 1.12, 0, .182, .14, c, 1], [0, 1.24, -.004, .194, .143, c, 1], [0, 1.32, -.002, .2, .136, c, 1], [0, 1.385, .004, .186, .112, c, 1], [0, 1.422, .012, .128, .088, c, 1], [0, 1.445, .012, .074, .07, dk(c, .75), 1], [0, 1.475, .008, .068, .07, dk(c, 1.08), 1, 2, .4], [0, 1.48, .008, .056, .058, dk(c, .5), 1, 2, .5]]
@@ -668,7 +672,7 @@ function setGun() {
   if (DE) gunB.box(.006, .02, .012, '#1c1c1b', -.008, .036, -.12).box(.006, .02, .012, '#1c1c1b', .008, .036, -.12).box(.024, .02, .07, '#1c1c1b', 0, .022, -.12); else gunB.add(new T3.TorusGeometry(.0088, .0022, 8, 20), '#1c1c1b', 0, .05, .1).box(.012, .024, .012, '#1c1c1b', 0, .029, .1);
   if (NG.bolt) gunB.cyl(.006, .006, .05, '#3a3b3a', .04, .004, .1, 0, 0, PI / 2 - .5).ball(.0085, '#3a3b3a', .062, -.008, .1); gunB.box(.02, .03, .05, '#2b2c2b', .026, .012, .02)
 { // 총을 쥔 손과 소매
-  const q = new Body(16), c2 = dk(sl, .87), sk = '#b98c6c', sd = '#a3755a', F = V(0, 1, 0)
+  const q = new Body(16); q.cam = US; const c2 = dk(sl, .87), sk = '#b98c6c', sd = '#a3755a', F = V(0, 1, 0)
   q.loft([[-.2, -.36, .3, .066, .066, sl], [-.15, -.265, .13, .06, .06, sl], [-.12, -.215, .04, .058, .057, c2], [-.095, -.175, -.03, .054, .053, sl], [-.07, -.14, -.095, .049, .048, c2], [-.056, -.12, -.13, .047, .046, sl], [-.05, -.112, -.146, .048, .047, c2], [-.049, -.111, -.148, .034, .033, c2]], { ref: F })
   q.loft([[-.052, -.115, -.14, .026, .03, sd], [-.04, -.098, -.175, .025, .031, sk], [-.026, -.078, -.215, .024, .04, sk], [-.012, -.066, -.255, .022, .044, sk], [-.002, -.062, -.29, .018, .036, sk]], { ref: F, flat: 1 })
   for (let i = 0; i < 4; i++) { const z = -.222 - i * .0225, r = i === 3 ? .0095 : .0112; q.loft([[-.004, -.068, z, r, r, sk], [.02, -.064, z - .003, r, r, sk], [.0315, -.046, z - .005, r, r, sd], [.032, -.026, z - .005, r * .95, r * .95, sk], [.027, -.012, z - .004, r * .8, r * .8, sk]], { ref: V(0, 0, 1), n: .6, flat: 1 }) }
@@ -1051,15 +1055,38 @@ function goal(dt) {
   const e = $('#mk'); if (mk) { const p = tv.set(mk[0], mk[2] ?? at(mk[0], mk[1]) + 1.7, mk[1]), d = dist(mk[0], mk[1]); p.project(C); let x = p.x, y = p.y; if (p.z > 1) { x = -x * 9; y = -.6 } x = clamp(x, -.86, .86); y = clamp(y, -.35, .66); e.style.display = d < 1.5 ? 'none' : 'block'; e.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px) translate(-50%,-50%)`; e.lastChild.textContent = floor(d) + 'm' } else e.style.display = 'none'
 }
 
-// ── 먼 배경 병력 120명: 옆 해변에 오르내린다. 승패와 남은 인원에는 세지 않는다 ──
-const BGN = 120, BG = [], BK = {}; let bgT = 0, bgM = null, bgK = ''
-const bake = k => BK[k] || (BK[k] = [0, PI, -1].map(ph => { const o = man(k); o.g.scale.setScalar(1); o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0); for (let i = 0; i < 40; i++) pose(o, ph < 0 ? 0 : 1, ph < 0, .05); if (ph >= 0) { o.ph = ph + .9; pose(o, 1, 0, .0001) } o.m.geometry = o.far; o.g.updateMatrixWorld(true); const src = o.far, g = src.clone(), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { o.m.boneTransform(i, v); p.setXYZ(i, v.x, v.y, v.z) } g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals(); S.remove(o.g); return g }))
-for (let i = 0; i < BGN; i++) BG.push({ x: 0, z: 0, w: 0, run: 1, v: 0 })
+// ── 먼 배경 병력 120명: 모래 해변은 영국군, 절벽 밑은 미국군이 오르내린다. 승패와 남은 인원에는 세지 않는다 ──
+const BGN = 120, BG = [], BK = {}; let bgT = 0, bgM = null, bgK = '', whoT = 0
+const bake = k => BK[k] || (BK[k] = [0, PI, -1].map(ph => { const o = man(k); o.g.scale.setScalar(1); o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0); for (let i = 0; i < 40; i++) pose(o, ph < 0 ? 0 : 1, ph < 0, .05); if (ph >= 0) { o.ph = ph + .9; pose(o, 1, 0, .0001) } o.m.geometry = o.far; o.g.updateMatrixWorld(true); const src = o.far, g = src.clone(), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { o.m.boneTransform(i, v); p.setXYZ(i, v.x, v.y, v.z) } if (k === 'US') { const c = g.attributes.color, f = g.attributes.fu, C4 = [[.225, .215, .115], [.052, .078, .03], [.085, .046, .022], [.13, .155, .062]]; for (let i = 0; i < c.count; i++) if (f.getX(i) > 2.5) c.setXYZ(i, ...C4[(i * 7 + (i >> 2)) % 4]) } g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals(); S.remove(o.g); return g }))
+for (let i = 0; i < BGN; i++) BG.push({ x: 0, z: 0, w: 0, run: 1, v: 0, n: 0 })
+const BN = ['GB', 'US'], bgX = (b, i) => { b.x = b.n ? rr(78, 116) : US && i % 2 ? rr(-52, 52) : i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62) }
+// 나라별 배와 깃발: 먼 병력이 어느 나라인지 알아보게 한다. 플레이하는 나라의 배가 닿는 자리에는 두지 않는다
+const flagT = k => new T3.CanvasTexture(cv(256, g => {
+  const R1 = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h) }, L1 = (c, w, ...q) => { g.strokeStyle = c; g.lineWidth = w; for (const [a, b, x, y] of q) { g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.stroke() } }
+  if (k) { for (let i = 0; i < 13; i++) R1(i % 2 ? '#e4dfd2' : '#9c2b31', 0, i * 256 / 13, 256, 256 / 13 + 1); R1('#26345e', 0, 0, 108, 256 * 7 / 13); g.fillStyle = '#e4dfd2'; for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.ellipse(9 + x * 12.8, 13 + y * 22.4, 3, 5.4, 0, 0, 7); g.fill() } }
+  else { R1('#26345e', 0, 0, 256, 256); L1('#e4dfd2', 48, [0, 0, 256, 256], [256, 0, 0, 256]); L1('#9c2b31', 17, [0, 0, 256, 256], [256, 0, 0, 256]); R1('#e4dfd2', 0, 84, 256, 88); R1('#e4dfd2', 98, 0, 60, 256); R1('#9c2b31', 0, 102, 256, 52); R1('#9c2b31', 110, 0, 36, 256) }
+}))
+const MARK = [], WHO = $('#who')
+for (const [n, boats, poles] of [[0, [[-58, 90, .1], [-79, 93, -.08], [-104, 89, .06], [55, 92, -.1]], [[-54, 40], [-88, 34], [53, 30]]], [1, [[79, 44, .08], [92, 46, -.05], [106, 43, .1]], [[82, 16], [104, 15]]]]) {
+  const g = new T3.Group(), k = 1 - n, tx = flagT(n); tx.encoding = T3.sRGBEncoding; const fm = new T3.MeshLambertMaterial({ map: tx, side: T3.DoubleSide }), fg = new T3.PlaneGeometry(4.2, 2.5, 10, 1).translate(2.1, 0, 0), q = fg.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, sin(q.getX(i) * 1.9) * .06 * q.getX(i)); fg.computeVertexNormals()
+  for (const [x, z, a] of boats) { const b = new T3.Group(), m = new T3.Mesh(HULL[k][0].geometry, MT), w = new T3.Mesh(HULL[k][1].geometry, MT); w.position.set(0, .1, -4.5); w.rotation.x = -1.78; b.add(m, w); b.position.set(x, -.16, z); b.rotation.y = a; g.add(b) }
+  const pb = new B(); for (const [x, z] of poles) pb.cyl(.05, .07, 8.6, '#5b4a35', x, max(at(x, z), 0) + 4.2, z, 0, 0, 0, 6); pb.mesh(MT, g)
+  const fl = poles.map(([x, z]) => { const m = new T3.Mesh(fg, fm); m.position.set(x, max(at(x, z), 0) + 7.1, z); g.add(m); return m })
+  S.add(g); MARK.push({ g, fl, n })
+}
+// 다른 나라 병력이나 깃발을 바라보면 나라 이름을 띄운다. 적과 내 분대에는 띄우지 않는다
+function who(dt) {
+  if ((whoT -= dt) > 0) return; whoT = .15; let k = -1, bd = 1
+  if (mode === 'play' && !FR && G.stage) { const c = C.position, f = C.getWorldDirection(V(0, 0, 0)), see = (n, x, y, z, w) => { if (BN[n] === NC) return; const dx = x - c.x, dy = y - c.y, dz = z - c.z, d = hypot(dx, dy, dz), a = Math.acos(clamp((dx * f.x + dy * f.y + dz * f.z) / d, -1, 1)) - w / d; if (d < 150 && a < .02 && a < bd && !blocked(c.clone(), V(x, y, z))) { bd = a; k = n } }
+    for (const b of BG) see(b.n, b.x, max(at(b.x, b.z), -.75) + 1.2, b.z, .9); for (const m of MARK) if (m.g.visible) for (const q of m.fl) see(m.n, q.position.x + 1.8, q.position.y, q.position.z, 2) }
+  WHO.textContent = k < 0 ? '' : X.n[BN[k]][0]
+}
 function crowd(dt) {
-  const k = DE ? 'GB' : NC; if (bgK !== k) { bgK = k; if (bgM) bgM.forEach(m => S.remove(m)); bgM = bake(k).map(g => { const m = new T3.InstancedMesh(g, MT, BGN); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); S.add(m); return m }); BG.forEach((b, i) => { b.x = US && i % 2 ? rr(-52, 52) : (i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62)); b.z = rr(12, 92); b.v = rr(3, 4.4); b.run = random() < .6; b.w = rr(.5, 4) }) }
-  if (FR && mode !== 'title') { bgM.forEach(m => { m.count = 0 }); return } bgT += dt; if (bgT < .083) return; const d = bgT; bgT = 0; const n = [0, 0, 0]
-  for (const [i, b] of BG.entries()) { b.w -= d; if (b.w < 0) { b.run = !b.run; b.w = b.run ? rr(1.5, 4) : rr(1.5, 6) } if (b.run) { b.z -= b.v * d; if (b.z < 8) { b.z = rr(88, 96); b.x = US && i % 2 ? rr(-52, 52) : (i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62)) } } const q = b.run ? floor(uT.value * 3.4 + i * .37) % 2 : 2; M4.compose(tv.set(b.x, max(at(b.x, b.z), -.75), b.z), Q.setFromAxisAngle(V(0, 1, 0), sin(i * 5) * .3), V(1, 1, 1)); bgM[q].setMatrixAt(n[q]++, M4) }
-  bgM.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true })
+  if (bgK !== NC) { bgK = NC; if (!bgM) bgM = BN.map(k => bake(k).map(g => { const m = new T3.InstancedMesh(g, MT, BGN); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); S.add(m); return m })); BG.forEach((b, i) => { b.n = !US && i % 10 > 6 ? 1 : 0; bgX(b, i); b.z = b.n ? rr(9, 42) : rr(12, 92); b.v = rr(3, 4.4); b.run = random() < .6; b.w = rr(.5, 4) }) }
+  const off = mode === 'title'; for (const m of MARK) { m.g.visible = !off && !FR && !(m.n && US); for (const [i, q] of m.fl.entries()) q.rotation.y = -.25 + sin(uT.value * 1.7 + i * 2 + m.n) * .16 } who(dt)
+  if (FR && !off) { bgM.forEach(q => q.forEach(m => { m.count = 0 })); return } bgT += dt; if (bgT < .083) return; const d = bgT; bgT = 0; const n = [[0, 0, 0], [0, 0, 0]]
+  for (const [i, b] of BG.entries()) { b.w -= d; if (b.w < 0) { b.run = !b.run; b.w = b.run ? rr(1.5, 4) : rr(1.5, 6) } if (b.run) { b.z -= b.v * d; if (b.z < 8) { b.z = b.n ? rr(38, 42) : rr(88, 96); bgX(b, i) } } const q = b.run ? floor(uT.value * 3.4 + i * .37) % 2 : 2; M4.compose(tv.set(b.x, max(at(b.x, b.z), -.75), b.z), Q.setFromAxisAngle(V(0, 1, 0), sin(i * 5) * .3), V(1, 1, 1)); bgM[b.n][q].setMatrixAt(n[b.n][q]++, M4) }
+  bgM.forEach((q, j) => q.forEach((m, i) => { m.count = n[j][i]; m.instanceMatrix.needsUpdate = true }))
 }
 // ── 한 장면 ──
 let ct = 0, last = 0, slow = 0
@@ -1101,6 +1128,6 @@ function loop(t) {
 }
 paint(); reset(); G.bx = 0; BOAT.position.set(0, -.16, 104); G.boat = 104; RAMP.rotation.x = -1.78
 SQ.forEach((s, i) => { s.g.position.set(-8 + i * 1.7 + sin(i * 9) * 2, 0, 66 - (i * 7) % 19); s.g.position.y = at(s.g.position.x, s.g.position.z); for (let k = 0; k < 30; k++) pose(s, i % 3 ? 1 : 0, !(i % 3), .02 + i * .003) })
-window.G = { blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, smoke, cover, canS, canB, alive, PH, SAT, turn, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
+window.G = { BG, MARK, C, blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, smoke, cover, canS, canB, alive, PH, SAT, turn, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
 requestAnimationFrame(loop)
 })()
