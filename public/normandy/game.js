@@ -52,7 +52,37 @@ let PR = min(devicePixelRatio || 1, TOUCH ? 1.6 : 2)
 R.setPixelRatio(PR); R.outputEncoding = T3.sRGBEncoding; R.toneMapping = T3.ACESFilmicToneMapping; R.toneMappingExposure = 1.02
 R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap
 // 이 버전의 three는 안개를 색 보정 뒤에 섞어 먼 것이 어두워진다. 보정 앞으로 옮긴다
-T3.ShaderChunk.tonemapping_fragment = T3.ShaderChunk.fog_fragment + '\n' + T3.ShaderChunk.tonemapping_fragment; T3.ShaderChunk.fog_fragment = ''
+// 실감그래픽 [젖은 모래, 역광, 땅안개·색감] 세기 0~1.5. 시안을 볼 때는 ?gfx=.6,.6,.6
+const GFX = ((/[?&]gfx=([\d.,]+)/.exec(location.search) || [])[1] || '0,0,0').split(',').map(v => clamp(+v || 0, 0, 1.5)), F = v => v.toFixed(3)
+const SUNL = 'normalize(vec3(-.8,.3,.3))', GLSL = `
+float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
+vec3 gHaze(vec3 f,vec3 d){float s=max(dot(normalize(vec3(d.x,d.y*.6,d.z)),normalize(vec3(-.8,.12,.3))),0.);return f+vec3(.62,.33,.12)*(pow(s,5.)*.55+pow(s,26.)*.5)*${F(GFX[1])};}
+vec3 gGrade(vec3 c){float k=${F(GFX[2])},l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.-.22*k);c*=mix(vec3(1.),mix(vec3(.84,.97,1.1),vec3(1.09,1.01,.88),smoothstep(.12,.72,l)),k);return mix(c,c*c*(3.-2.*c),.3*k);}
+#ifdef STANDARD
+vec3 gW(){return cameraPosition-vViewPosition*mat3(viewMatrix);}
+#endif
+`
+T3.ShaderChunk.fog_pars_fragment += '\n' + GLSL
+T3.ShaderChunk.tonemapping_fragment = `#ifdef USE_FOG
+#ifdef STANDARD
+{vec3 w=gW(),d=w-cameraPosition;float D=length(d),a=1.-exp(-fogDensity*fogDensity*fogDepth*fogDepth);float low=exp(-max(w.y-.5,0.)*.27)*(1.-exp(-D*.03))*(.55+.75*gN(w.xz*.045+vec2(D*.004,0.)));a=1.-(1.-a)*(1.-min(low*${F(GFX[2] * .8)},.8));gl_FragColor.rgb=mix(gl_FragColor.rgb,gHaze(fogColor,d/D),a);}
+#else
+${T3.ShaderChunk.fog_fragment.replace(/#ifdef USE_FOG|#endif\s*$/g, '')}
+#endif
+#endif
+` + T3.ShaderChunk.tonemapping_fragment + (GFX[2] ? '\n#ifdef USE_FOG\ngl_FragColor.rgb=gGrade(gl_FragColor.rgb);\n#endif' : ''); T3.ShaderChunk.fog_fragment = ''
+// 젖은 모래: 물가와 구덩이가 어두워지고 하늘이 비친다
+const wetten = m => { m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+vec3 gw=gW();float gz=gw.z+56.*smoothstep(62.,74.,gw.x),gp=gN(gw.xz*vec2(.16,.34))*.65+gN(gw.xz*vec2(.5,.9)+9.)*.35;
+float gwet=max(smoothstep(66.,86.,gz+(gp-.5)*22.),smoothstep(.56,.66,gp)*smoothstep(26.,60.,gz)*.95)*step(gw.y,1.7);gwet=max(gwet,smoothstep(.62,.7,gp)*smoothstep(-20.,-22.,gw.z)*smoothstep(-58.,-56.,gw.z)*smoothstep(66.,60.,gw.x)*.8);
+diffuseColor.rgb*=1.-gwet*${F(.5 * min(GFX[0], 1.2))};`).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
+{vec3 V=normalize(cameraPosition-gw),N=normalize(vec3((gN(gw.xz*3.)-.5)*.05,1.,(gN(gw.xz*3.+5.)-.5)*.05)),L=reflect(-V,N);float fr=.05+.95*pow(1.-max(dot(N,V),0.),3.2);vec2 c=L.xz/(L.y+.16);float cl=gN(c*1.3)*.6+gN(c*2.9)*.4;vec3 sk=mix(vec3(.2,.235,.28),vec3(.6,.59,.56),smoothstep(.25,.72,cl));sk=mix(gHaze(fogColor,L),sk,smoothstep(0.,.35,L.y));sk+=vec3(1.,.66,.34)*pow(max(dot(L,normalize(vec3(-.8,.16,.3))),0.),40.)*1.3;outgoingLight=mix(outgoingLight,sk,clamp(gwet*fr*${F(GFX[0] * 1.05)},0.,.92));}
+gl_FragColor = vec4( outgoingLight, diffuseColor.a );`) }; return m }
+// 역광: 해 쪽 윤곽에 빛 테두리
+const rimmed = m => { m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
+{vec3 V=normalize(vViewPosition),L=normalize((viewMatrix*vec4(${SUNL},0.)).xyz);float e=pow(1.-max(dot(normal,V),0.),2.6),b=smoothstep(-.35,.7,dot(normal,L)),k=.35+.65*smoothstep(.2,-.9,dot(L,V));outgoingLight+=vec3(1.,.72,.42)*e*b*k*${F(GFX[1] * 1.5)};}
+gl_FragColor = vec4( outgoingLight, diffuseColor.a );`) }; return m }
 const S = new T3.Scene(), C = new T3.PerspectiveCamera(70, 1, .04, 1400), FOG = new T3.Color('#a3a59f').convertSRGBToLinear()
 S.fog = new T3.FogExp2(FOG, .0062); C.rotation.order = 'YXZ'; S.add(C)
 S.add(new T3.HemisphereLight(0xc3ccd2, 0x6d6250, .78))
@@ -83,7 +113,7 @@ const grain = new T3.CanvasTexture(cv(256, (g, n) => {
 grain.wrapS = grain.wrapT = T3.RepeatWrapping; grain.anisotropy = 4
 const col = c => new T3.Color(c).convertSRGBToLinear()
 const PAL = { rock: col('#b0a183'), road: col('#77736a'), wet: col('#75694f'), dry: col('#b09c74'), stone: col('#8b8779'), grass: col('#5f6640'), dirt: col('#7a6a4c'), black: col('#3a342a') }
-const gm = new T3.MeshStandardMaterial({ map: grain, bumpMap: grain, bumpScale: .018, vertexColors: true, roughness: .96 })
+const gm = new T3.MeshStandardMaterial({ map: grain, bumpMap: grain, bumpScale: .018, vertexColors: true, roughness: .96 }); if (GFX[0]) wetten(gm)
 function ground(x0, x1, z0, z1, nx, nz) {
   const p = [], c = [], uv = [], id = [], k = new T3.Color()
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -116,7 +146,7 @@ class B {
   geo() { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(this.c, 3)); return g }
   mesh(m = MT, par = S) { const q = new T3.Mesh(this.geo(), m); q.castShadow = q.receiveShadow = true; par.add(q); return q }
 }
-const MT = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: .05 }), MV = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .15, fog: false })
+const MT = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: .05 }), MV = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .15, fog: false }); if (GFX[1]) rimmed(MT)
 
 // ── 해변의 것들. COV: 총알을 막는 것 [x, z, 반지름, 윗높이], OB: 몸이 막히는 것 [x, z, 반지름] ──
 const COV = [], OB = [], BX = [], W = new B() // BX: 집처럼 네모난 것 [x0, x1, z0, z1, 윗높이]
@@ -171,20 +201,20 @@ wire(-64, -4); wire(4, 64); const GAPW = wire(-4, 4)
 
 // ── 하늘과 바다 ──
 const NOI = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}`
-const TAIL = '\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'
+const TAIL = '\n#include <tonemapping_fragment>' + (GFX[2] ? '\ngl_FragColor.rgb=gGrade(gl_FragColor.rgb);' : '') + '\n#include <encodings_fragment>\n}'
 const uT = { value: 0 }, uF = { value: FOG }
 const sky = new T3.Mesh(new T3.SphereGeometry(1100, 32, 16), new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { t: uT, f: uF }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform float t;uniform vec3 f;${NOI}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec2 p=v.xz/(y+.16);float c=fb(p*1.3+t*.006),c2=fb(p*3.1-t*.01);vec3 k=mix(vec3(.17,.205,.25),vec3(.56,.55,.52),smoothstep(.25,.72,c*.7+c2*.35));float s=max(dot(v,normalize(vec3(-.8,.12,.3))),0.);k+=vec3(.75,.42,.16)*pow(s,7.)*(.35+c*.7)*.8;k=mix(f,k,smoothstep(.0,.3,y));gl_FragColor=vec4(k,1.);${TAIL}` })); S.add(sky)
+  fragmentShader: GLSL + `varying vec3 d;uniform float t;uniform vec3 f;${NOI}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec2 p=v.xz/(y+.16);float c=fb(p*1.3+t*.006),c2=fb(p*3.1-t*.01);vec3 k=mix(vec3(.17,.205,.25),vec3(.56,.55,.52),smoothstep(.25,.72,c*.7+c2*.35));float s=max(dot(v,normalize(vec3(-.8,.12,.3))),0.);k+=vec3(.75,.42,.16)*pow(s,7.)*(.35+c*.7)*.8;k=mix(gHaze(f,v),k,smoothstep(.0,.3,y));vec3 sd=normalize(vec3(-.8,.2,.3));vec3 q=v-sd*dot(v,sd);vec2 an=normalize(vec2(dot(q,normalize(cross(sd,vec3(0.,1.,0.)))),q.y)+1e-5);float ray=smoothstep(.36,.86,n(an*3.+t*.03)*.6+n(an*7.5+3.-t*.03)*.4)*pow(max(dot(v,sd),0.),4.)*smoothstep(0.,.05,length(q));k+=vec3(.95,.66,.38)*(ray*.3*smoothstep(.06,.4,length(q))*mix(.3,1.,smoothstep(.16,-.12,q.y))+pow(max(dot(v,sd),0.),160.)*.9)*${F(GFX[1])};gl_FragColor=vec4(k,1.);${TAIL}` })); S.add(sky)
 const seaG = new T3.PlaneGeometry(900, 490, TOUCH ? 150 : 240, 150); seaG.rotateX(-PI / 2); seaG.translate(0, 0, 255)
 const sea = new T3.Mesh(seaG, new T3.ShaderMaterial({ transparent: true, uniforms: { t: uT, f: uF }, vertexShader: `varying vec3 w;varying float e;uniform float t;void main(){vec3 p=position;float a=smoothstep(84.,125.,p.z+56.*smoothstep(62.,74.,p.x));e=sin(p.z*.16+t*1.05+sin(p.x*.05)*1.6)*.32+sin(p.x*.17+p.z*.09+t*.8)*.16;p.y+=e*(.22+a*.8)-.05;w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fragmentShader: `varying vec3 w;varying float e;uniform float t;uniform vec3 f;${NOI}void main(){float wz=w.z+56.*smoothstep(62.,74.,w.x);float a=n(w.xz*.9+vec2(t*.5,t*.9)),b=n(w.xz*2.7-vec2(t*.7,t*.2));vec3 N=normalize(vec3(a-.5,2.1,b-.5)+vec3(0.,0.,-e*.8));vec3 v=normalize(cameraPosition-w);float r=pow(1.-max(dot(N,v),0.),4.);vec3 k=mix(vec3(.045,.07,.07),vec3(.42,.44,.43),r*.85+.08);k+=vec3(.9,.6,.32)*pow(max(dot(reflect(-v,N),normalize(vec3(-.8,.3,.3))),0.),26.)*.5;float fo=fb(w.xz*.55+vec2(0.,t*.25)),sh=1.-smoothstep(0.,16.,wz-83.);k=mix(k,vec3(.68,.69,.66),smoothstep(.62,.8,fo+sh*.34+max(e,0.)*.3)*.85);float D=length(cameraPosition-w);k=mix(k,f,1.-exp(-D*D*.000012));gl_FragColor=vec4(k,clamp(.5+(wz-84.)*.045,.35,1.));${TAIL}` })); S.add(sea)
+  fragmentShader: GLSL + `varying vec3 w;varying float e;uniform float t;uniform vec3 f;${NOI}void main(){float wz=w.z+56.*smoothstep(62.,74.,w.x);float a=n(w.xz*.9+vec2(t*.5,t*.9)),b=n(w.xz*2.7-vec2(t*.7,t*.2));vec3 N=normalize(vec3(a-.5,2.1,b-.5)+vec3(0.,0.,-e*.8));vec3 v=normalize(cameraPosition-w);float r=pow(1.-max(dot(N,v),0.),4.);vec3 k=mix(vec3(.045,.07,.07),vec3(.42,.44,.43),r*.85+.08);k+=vec3(.9,.6,.32)*pow(max(dot(reflect(-v,N),normalize(vec3(-.8,.3,.3))),0.),26.)*.5;float fo=fb(w.xz*.55+vec2(0.,t*.25)),sh=1.-smoothstep(0.,16.,wz-83.);k=mix(k,vec3(.68,.69,.66),smoothstep(.62,.8,fo+sh*.34+max(e,0.)*.3)*.85);float D=length(cameraPosition-w);k=mix(k,gHaze(f,-v),1.-exp(-D*D*.000012));gl_FragColor=vec4(k,clamp(.5+(wz-84.)*.045,.35,1.));${TAIL}` })); S.add(sea)
 
 // ── 연기·먼지·불꽃 ──
 const PN = 900, PP = new Float32Array(PN * 3), PC = new Float32Array(PN * 4), PZ = new Float32Array(PN), PS = []
 for (let i = 0; i < PN; i++) { PS.push({ l: 0 }); PP[i * 3 + 1] = -99 }
 const pg = new T3.BufferGeometry(); pg.setAttribute('position', new T3.BufferAttribute(PP, 3)); pg.setAttribute('q', new T3.BufferAttribute(PC, 4)); pg.setAttribute('z', new T3.BufferAttribute(PZ, 1))
 const uS = { value: 600 }
-const pts = new T3.Points(pg, new T3.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: uS, f: uF }, vertexShader: 'attribute vec4 q;attribute float z;varying vec4 c;varying float D;uniform float s;void main(){vec4 m=modelViewMatrix*vec4(position,1.);c=q;D=-m.z;gl_PointSize=min(z*s/max(D,.4),900.);gl_Position=projectionMatrix*m;}', fragmentShader: `varying vec4 c;varying float D;uniform vec3 f;${NOI}void main(){vec2 u=gl_PointCoord-.5;float r=length(u)*2.;float a=smoothstep(1.,.1,r+n(u*7.+c.rg*40.)*.45-.15)*c.a*smoothstep(.3,1.6,D);if(a<.01)discard;gl_FragColor=vec4(mix(c.rgb,f,1.-exp(-D*D*.00003)),a);${TAIL}` })); pts.frustumCulled = false; S.add(pts)
+const pts = new T3.Points(pg, new T3.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: uS, f: uF }, vertexShader: 'attribute vec4 q;attribute float z;varying vec4 c;varying float D;uniform float s;void main(){vec4 m=modelViewMatrix*vec4(position,1.);c=q;D=-m.z;gl_PointSize=min(z*s/max(D,.4),900.);gl_Position=projectionMatrix*m;}', fragmentShader: GLSL + `varying vec4 c;varying float D;uniform vec3 f;${NOI}void main(){vec2 u=gl_PointCoord-.5;float r=length(u)*2.;float a=smoothstep(1.,.1,r+n(u*7.+c.rg*40.)*.45-.15)*c.a*smoothstep(.3,1.6,D);if(a<.01)discard;gl_FragColor=vec4(mix(c.rgb,f,1.-exp(-D*D*.00003)),a);${TAIL}` })); pts.frustumCulled = false; S.add(pts)
 let pi = 0
 const puff = (x, y, z, vx, vy, vz, life, s0, s1, c, a, g = 0) => { const p = PS[pi]; Object.assign(p, { x, y, z, vx, vy, vz, l: life, m: life, s0, s1, a, g }); PC[pi * 4] = c[0]; PC[pi * 4 + 1] = c[1]; PC[pi * 4 + 2] = c[2]; pi = (pi + 1) % PN }
 const SAND = [.36, .3, .2], SMK = [.12, .12, .115], FIRE = [3, 1.2, .3], WAT = [.6, .64, .64], GRN = [.12, 1.1, .2]
