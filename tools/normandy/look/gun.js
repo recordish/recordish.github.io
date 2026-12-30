@@ -1,0 +1,9 @@
+// 1인칭 총을 크게: node gun.js <root> <out>
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), [root, out] = process.argv.slice(2)
+const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f === '/') f = '/index.html'; try { let b = fs.readFileSync(path.join(root, f)); if (f === '/game.js') b = String(b).replace('window.G = {', 'window.G = { C, GUN,'); r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript' }[path.extname(f)] || 'text/plain' }); r.end(b) } catch { r.end() } }).listen(0)
+;(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }), R = []
+ await Promise.all(['US','GB','DE'].map(async k => { const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => console.log(e.message)); p.on('console', m => /error/i.test(m.text()) && console.log(m.text().slice(0, 900)))
+  await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction('window.G'); await p.evaluate(k => { G.manual(true); G.nation(k); G.begin() }, k); await p.waitForTimeout(700)
+  const im = await p.evaluate(k => { const g = G, o = []; g.G.god = 1; if (k !== 'DE') { g.G.boat = g.G.b1; g.stage(1) } g.P.x = 2; g.P.z = k === 'DE' ? -17 : 40; g.P.yaw = k === 'DE' ? 3.14 : 0; for (let i = 0; i < 20; i++) g.step(.03); const cv = document.querySelector('#c'), snap = () => { g.draw(); o.push(cv.toDataURL('image/jpeg', .92)) }; snap(); g.P.aim = true; for (let i = 0; i < 30; i++) g.step(.03); snap(); g.P.aim = false
+   g.C.fov = 40; g.C.updateProjectionMatrix(); g.GUN.position.set(-.0, .02, -1.2); g.GUN.rotation.set(.2, 1.4, 0); snap(); g.GUN.rotation.set(.2, -1.4, 0); snap(); return o }, k); im.forEach((d, i) => fs.writeFileSync(`${out}_${k}${i}.jpg`, Buffer.from(d.split(',')[1], 'base64'))) }))
+ await b.close(); process.exit() })()
