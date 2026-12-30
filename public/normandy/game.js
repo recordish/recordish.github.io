@@ -45,6 +45,7 @@ let NC = NA[store.get('nation')] ? store.get('nation') : 'GB', DE = NC === 'DE',
 let L = store.get('lang') || (/^ko/i.test(navigator.language) ? 'ko' : 'en'), X = TX[L] || TX.en
 const TOUCH = matchMedia('(pointer:coarse)').matches || /[?&]touch/.test(location.search)
 document.body.classList.toggle('touch', TOUCH)
+const LOW = TOUCH // 휴대폰은 바위·모래주머니 삼각형과 땅 무늬 거리를 줄인다
 let sens = +store.get('sens') || 1, sound = store.get('sound') !== '0'
 
 // ── 렌더러 ──
@@ -78,12 +79,12 @@ const wetten = m => { m.onBeforeCompile = q => { q.fragmentShader = q.fragmentSh
 vec3 gw=gW();float gz=gw.z+56.*smoothstep(62.,74.,gw.x),gp=gN(gw.xz*vec2(.16,.34))*.65+gN(gw.xz*vec2(.5,.9)+9.)*.35;
 float gwet=max(smoothstep(66.,86.,gz+(gp-.5)*22.),smoothstep(.56,.66,gp)*smoothstep(26.,60.,gz)*.95)*smoothstep(2.1,1.2,gw.y);gwet=max(gwet,smoothstep(.62,.7,gp)*smoothstep(-20.,-22.,gw.z)*smoothstep(-58.,-56.,gw.z)*smoothstep(66.,60.,gw.x)*.8);
 // 가까운 땅의 결: 절벽 지층과 금, 모래 물결과 조개·자갈, 풀, 자갈길
-float gh=0.,gD=length(vViewPosition),gf=1.-smoothstep(5.,30.,gD),gf2=1.-smoothstep(40.,170.,gD);vec3 gn=normalize(vNormal)*mat3(viewMatrix);float gs=smoothstep(.72,.5,gn.y)*step(58.,gw.x),gg=smoothstep(.0,.05,vColor.g-vColor.r)*(1.-gs),gc=smoothstep(.075,.03,vColor.r-vColor.b)*(1.-gs)*(1.-gg);
-{vec3 c=diffuseColor.rgb;float a=gN(gw.xz*.9),b=gN(gw.xz*6.),d=gN(gw.xz*31.);
+float gh=0.,gD=length(vViewPosition),gf=1.-smoothstep(${LOW ? '4.,20.' : '5.,30.'},gD),gf2=1.-smoothstep(40.,170.,gD);vec3 gn=normalize(vNormal)*mat3(viewMatrix);float gs=smoothstep(.72,.5,gn.y)*step(58.,gw.x),gg=smoothstep(.0,.05,vColor.g-vColor.r)*(1.-gs),gc=smoothstep(.075,.03,vColor.r-vColor.b)*(1.-gs)*(1.-gg);
+{vec3 c=diffuseColor.rgb;float a=gN(gw.xz*.9),b=gf2>0.?gN(gw.xz*6.):.5,d=gf>0.?gN(gw.xz*31.):.5;
 if(gs>.0){float x=gw.x+gw.z*.3,wv=gN(vec2(x*.16,gw.y*.3))*2.2,y=gw.y+wv*.5;float la=gN(vec2(x*.22,y*2.3))*.6+gN(vec2(x*.7,y*6.5))*.4,bd=smoothstep(.56,.72,gN(vec2(x*.09+4.,y*.85)));vec2 cp=vec2(x*.55,gw.y*.16);float c1=abs(gN(cp+gN(vec2(x,gw.y)*.7)*.8)-.5),c2=abs(gN(vec2(x*.3,y*1.5)+gN(vec2(x,y)*1.4)*.35)-.5);float ve=gN(vec2(x*1.1,gw.y*.12))*.6+gN(vec2(x*3.1,gw.y*.3))*.4;
-vec3 k=mix(vec3(.5,.41,.28),vec3(.62,.56,.44),la);k=mix(k,vec3(.36,.24,.13),bd*.6);k*=.55+.7*ve;float cm=smoothstep(.35,.65,gN(vec2(x*.4,gw.y*.5)+20.));k*=1.-.5*smoothstep(.022,.0,c1)*cm*gf2;k*=1.-.4*smoothstep(.03,.0,c2)*(1.-cm*.6)*gf2;k*=.86+.2*gN(vec2(x*5.,gw.y*3.));k=mix(k,vec3(.15,.17,.08),smoothstep(.62,.74,gN(vec2(x*.5,gw.y*.6)+9.))*smoothstep(4.,12.,gw.y)*.7);k*=mix(.55,1.,smoothstep(.6,3.4,gw.y+a));c=mix(c,k*.86,gs);gh+=gs*(la*.2+ve*.35+min(c1,.05)*1.1*cm+min(c2,.05)*1.2+gN(vec2(x*2.6,gw.y*1.7))*.16+gN(vec2(x*7.,gw.y*5.))*.05)*gf2;}
-float sa=(1.-gs)*(1.-gg)*(1.-gc);float rw=smoothstep(.3,.7,gN(gw.xz*.13+3.))*smoothstep(20.,44.,gw.z),rp=sin((gw.z+gN(gw.xz*vec2(.35,.7))*2.4+gw.x*.12)*13.);c*=1.+sa*(.2*(a-.5)+.16*(b-.5)+.22*(d-.5)*gf+rp*rw*.07*gf);gh+=sa*(rp*rw*.008+b*.012+d*.0022)*gf;
-if(gf>.01){vec3 v=gVo(gw.xz*3.4);float pb=step(.9,v.z)*smoothstep(.2,.15,v.x*(1.+v.z))*(1.-gg*.7)*(1.-gs);vec3 pc=mix(vec3(.16,.14,.12),vec3(.46,.42,.35),fract(v.z*37.));c=mix(c,pc*(.8+.4*d),pb*gf);gh+=pb*gf*.02*(1.-v.x*3.);}
+vec3 k=mix(vec3(.5,.41,.28),vec3(.62,.56,.44),la);k=mix(k,vec3(.36,.24,.13),bd*.6);k*=.55+.7*ve;float cm=smoothstep(.35,.65,gN(vec2(x*.4,gw.y*.5)+20.));k*=1.-.5*smoothstep(.022,.0,c1)*cm*gf2;k*=1.-.4*smoothstep(.03,.0,c2)*(1.-cm*.6)*gf2;float fi=gf>0.?gN(vec2(x*5.,gw.y*3.)):.5;k*=.86+.2*fi;k=mix(k,vec3(.15,.17,.08),smoothstep(.62,.74,gN(vec2(x*.5,gw.y*.6)+9.))*smoothstep(4.,12.,gw.y)*.7);k*=mix(.55,1.,smoothstep(.6,3.4,gw.y+a));c=mix(c,k*.86,gs);gh+=gs*(la*.2+ve*.35+min(c1,.05)*1.1*cm+min(c2,.05)*1.2+ve*.1+fi*.07)*gf2;}
+float sa=(1.-gs)*(1.-gg)*(1.-gc);float rw=0.,rp=0.;if(gf>0.&&sa>0.){rw=smoothstep(.3,.7,gN(gw.xz*.13+3.))*smoothstep(20.,44.,gw.z);rp=sin((gw.z+gN(gw.xz*vec2(.35,.7))*2.4+gw.x*.12)*13.);}c*=1.+sa*(.2*(a-.5)+.16*(b-.5)+.22*(d-.5)*gf+rp*rw*.07*gf);gh+=sa*(rp*rw*.008+b*.012+d*.0022)*gf;
+if(gf>.12&&gs<.9){vec3 v=gVo(gw.xz*3.4);float pb=step(.9,v.z)*smoothstep(.2,.15,v.x*(1.+v.z))*(1.-gg*.7)*(1.-gs);vec3 pc=mix(vec3(.16,.14,.12),vec3(.46,.42,.35),fract(v.z*37.));c=mix(c,pc*(.8+.4*d),pb*(gf-.12));gh+=pb*(gf-.12)*.02*(1.-v.x*3.);}
 if(gg>.01){float bl=gN(gw.xz*vec2(24.,9.))*.5+gN(gw.zx*vec2(29.,11.)+7.)*.5;vec3 k=mix(vec3(.085,.1,.032),vec3(.29,.27,.115),bl*.6+a*.5);c=mix(c,k*(.75+.5*b),gg*(.25+.6*max(gf,.35)));gh+=gg*bl*.03*gf;}
 if(gc>.01){float to=smoothstep(-42.,-45.,gw.z)*smoothstep(66.,60.,gw.x);vec3 v=gVo(gw.xz*mix(vec2(6.),vec2(4.6,4.6),to));float e=smoothstep(.02,.16,v.y);vec3 k=mix(c*(.7+.6*v.z),c*.38,1.-e);c=mix(c,k,gc*max(gf,.25)*mix(.55,.95,to));gh+=gc*gf*(e*.014+(1.-v.x)*.012);}
 diffuseColor.rgb=c;}
@@ -173,12 +174,12 @@ const kuv = (g, kd, along) => { g.computeBoundingBox(); const b = g.boundingBox,
   return o }
 // 울퉁불퉁한 바위·나뭇잎 덩어리와 모래주머니
 const lump = (r, n, k) => { const g = new T3.IcosahedronGeometry(r, n), p = g.attributes.position, a = sv(0, 40), sq = V(sv(.85, 1.15), sv(.75, 1), sv(.85, 1.15)); for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, f = 1 + k * (sin(x * 2.3 + a) * sin(y * 2.9 + a * 1.7) + .5 * sin(z * 5.1 + a + x * 3.7) * sin(y * 4.3 - a) - .1); p.setXYZ(i, p.getX(i) * f * sq.x, p.getY(i) * f * sq.y, p.getZ(i) * f * sq.z) } g.computeVertexNormals(); return g }
-const pillow = (w, h, d) => { const g = new T3.SphereGeometry(1, 8, 5), p = g.attributes.position, e = v => Math.sign(v) * abs(v) ** .5; for (let i = 0; i < p.count; i++) { const x = e(p.getX(i)), y = e(p.getY(i)), z = e(p.getZ(i)); p.setXYZ(i, x * w * .53, y * h * .56 * (1 - .22 * x * x), z * d * .53 * (1 - .12 * x * x)) } g.computeVertexNormals(); return g }
+const pillow = (w, h, d) => { const g = new T3.SphereGeometry(1, LOW ? 6 : 8, LOW ? 4 : 5), p = g.attributes.position, e = v => Math.sign(v) * abs(v) ** .5; for (let i = 0; i < p.count; i++) { const x = e(p.getX(i)), y = e(p.getY(i)), z = e(p.getZ(i)); p.setXYZ(i, x * w * .53, y * h * .56 * (1 - .22 * x * x), z * d * .53 * (1 - .12 * x * x)) } g.computeVertexNormals(); return g }
 class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.q = []; this.o = new T3.Matrix4() }
   at(x, y, z, ry = 0, rx = 0, rz = 0, s = 1) { this.o.compose(V(x, y, z), new T3.Quaternion().setFromEuler(new T3.Euler(rx, ry, rz, 'YXZ')), V(s, s, s)); return this }
   add(g, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-    const kd = KIND[color] || 0, r0 = g.parameters && g.parameters.radius; if (g.type === 'DodecahedronGeometry' && r0 > .42) g = lump(r0, r0 > .9 ? 3 : 1, .2); else if (g.type === 'IcosahedronGeometry' && kd === 10) g = lump(r0 * 1.06, 1, .34)
+    const kd = KIND[color] || 0, r0 = g.parameters && g.parameters.radius; if (g.type === 'DodecahedronGeometry' && r0 > .42) g = lump(r0, r0 > .9 ? (LOW ? 2 : 3) : LOW ? 0 : 1, .2); else if (g.type === 'IcosahedronGeometry' && kd === 10) g = lump(r0 * 1.06, 1, .34)
     g = g.index ? g.toNonIndexed() : g; const L = kuv(g, kd), rnd = sv(); this.q.push(...L.flatMap(v => [v[0], v[1], kd, rnd])); M4.compose(V(x, y, z), Q.setFromEuler(EU.set(rx, ry, rz)), V(1, 1, 1)).premultiply(this.o); g.applyMatrix4(M4)
     const k = col(color), a = g.attributes, f = sr(.9, 1.06)
     for (let i = 0; i < a.position.count; i++) { this.p.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); this.n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); this.c.push(k.r * f, k.g * f, k.b * f) }
