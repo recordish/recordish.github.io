@@ -87,6 +87,7 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
 - **PWA**: `public/manifest.webmanifest`(앱 이름·아이콘·색), `public/sw.js`(서비스 워커), `public/offline.html`(오프라인 안내)
   - 화면(HTML)은 항상 최신을 네트워크에서 받고, 인터넷이 끊기면 마지막으로 받은 앱 화면을(없으면 오프라인 안내를) 보여줍니다
   - **오프라인 읽기**: 나만보기 목록을 받을 때마다 비공개 메모 사본을 `localStorage`(`recordish:offline:{uid}`)에 저장하고, 서버에 연결되지 않으면 그 사본을 보여줍니다 (`src/services/offlineMemos.js`)
+  - **오프라인 공개메모**: 공개메모 화면(전체, 내가 쓴 공개메모)은 오프라인에서 "오프라인에서는 사용할 수 없습니다" 안내로 바뀝니다 (`src/components/OfflineNotice.jsx`)
   - **오프라인 추가·삭제**: 비공개 메모의 추가·삭제를 대기열(`recordish:queue:{uid}`)에 넣었다가 연결되면 올립니다 (`flushQueue`). 수정과 공개 메모는 온라인에서만 됩니다
     - 오프라인에서 지운 뒤 다른 기기에서 고친 메모는 지우지 않습니다. 서버가 거절한 메모는 기기에 남겨 두고 이유를 보여줍니다
     - 대기 중인 변경이 있으면 로그아웃 전에 확인합니다

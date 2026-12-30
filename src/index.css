@@ -190,6 +190,11 @@ button.danger { color: var(--danger); }
 .more-menu-list button:hover, .more-menu-list button:focus-visible { background: var(--bg); outline: none; }
 .memo .editor { padding: 0; border: none; }
 
+.offline-notice { min-height: 66vh; min-height: 66dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: var(--muted); }
+.offline-notice:lang(ko) { word-break: keep-all; }
+.offline-notice p { max-width: 250px; margin: 18px 0 26px; font-size: 20px; line-height: 1.45; font-weight: 600; color: var(--text); text-wrap: balance; }
+.offline-button { padding: 13px 24px; border-radius: 8px; background: var(--primary-strong); color: var(--on-primary); font-weight: 600; }
 .empty { text-align: center; color: var(--muted); margin-top: 32px; }
 
 /* 로그인 화면: 위(넓은 화면은 왼쪽)는 온 곳의 그림, 아래(오른쪽)는 로그인 */

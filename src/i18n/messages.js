@@ -26,6 +26,8 @@ export const messages = {
   '나만보기': ['Private notes', '非公開メモ', 'Notas privadas', 'Notas privadas', 'Catatan pribadi', 'Private Notizen', 'Note private', 'โน้ตส่วนตัว', 'Privata anteckningar', 'Notes privées', 'Ghi chú riêng tư'],
   '🔒 나만보기': ['🔒 Private notes', '🔒 非公開メモ', '🔒 Notas privadas', '🔒 Notas privadas', '🔒 Catatan pribadi', '🔒 Private Notizen', '🔒 Note private', '🔒 โน้ตส่วนตัว', '🔒 Privata anteckningar', '🔒 Notes privées', '🔒 Ghi chú riêng tư'],
   '공개메모': ['Public notes', '公開メモ', 'Notas públicas', 'Notas públicas', 'Catatan publik', 'Öffentliche Notizen', 'Note pubbliche', 'โน้ตสาธารณะ', 'Offentliga anteckningar', 'Notes publiques', 'Ghi chú công khai'],
+  '오프라인에서는 사용할 수 없습니다': ['Not available offline', 'オフラインでは使用できません', 'No disponible sin conexión', 'Não disponível offline', 'Tidak tersedia saat offline', 'Offline nicht verfügbar', 'Non disponibile offline', 'ใช้งานไม่ได้ขณะออฟไลน์', 'Inte tillgängligt offline', 'Non disponible hors connexion', 'Không dùng được khi ngoại tuyến'],
+  '비공개메모 보기': ['View private notes', '非公開メモを見る', 'Ver notas privadas', 'Ver notas privadas', 'Lihat catatan pribadi', 'Private Notizen ansehen', 'Vedi note private', 'ดูโน้ตส่วนตัว', 'Visa privata anteckningar', 'Voir les notes privées', 'Xem ghi chú riêng tư'],
   '마이페이지': ['My page', 'マイページ', 'Mi página', 'A minha página', 'Halaman saya', 'Meine Seite', 'La mia pagina', 'หน้าของฉัน', 'Min sida', 'Mon espace', 'Trang của tôi'],
   '로컬': ['Local', 'ローカル', 'Local', 'Local', 'Lokal', 'Lokal', 'Locale', 'ในเครื่อง', 'Lokalt', 'Local', 'Cục bộ'],
   '화면 언어': ['Language', '表示言語', 'Idioma', 'Idioma', 'Bahasa', 'Sprache', 'Lingua', 'ภาษา', 'Språk', 'Langue', 'Ngôn ngữ'],
