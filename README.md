@@ -59,6 +59,7 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
 - 마이페이지·로그인 화면에서 고른 언어 → 기기 언어 → 영어 순서로 정합니다 (`src/i18n/index.js`)
 - 코드에는 한국어 문구를 `t('문구')`로 쓰고, 번역은 `src/i18n/messages.js`에 있습니다. **문구를 바꾸거나 더하면 번역도 함께 고칩니다**
 - 이용약관·개인정보처리방침 번역본: `public/terms.{en,ja,es,pt,id,de,it,th,sv}.html`, `public/privacy.{en,ja,es,pt,id,de,it,th,sv}.html`. 한국어본(`terms.html`, `privacy.html`)이 기준이며, 고치면 번역본도 함께 고칩니다
+  - 문서에는 언어 고르는 줄이 없고, 앱에서 고른 언어 → 기기 언어 → 영어의 문서로 저절로 넘어갑니다. 한국어 원문을 그대로 여는 주소는 `?original`을 붙입니다
 - 관리자 페이지는 한국어만 있습니다
 
 ## 테스터 초대 가입 (`#/invite`)

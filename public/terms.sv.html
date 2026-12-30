@@ -6,6 +6,17 @@
   <meta name="theme-color" content="#8ec96d" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Användarvillkor · Recordish</title>
+  <script>
+    // 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다. ?original은 번역본에서 한국어 원문을 볼 때만
+    (function () {
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], lang = null
+      if (!m || /[?&]original\b/.test(location.search)) return
+      function known(c) { return all.indexOf(c) >= 0 }
+      try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
+      if (lang !== (m[3] || 'ko')) location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + location.hash)
+    })()
+  </script>
   <style>
     :root { --bg: #f6f7f9; --card: #ffffff; --text: #1f2328; --muted: #6b7280; --border: #e5e7eb; --link: #3d8526; }
     @media (prefers-color-scheme: dark) {
@@ -31,10 +42,9 @@
 <body>
   <main>
     <a class="back" href="/">← Tillbaka till Recordish</a> · <a class="back" href="/privacy.sv.html">Integritetspolicy</a>
-    <nav aria-label="Language" style="font-size: 14px; margin-bottom: 16px;"><a href="/terms.html" lang="ko" hreflang="ko">한국어</a> · <a href="/terms.en.html" lang="en" hreflang="en">English</a> · <a href="/terms.ja.html" lang="ja" hreflang="ja">日本語</a> · <a href="/terms.es.html" lang="es" hreflang="es">Español</a> · <a href="/terms.pt.html" lang="pt-PT" hreflang="pt-PT">Português</a> · <a href="/terms.id.html" lang="id" hreflang="id">Bahasa Indonesia</a> · <a href="/terms.de.html" lang="de" hreflang="de">Deutsch</a> · <a href="/terms.it.html" lang="it" hreflang="it">Italiano</a> · <a href="/terms.th.html" lang="th" hreflang="th">ไทย</a> · <strong>Svenska</strong></nav>
     <article>
       <h1>Användarvillkor</h1>
-      <p class="meta">Gäller från den 13 november 2026<br />Den här översättningen är endast avsedd som hjälp. Om den skiljer sig från det <a href="/terms.html" lang="ko">koreanska originalet</a> gäller den koreanska versionen.</p>
+      <p class="meta">Gäller från den 13 november 2026<br />Den här översättningen är endast avsedd som hjälp. Om den skiljer sig från det <a href="/terms.html?original" lang="ko">koreanska originalet</a> gäller den koreanska versionen.</p>
 
       <p>De här villkoren gäller när du använder Recordish webbplats (https://recordish.com) och Android-app (com.recordish.app) (”Tjänsten”). Genom att logga in godkänner du villkoren och vår <a href="/privacy.sv.html">integritetspolicy</a>.</p>
 

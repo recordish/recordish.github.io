@@ -6,21 +6,24 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#efe3d0;color:#2a1d16;font:16px/1.75 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;overflow-wrap:break-word}
-main{max-width:640px;margin:0 auto;padding:22px 20px 0}
+main{max-width:640px;margin:0 auto;padding:0 20px 48px}
 h1{font-size:26px;line-height:1.35}h2{font-size:17px;margin:20px 0 2px}
 ul{padding-left:20px}li{margin:4px 0}
 ul.t{margin-top:14px;font-weight:600}.e{margin:22px 0 18px}
-/* 돌아가는 단추는 스크롤과 상관없이 늘 화면 아래에 보인다 */
-.b{position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#efe3d000,#efe3d0 28%)}.b a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 18px;border-radius:27px;background:#a83f12;color:#fff;font-size:18px;font-weight:700;text-decoration:none;text-align:center}.b a:focus-visible{outline:3px solid #2a1d16;outline-offset:2px}
+/* 돌아가는 단추: 왼쪽 위에 늘 떠 있다. 배경은 첫 화면의 해넘이 그림 */
+.b{position:sticky;top:0;z-index:1;margin:0 -20px 24px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#2a130c url(title_wide.webp) 50% 58%/cover}
+.b a{display:inline-flex;align-items:center;gap:11px;min-height:52px;max-width:100%;padding:6px 22px 6px 7px;border-radius:28px;border:1px solid #ffffff59;background:#1b0f0ab8;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:17px;font-weight:700;line-height:1.3;text-decoration:none;box-shadow:0 6px 20px #0006;transition:background .2s}
+.b svg{flex:none;width:40px;height:40px;filter:drop-shadow(0 0 7px #ff8a4a99);transition:transform .25s}.b a:hover{background:#3a1b10e0}.b a:hover svg{transform:translateX(-3px)}.b a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(min-width:680px){.b{margin:0 0 26px;border-radius:0 0 22px 22px}}@media(prefers-reduced-motion:reduce){.b *{transition:none}}
 .d{color:#7a5a48;font-size:14px;margin:6px 0 0}
 a{color:#a83f12}
-/* 네 언어가 한 파일에 있다. 게임과 같은 차례로 고른다: 게임에서 고른 언어 → 기기 언어 → 영어. 스크립트가 꺼져 있으면 영어 */
-nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:22px}nav a.on{color:#2a1d16;font-weight:700;text-decoration:none}
+/* 네 언어가 한 파일에 있고 하나만 보인다(고르는 줄은 두지 않음, 사용자 결정 2026-12-30). 게임과 같은 차례로 고른다: 게임에서 고른 언어 → 기기 언어 → 영어. 스크립트가 꺼져 있으면 영어 */
 section{display:none}section[lang=ko]{word-break:keep-all}
 html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] section[lang=ja],html[lang=es] section[lang=es]{display:block}
 </style></head><body><main>
-<nav><a href="?lang=en" lang="en">English</a><a href="?lang=ko" lang="ko">한국어</a><a href="?lang=ja" lang="ja">日本語</a><a href="?lang=es" lang="es">Español</a></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="g" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#ffc08a"/><stop offset=".5" stop-color="#d9622b"/><stop offset="1" stop-color="#5a1f0c"/></radialGradient><symbol id="mars" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#g)"/><path d="M4 25c7-3 12 2 19-1s9-2 14-1M7 13c5 2 9-1 14 1" fill="none" stroke="#7a2c10" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M27 20H14m5.500-6-6 6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
 <section lang="en">
+<div class="b"><a href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mars"/></svg><span>Explore Red Sand again</span></a></div>
 <h1>Red Sand Privacy Policy</h1>
 <p class="d">Effective December 30, 2026</p>
 <ul class="t"><li>Play right away, without signing in.</li><li>We do not store your name, email or IP address on the game server.</li><li>No advertising use. No selling.</li></ul>
@@ -33,9 +36,9 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>Services we use</h2>
 <p><a href="https://policies.google.com/privacy?hl=en">Google</a> (sign-in), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (delivery and storage), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (game files). They may handle connection information such as your IP address, and may be outside your country.</p>
 <p class="e">Contact: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p class="b"><a href="./">Explore Red Sand again</a></p>
 </section>
 <section lang="ko">
+<div class="b"><a href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mars"/></svg><span>다시 Red Sand 탐험하기</span></a></div>
 <h1>Red Sand 개인정보처리방침</h1>
 <p class="d">시행일 2026년 12월 30일</p>
 <ul class="t"><li>로그인 없이 바로 할 수 있습니다.</li><li>이름·이메일·IP 주소를 게임 서버에 저장하지 않습니다.</li><li>광고에 쓰거나 팔지 않습니다.</li></ul>
@@ -48,9 +51,9 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>함께 쓰는 서비스</h2>
 <p><a href="https://policies.google.com/privacy?hl=ko">Google</a>(로그인), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>(화면 전달과 기록 보관), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>(게임 파일). 접속할 때 IP 주소 같은 접속 정보를 다룰 수 있고, 한국 밖에 있을 수 있습니다.</p>
 <p class="e">문의: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p class="b"><a href="./">다시 Red Sand 탐험하기</a></p>
 </section>
 <section lang="ja">
+<div class="b"><a href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mars"/></svg><span>もう一度 Red Sand を探検する</span></a></div>
 <h1>Red Sand プライバシーポリシー</h1>
 <p class="d">施行日 2026年12月30日</p>
 <ul class="t"><li>ログインなしですぐに遊べます。</li><li>名前・メールアドレス・IP アドレスをゲームのサーバーに保存しません。</li><li>広告に使ったり、販売したりしません。</li></ul>
@@ -63,9 +66,9 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>利用しているサービス</h2>
 <p><a href="https://policies.google.com/privacy?hl=ja">Google</a>(ログイン)、<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>(配信と記録の保管)、<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>(ゲームファイル)。接続の際に IP アドレスなどの接続情報を扱うことがあり、お住まいの国の外にある場合があります。</p>
 <p class="e">お問い合わせ: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p class="b"><a href="./">もう一度 Red Sand を探検する</a></p>
 </section>
 <section lang="es">
+<div class="b"><a href="./"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#mars"/></svg><span>Volver a explorar Red Sand</span></a></div>
 <h1>Política de privacidad de Red Sand</h1>
 <p class="d">En vigor desde el 30 de diciembre de 2026</p>
 <ul class="t"><li>Juega enseguida, sin iniciar sesión.</li><li>No guardamos tu nombre, tu correo ni tu dirección IP en el servidor del juego.</li><li>Sin uso publicitario y sin venta de datos.</li></ul>
@@ -78,12 +81,10 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>Servicios que utilizamos</h2>
 <p><a href="https://policies.google.com/privacy?hl=es">Google</a> (inicio de sesión), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (entrega y almacenamiento), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (archivos del juego). Pueden tratar datos de conexión, como tu dirección IP, y estar fuera de tu país.</p>
 <p class="e">Contacto: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p class="b"><a href="./">Volver a explorar Red Sand</a></p>
 </section>
 </main>
 <script>
 (function(){var L=['en','ko','ja','es'],ok=function(c){return L.indexOf(c)>=0},q=(location.search.match(/[?&]lang=([a-z]+)/)||[])[1],s='';try{s=localStorage.getItem('redsand_lang')}catch(e){}
  var l=ok(q)?q:ok(s)?s:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']).map(function(c){return c.toLowerCase().split('-')[0]}).filter(ok)[0]||'en';
- document.documentElement.lang=l;document.title=document.querySelector('section[lang='+l+'] h1').textContent;
- [].forEach.call(document.querySelectorAll('nav a'),function(a){if(a.lang===l)a.className='on'})})();
+ document.documentElement.lang=l;document.title=document.querySelector('section[lang='+l+'] h1').textContent})();
 </script></body></html>

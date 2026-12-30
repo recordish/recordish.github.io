@@ -579,19 +579,62 @@ const warm=new THREE.PointLight(lin(0xffb060),1.7,9,1.4);warm.position.set(-3.9,
 PLOT.forEach(([x,z],k)=>{const g=new THREE.Group(),t=new THREE.Group();for(let i=0;i<9;i++)plant((i%3-1)*.5+Math.sin(i*5+k)*.06,0,((i/3|0)-1)*.48+Math.cos(i*3)*.06,.8+.3*Math.abs(Math.sin(i*2.7+k)),t);weld([t],g);g.position.set(x,.48,z);scene.add(g);plants.push(g)});
 // 태양판
 // 유리 덮인 전지판: 먼지가 쌓이면 흐려지고 비침이 사라진다
-const panel=()=>{const u={value:0},m=mat(0x16305e,{roughness:.12,metalness:.55,env:.75},s=>{s.uniforms.uDust=u;s.vertexShader='varying vec2 vU;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvU=uv;');
- s.fragmentShader='varying vec2 vU;uniform float uDust;float dk;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec2 g=vU*vec2(6.,10.),f=abs(fract(g)-.5),w=fwidth(g)*.7;float ln=max(smoothstep(.47-w.x,.47+w.x,f.x),smoothstep(.47-w.y,.47+w.y,f.y));
- float fr=max(smoothstep(.485,.49,abs(vU.x-.5)),smoothstep(.49,.494,abs(vU.y-.5)));vec3 q=texture2D(tNoise,vU*vec2(.5,.85)).rgb;
- diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.4*q.b),vec3(.42,.46,.52),max(ln*.6,fr));
- dk=clamp(uDust*1.5*(.45+smoothstep(.3,.7,q.r)*.75+(1.-vU.x)*.15),0.,.97);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.165,.07)*(.75+.5*q.g),dk);}`)
+const panel=()=>{const u={value:0},m=mat(0x0d2458,{roughness:.12,metalness:.4,env:.42},s=>{s.uniforms.uDust=u;s.vertexShader='varying vec2 vU;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvU=uv;');
+ // 전지 한 칸: 모서리를 깎은 검푸른 판 + 은색 가는 선 셋, 칸 사이로 흰 뒤판이 보인다. 멀면 선이 뭉개지지 않게 흐린다
+ s.fragmentShader='varying vec2 vU;uniform float uDust;float dk;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec2 g=vU*vec2(6.,10.),p=abs(fract(g)-.5),w=fwidth(g);float e=max(w.x,w.y),b=max(max(p.x,p.y)-.478,(p.x+p.y-.87)*.7),gap=smoothstep(-e*.7,e*.7,b);
+ float bus=(1.-smoothstep(.012,.012+w.x*3.,abs(fract(g.x*3.)-.5)))*(1.-smoothstep(.05,.22,w.x));vec3 q=texture2D(tNoise,vU*vec2(.5,.85)).rgb;float id=fract(sin(dot(floor(g),vec2(12.9,78.2)))*437.5);
+ diffuseColor.rgb*=.7+.45*id+.3*q.b;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.35,.44),bus*.38);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.45,.49),gap*.62);
+ vec2 h=fract(vU*2.);float low=smoothstep(.34,.0,h.x)*.5+smoothstep(.06,.0,min(h.y,1.-h.y))*.3;
+ dk=clamp(uDust*1.5*(.4+smoothstep(.3,.7,q.r)*.7+low),0.,.97);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.165,.07)*(.75+.5*q.g),dk);}`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,1.,dk);').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(1.-dk);')});m.dust=u;return m};
 const PAN=[[13,6],[13,11],[13,16]],panM=[];
-PAN.forEach(([x,z])=>{add(new THREE.CylinderGeometry(.08,.08,1.4,8),L(0x8a8a8a,{metalness:.7,roughness:.4,env:1}),x,.7,z);const m=panel();panM.push(m);const p=box(2,.08,3.4,m,x,1.5,z);p.rotation.z=.5});
-// 안테나
-const ANT=[-13,9];add(new THREE.CylinderGeometry(.1,.14,4,8),L(0xc9c9c9,{metalness:.7,roughness:.38,env:1}),ANT[0],2,ANT[1]);
-const dish=new THREE.Group();dish.position.set(ANT[0],4,ANT[1]);scene.add(dish);
-const dm=add(new THREE.SphereGeometry(1.5,18,8,0,6.3,0,.9),L(0xe4e4e4,{side:THREE.DoubleSide,metalness:.55,roughness:.34,env:1}),0,1.3,0,dish);dm.rotation.x=Math.PI;
-const antLamp=add(new THREE.SphereGeometry(.14,8,8),glow(0xff5a4d),ANT[0],1.2,ANT[1]+.2);
+// 태양판·안테나의 뼈대(사용자 2026-12-30 "안테나와 태양판 그래픽 개선"). 안 움직이는 것은 한 덩어리로 합친다
+const OM={al:L(0xb4b8ba,{metalness:.65,roughness:.38,env:1}),st:L(0x6d7276,{metalness:.55,roughness:.5,env:1}),wh:L(0xd9d5cb,{roughness:.55}),or:L(0xc9551f,{roughness:.6}),rub:L(0x231f1e,{roughness:.8})},
+ rod=(a,b,r,m,p,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=add(new THREE.CylinderGeometry(r,r,d.length(),n||8),m,0,0,0,p);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o},
+ // 땅에 깐 전선: 모래에 반쯤 묻힌다
+ wire=(pts,p)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x,z,y])=>new THREE.Vector3(x,y===undefined?H(x,z)+.02:y,z))),pts.length*7,.026,6),OM.rub,0,0,0,p);
+{const g=new THREE.Group();scene.add(g);PAN.forEach(([x,z],k)=>{const t=new THREE.Group();t.position.set(x,1.5,z);t.rotation.z=.5;g.add(t);
+  const m=panel();panM.push(m);const pl=add(new THREE.PlaneGeometry(1.96,3.36),m,0,0,0);pl.rotation.set(-Math.PI/2,0,0);const h=new THREE.Group();h.position.copy(t.position);h.rotation.z=.5;scene.add(h);pl.position.y=.03;h.add(pl);pl.castShadow=false;
+  // 알루미늄 테와 가름대, 흰 뒤판, 뒤쪽 받침대
+  for(const q of[-1,1]){box(.05,.1,3.46,OM.al,q*.995,0,0,t);box(1.94,.1,.05,OM.al,0,0,q*1.705,t);box(.09,.07,3.3,OM.st,q*.55,-.085,0,t);box(1.9,.06,.08,OM.st,0,-.15,q*.95,t)}
+  box(.035,.085,3.36,OM.al,0,0,0,t);box(1.94,.085,.035,OM.al,0,0,0,t);box(1.94,.03,3.36,OM.wh,0,-.02,0,t);
+  for(const q of[-1,1])for(const v of[-1,1])box(.16,.05,.22,OM.rub,q*.5,-.06,v*.84+.3,t);
+  // 가로축과 기둥, 버팀대, 바닥판
+  const c=Math.cos(.5),n=Math.sin(.5),at=(u,v,w)=>[x+u*c-v*n,1.5+u*n+v*c,z+w];
+  rod(at(0,-.2,-1.25),at(0,-.2,1.25),.055,OM.st,g,12);const ax=x+.2*n,ay=1.5-.2*c;
+  for(const q of[-1,1]){const w=z+q*.95;rod([ax,0,w],[ax,ay+.02,w],.06,OM.al,g,12);rod([ax-.02,.28,w],at(-.6,-.16,q*.95),.03,OM.st,g);rod([ax+.02,.42,w],at(.62,-.16,q*.95),.03,OM.st,g);box(.4,.05,.4,OM.st,ax,.035,w,g);
+   for(const a of[-.13,.13])for(const b of[-.13,.13])add(new THREE.CylinderGeometry(.022,.022,.05,6),OM.al,ax+a,.08,w+b,g);add(new THREE.CylinderGeometry(.085,.085,.12,14),OM.or,ax,ay-.16,w,g)}
+  rod([ax,.34,z-.95],[ax,1.02,z+.95],.018,OM.st,g,6);rod([ax,1.02,z-.95],[ax,.34,z+.95],.018,OM.st,g,6);
+  wire([[ax,z-.95,1],[ax-.07,z-.98,.5],[ax-.12,z-1,.07],[ax-.4,z-1.15,.03],[x-1-.12*k,z-1.5],[11.1-.14*k,z-2.6],[10.6-.14*k,4.4+.2*k],[9.8-.06*k,2.9]],g)});
+ weld([g])}
+// 안테나: 삼각 뼈대탑 + 회전대 + 갈래 받침 + 포물면 접시. 고장이면 접시가 고개를 떨구고, 고치면 천천히 지구 쪽을 본다(aim)
+const ANT=[-13,9],[AX,AZ]=ANT;
+{const g=new THREE.Group();scene.add(g);const T=[0,1,2].map(i=>Math.PI/2+i*2.0944),p=(i,y)=>{const r=.62-.42*Math.min(1,y/3.3),a=T[i%3];return[AX+Math.cos(a)*r,y,AZ+Math.sin(a)*r]};
+ for(let i=0;i<3;i++){rod(p(i,0),p(i,3.3),.042,OM.al,g,10);const f=p(i,0);add(new THREE.CylinderGeometry(.17,.2,.07,16),OM.st,f[0],.03,f[2],g);add(new THREE.CylinderGeometry(.06,.06,.12,10),OM.or,f[0],.1,f[2],g);
+  const Y=[.35,1.15,1.9,2.6,3.2];Y.forEach((y,k)=>{rod(p(i,y),p(i+1,y),.02,OM.st,g,6);if(k<4)rod(p(i+k%2,y),p(i+1-k%2,Y[k+1]),.016,OM.st,g,6)})}
+ add(new THREE.CylinderGeometry(.27,.27,.09,20),OM.al,AX,3.32,AZ,g);
+ // 통신 상자와 발광 창, 접시로 올라가는 전선, 기지로 가는 전선
+ box(.56,.72,.26,OM.wh,AX,1.2,AZ+.62,g);box(.6,.05,.32,OM.or,AX,1.58,AZ+.62,g);box(.4,.3,.02,OM.st,AX,1.32,AZ+.755,g);for(let i=0;i<5;i++)box(.36,.018,.02,OM.rub,AX,.92+i*.045,AZ+.755,g);for(const q of[-.2,.2])rod([AX+q,1.2,AZ+.5],[AX+q*.6,1.2,AZ+.25],.02,OM.st,g,6);
+ add(new THREE.CylinderGeometry(.1,.12,.06,14),OM.st,AX,1.63,AZ+.62,g);
+ wire([[AX+.2,AZ+.6,.86],[AX+.3,AZ+.55,.4],[AX+.42,AZ+.5,.08],[AX+.7,AZ+.35,.03],[-11.4,8.6],[-9.6,7.2],[-8,5.6],[-6.6,4.6]],g);
+ weld([g])}
+const antLamp=add(new THREE.SphereGeometry(.085,14,10,0,7,0,1.7),glow(0xff5a4d),AX,1.66,AZ+.62),antScr=add(new THREE.PlaneGeometry(.34,.24),glow(0xff5a4d),AX,1.32,AZ+.768);
+const dish=new THREE.Group(),dHead=new THREE.Group();dHead.position.set(AX,3.36,AZ);scene.add(dHead);
+{const y=new THREE.Group();add(new THREE.CylinderGeometry(.2,.24,.2,20),OM.wh,0,.1,0,y);box(.86,.08,.2,OM.al,0,.24,0,y);for(const q of[-1,1]){box(.07,.78,.2,OM.al,q*.4,.6,0,y);add(new THREE.CylinderGeometry(.12,.12,.1,18),OM.or,q*.44,.86,0,y).rotation.z=Math.PI/2}weld([y],dHead);
+ dish.position.y=.86;dHead.add(dish);const d=new THREE.Group(),RR=1.6,DP=.46,V0=.34,cv=q=>V0+DP*q*q,pts=[];for(let i=0;i<=14;i++){const q=i/14;pts.push(new THREE.Vector2(Math.max(.001,q*RR),cv(q)))}
+ // 접시 면: 열두 조각을 이어 붙인 금속판, 이음매와 못 자국, 아래쪽 흙먼지
+ const dm=mat(0xd6d3cb,{side:THREE.DoubleSide,metalness:.35,roughness:.42,env:.8},s=>{s.vertexShader='varying vec2 vU;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvU=uv;');s.fragmentShader='varying vec2 vU;\n'+s.fragmentShader.replace('#include <map_fragment>',`{float r=vU.y,a=vU.x*12.,fa=abs(fract(a)-.5),da=(.5-fa)*r*.84,dr=abs(r-.56)*1.6,w=fwidth(r)*1.6+.002;
+  float ln=max(1.-smoothstep(.006,.006+w,da),1.-smoothstep(.006,.006+w,dr));float n=texture2D(tNoise,vU*vec2(2.,.6)).r,id=fract(sin(floor(a)*37.7+step(.56,r)*9.)*91.7);
+  diffuseColor.rgb*=(.9+.13*id)*(1.-.5*ln);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.2,.1),clamp(smoothstep(.5,.8,n)*.26+smoothstep(.75,1.,r)*.12,0.,.6));}`)});
+ add(new THREE.LatheGeometry(pts,60),dm,0,0,0,dish);add(new THREE.TorusGeometry(RR,.032,8,60),OM.al,0,V0+DP,0,d).rotation.x=Math.PI/2;
+ add(new THREE.CylinderGeometry(.3,.2,.3,18),OM.wh,0,.17,0,d);rod([-.42,0,0],[.42,0,0],.05,OM.st,d,12);
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,c=Math.cos(a),n=Math.sin(a);rod([c*.26,.16,n*.26],[c*RR*.62,cv(.62)-.03,n*RR*.62],.016,OM.st,d,6);rod([c*RR*.62,cv(.62)-.03,n*RR*.62],[c*RR*.97,cv(.97)-.03,n*RR*.97],.013,OM.st,d,6)}
+ add(new THREE.TorusGeometry(RR*.62,.018,6,48),OM.st,0,cv(.62)-.03,0,d).rotation.x=Math.PI/2;
+ // 초점의 급전기와 버팀대 셋
+ const F=V0+1.38;for(let i=0;i<3;i++){const a=.52+i*2.0944;rod([Math.cos(a)*RR*.86,cv(.86),Math.sin(a)*RR*.86],[Math.cos(a)*.09,F,Math.sin(a)*.09],.02,OM.al,d)}
+ add(new THREE.CylinderGeometry(.11,.11,.2,16),OM.wh,0,F+.04,0,d);add(new THREE.CylinderGeometry(.09,.15,.13,16),OM.or,0,F-.12,0,d);add(new THREE.CylinderGeometry(.05,.05,.22,12),OM.st,0,V0+.1,0,d);weld([d],dish)}
+let aimT=null;
+function aim(dt){const a=S.ant?.72+Math.sin(U.uTime.value*.05)*.05:1.98,y=S.ant?.5+Math.sin(U.uTime.value*.037)*.12:.15,k=aimT===null||aimT!==S.id?1:Math.min(1,dt*.7);aimT=S.id;dish.rotation.x+=(a-dish.rotation.x)*k;dish.rotation.z+=((S.ant?0:.16)-dish.rotation.z)*k;dHead.rotation.y+=(y-dHead.rotation.y)*k;if(!S.ant&&U.uStorm.value>.01)dish.rotation.x+=Math.sin(U.uTime.value*3.1)*.0016*U.uStorm.value}
 // 감압 터널(사용자 결정 2026-12-29: 시안 D 주름 터널). 기지 문 → 터널 → 터널 문 → 바깥. 기지 문은 다가가면 저절로, 바깥 터널 문만 스위치(행동 단추)로 연다(사용자 결정 2026-12-29). 한쪽이 열리면 다른 쪽은 닫힌다
 const TZ0=7.75,TZ1=12.6,GATE=[],TOP=new THREE.Plane(new THREE.Vector3(0,-1,0),2.2),GT=2.4;
 {const n=10,len=(TZ1-TZ0)/n,tm=L(0xe2d5c2,{side:THREE.DoubleSide,roughness:.75,amb:.55}),cm=L(0xd9cbb8,{side:THREE.DoubleSide,roughness:.7,amb:.55}),dm=L(0x7b8288,{metalness:.45,roughness:.5,amb:.9});
@@ -725,7 +768,7 @@ PLOT.forEach(([x,z],i)=>{OB.push([x,z,1.1]);it(x,z,()=>{const n=S.plots[i];
 OB.push([4.6,-2.6,1]);it(4.6,-2.6,()=>['물 재생기 · 전력 −8, 물 +10',S.pow>=8&&S.water<100?'물 만들기':null],()=>work(1,()=>{S.pow=clamp(S.pow-8);S.water=clamp(S.water+10);toast('물을 만들었다. 물 +10')}),2.6);
 OB.push([-4.6,-2.6,1.3]);it(-4.6,-2.6,()=>['침대','자기'],()=>endSol(false),2.8);
 OB.push([0,-6.4,.9],[-.9,-6.4,.75],[.9,-6.4,.75],[.35,-5.15,.28],[-6.6,-.6,.8],[-2.9,-6.3,.8],[2.9,-6.35,.8],[6.6,-.5,.8]);it(0,-6.4,()=>['기지 기록 장치','보기'],showLog,2.8);
-OB.push([ANT[0],ANT[1],.7],[...FPOLE,.12]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
+OB.push([ANT[0],ANT[1],.95],[...FPOLE,.12]);it(ANT[0],ANT[1],()=>S.ant?['안테나 정상 · 지구와 교신 중',null]:S.parts>=3?['안테나 고장 · 부품 3/3','고치기']:['안테나 고장 · 통신 부품 '+S.parts+'/3',null],
  ()=>work(2,()=>{S.ant=true;S.rescue=Math.min(S.rescue,Math.max(S.sol+4,12));toast('지구와 연결됐다. 구조선이 SOL '+S.rescue+'에 온다.')}),3.4);
 OB.push([9,-13,3]);
 CR.forEach(([x,z],i)=>it(x,z,()=>S.crates[i]?['보급 상자','열기']:null,()=>work(1,()=>{S.crates[i]=0;if(i<3){const f=[12,16,24][i];S.food=clamp(S.food+f);toast('비상 식량을 찾았다. 식량 +'+f)}else{S.parts++;toast('통신 부품을 찾았다. ('+S.parts+'/3)')}}),3));
@@ -926,7 +969,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.18';
+const VER='Red Sand BETA 0.19';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1018,7 +1061,7 @@ function env(dt){
  const a=(t-6)/14*Math.PI;v3.set(Math.cos(a)*.9,Math.sin(a)+.02,.35).normalize();U.uSunD.value.copy(v3);
  sun.intensity=li*clamp(v3.y*12,0,1);hemi.intensity=am;
  shiny.forEach(m=>m.envMapIntensity=m.env*(P.in?.6:1));
- wind+=dt*(1.1+st*17);U.uTime.value+=dt;U.uGust.value+=dt*(2.2+st*9);U.uNight.value=clamp((S.t-18.6)/.8,0,1);NL(U.uNight.value,U.uTime.value);const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
+ wind+=dt*(1.1+st*17);U.uTime.value+=dt;U.uGust.value+=dt*(2.2+st*9);U.uNight.value=clamp((S.t-18.6)/.8,0,1);NL(U.uNight.value,U.uTime.value);aim(dt);const du=dustP.material.uniforms;du.uWind.value=wind;du.uBase.value=H(P.x,P.z);du.uH.value=R.domElement.height*.7;du.uLi.value=clamp(li/2.5,0,1);
  // 그림자 틀은 사람을 따라가되 칸 단위로만 움직여 떨리지 않게 한다
  if(tick++%4===0){const e=SH*2/1024;sx.set(v3.z,0,-v3.x).normalize();sy.crossVectors(v3,sx);const px=P.x-Math.sin(P.yaw)*SH*.55,pz=P.z-Math.cos(P.yaw)*SH*.55,u=px*sx.x+pz*sx.z,w=px*sy.x+pz*sy.z;
   sun.target.position.set(px,0,pz).addScaledVector(sx,Math.round(u/e)*e-u).addScaledVector(sy,Math.round(w/e)*e-w);sun.position.copy(sun.target.position).addScaledVector(v3,110);R.shadowMap.needsUpdate=sun.intensity>0}
@@ -1054,7 +1097,7 @@ function sync(){
  $('#time').textContent=tr(String(h).padStart(2,'0')+'시 '+String(m).padStart(2,'0')+'분');$('#tr').innerHTML=tr('구조선까지 '+Math.max(0,S.rescue-S.sol)+'솔').replace(/\d+/,'<b id="eta">$&</b>');
  plants.forEach((g,i)=>{const p=S.plots[i];g.visible=p>0;const k=.35+.16*Math.min(p,5);g.scale.set(k,k,k)});
  panM.forEach((m,i)=>m.dust.value=S.dust[i]);
- dish.rotation.z=S.ant?0:1.1;antLamp.material.color.setHex(S.ant?0x7fe0b0:0xff5a4d).convertSRGBToLinear();
+ antLamp.material.color.setHex(S.ant?0x7fe0b0:0xff5a4d).convertSRGBToLinear();antScr.material.color.setHex(S.ant?0x2f8f8a:0x5a2320).convertSRGBToLinear();
  crM.forEach((g,i)=>g.visible=!!S.crates[i]);
 }
 let last=0,acc=0;
