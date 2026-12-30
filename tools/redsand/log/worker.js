@@ -1,6 +1,6 @@
 // Red Sand 익명 집계. 이름·이메일·IP는 받지도 저장하지도 않는다. 게임 저장(redsand-save)과 따로 두어 서로 막지 않는다. 표는 schema.sql
 const ORIGIN = 'https://redsand.recordish.com', KEEP = 365 * 864e5;
-const LANG = ['en', 'ko', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], DEV = ['phone', 'tablet', 'pc'], OS = ['android', 'ios', 'windows', 'mac', 'linux', 'other'], END = ['home', 'call', 'five', 'stay', 'o2', 'water', 'food'];
+const LANG = ['en', 'ko', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv', 'fr', 'vi'], DEV = ['phone', 'tablet', 'pc'], OS = ['android', 'ios', 'windows', 'mac', 'linux', 'other'], END = ['home', 'call', 'five', 'stay', 'o2', 'water', 'food'];
 const enc = new TextEncoder(), dec = new TextDecoder(), unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const cors = { 'access-control-allow-origin': ORIGIN, 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400', 'cache-control': 'no-store', vary: 'Origin' };
 const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors } });

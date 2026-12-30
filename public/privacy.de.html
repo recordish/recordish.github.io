@@ -7,14 +7,25 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Datenschutzerklärung · Recordish</title>
   <script>
-    // 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다. ?original은 번역본에서 한국어 원문을 볼 때만
+    // 레코디시와 게임(Red Sand, 노르망디)이 함께 쓰는 문서. 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다
+    // 게임은 주소가 달라 고른 언어를 ?lang= 으로, 돌아갈 곳을 &from= 으로 넘긴다. ?original은 번역본에서 한국어 원문을 볼 때만
     (function () {
-      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], lang = null
-      if (!m || /[?&]original\b/.test(location.search)) return
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['en', 'es', 'fr', 'pt', 'id', 'de', 'ja', 'vi', 'ko', 'th', 'it', 'sv'], lang = null, s = location.search
+      if (!m || /[?&]original\b/.test(s)) return
       function known(c) { return all.indexOf(c) >= 0 }
-      try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      var q = (s.match(/[?&]lang=([a-z]{2})(?:&|$)/) || [])[1], from = (s.match(/[?&]from=(redsand|normandy)(?:&|$)/) || [])[1]
+      if (known(q)) lang = q
+      else try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
       if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
-      if (lang !== (m[3] || 'ko')) location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + location.hash)
+      if (lang !== (m[3] || 'ko')) return location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + s + location.hash)
+      if (known(q) || from) document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="/privacy"], a[href^="/terms"]').forEach(function (a) {
+          var h = a.getAttribute('href').split('#')
+          if (h[0].indexOf('?') < 0) a.setAttribute('href', h[0] + s + (h[1] ? '#' + h[1] : ''))
+        })
+        var b = document.querySelector('.back')
+        if (from) { b.href = 'https://' + from + '.recordish.com/'; b.textContent = '← ' + (from === 'redsand' ? 'Red Sand' : 'Normandy D-Day') }
+      })
     })()
   </script>
   <style>
@@ -29,6 +40,7 @@
     article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
     h1 { font-size: 22px; margin: 0 0 4px; }
     h2 { font-size: 17px; margin: 28px 0 8px; }
+    h3 { font-size: 15px; margin: 18px 0 4px; }
     p, li { font-size: 15px; }
     .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
@@ -44,9 +56,9 @@
     <a class="back" href="/">← Zurück zu Recordish</a> · <a class="back" href="/terms.de.html">Nutzungsbedingungen</a>
     <article>
       <h1>Datenschutzerklärung</h1>
-      <p class="meta">Gültig ab: 3. Januar 2027 (vorherige Fassung: 13. November 2026)<br />Diese Übersetzung dient nur zur Orientierung. Bei Abweichungen vom <a href="/privacy.html?original" lang="ko">koreanischen Original</a> gilt die koreanische Fassung.</p>
+      <p class="meta">Gültig ab: 7. Januar 2027 (vorherige Fassung: 3. Januar 2027)<br />Diese Übersetzung dient nur zur Orientierung. Bei Abweichungen vom <a href="/privacy.html?original" lang="ko">koreanischen Original</a> gilt die koreanische Fassung.</p>
 
-      <p>Recordish (der „Dienst“) geht sorgfältig mit deinen personenbezogenen Daten um und verarbeitet nur, was für die Bereitstellung des Dienstes nötig ist. Diese Erklärung gilt für die Website (https://recordish.com) und die Android-App (com.recordish.app).</p>
+      <p>Recordish (der „Dienst“) geht sorgfältig mit deinen personenbezogenen Daten um und verarbeitet nur, was für die Bereitstellung des Dienstes nötig ist. Diese Erklärung gilt für die Website (https://recordish.com) und die Android-App (com.recordish.app). Sie umfasst auch die Spiele Red Sand (redsand.recordish.com) und Normandy D-Day (normandy.recordish.com). Die Abschnitte 1 bis 8 betreffen die Recordish-Notizen, Abschnitt 9 betrifft die Spiele, und die Abschnitte 10 bis 12 gelten für alles.</p>
 
       <h2>1. Welche Daten wir verarbeiten</h2>
       <table>
@@ -113,14 +125,25 @@
       <h2>8. Browserspeicher</h2>
       <p>Wir nutzen den Speicher des Browsers (der App), damit du angemeldet bleibst, und speichern App-Dateien auf deinem Gerät, damit Seiten schneller laden. Außerdem speichern wir eine Kopie deiner privaten Notizen auf diesem Gerät, damit du sie offline lesen kannst. Private Notizen, die du offline hinzufügst oder löschst, bleiben auf dem Gerät und werden auf den Server übertragen, sobald du wieder verbunden bist. Wenn du dich abmeldest oder dein Konto löschst, werden sie von diesem Gerät entfernt. Melde dich auf gemeinsam genutzten Geräten bitte nach der Nutzung ab. Wir verwenden keine Cookies für Tracking oder Werbung.</p>
 
-      <h2>9. Kinder</h2>
+      <h2 id="games">9. Spiele (Red Sand, Normandy)</h2>
+      <ul><li>Spiele sofort los, ohne Anmeldung.</li><li>Wir speichern weder Namen noch E-Mail-Adresse oder IP-Adresse auf dem Spielserver.</li><li>Keine Nutzung für Werbung. Kein Verkauf.</li></ul>
+      <h3>Red Sand</h3>
+      <p><strong>Wenn du dich mit Google anmeldest</strong><br />Wir speichern nur deinen Spielfortschritt, damit du auf einem anderen Gerät weiterspielen kannst. Er wird unter einer Nummer geführt, die sich nicht auf dein Konto zurückführen lässt, und bleibt gespeichert, bis du ihn löschst.</p>
+      <p><strong>Um das Spiel zu verbessern</strong><br />Wir sehen uns Spieldaten ohne Namen an: Besuche, Spielzeit, Fortschritt, Enden, Land, Sprache und Geräteart. Nach einem Jahr ohne Besuch werden sie gelöscht. Wenn dein Browser verlangt, nicht verfolgt zu werden, erheben wir sie nicht.</p>
+      <p><strong>Löschen</strong><br />Angemeldet: Tippe in den Einstellungen zweimal auf „Gespeicherte Daten löschen“. Die Daten auf dem Server und auf diesem Gerät werden gelöscht. Nicht angemeldet: Lösche die Daten dieser Website in deinem Browser.</p>
+      <h3>Normandy D-Day</h3>
+      <p>Es gibt keine Anmeldung, und wir erheben keine Spieldaten. Deine Einstellungen und Bestzeiten bleiben nur auf deinem Gerät und werden gelöscht, wenn du die Daten dieser Website in deinem Browser löschst.</p>
+      <h3>Dienste, die wir nutzen</h3>
+      <p><a href="https://policies.google.com/privacy?hl=de">Google</a> (Anmeldung), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (Auslieferung und Speicherung), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (Spieldateien). Sie können Verbindungsdaten wie deine IP-Adresse verarbeiten und sich außerhalb deines Landes befinden.</p>
+
+      <h2>10. Kinder</h2>
       <p>Der Dienst richtet sich nicht an Kinder unter 14 Jahren, und wir erheben nicht wissentlich personenbezogene Daten von ihnen.</p>
 
-      <h2>10. Kontakt</h2>
+      <h2>11. Kontakt</h2>
       <p>Verantwortlich für den Datenschutz: Betreiber von Recordish<br />
         E-Mail: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
 
-      <h2>11. Änderungen dieser Erklärung</h2>
+      <h2>12. Änderungen dieser Erklärung</h2>
       <p>Wenn sich diese Erklärung ändert, kündigen wir das mindestens 7 Tage vor Inkrafttreten auf dieser Seite an.</p>
     </article>
   </main>

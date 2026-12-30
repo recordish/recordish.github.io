@@ -7,14 +7,25 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Integritetspolicy · Recordish</title>
   <script>
-    // 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다. ?original은 번역본에서 한국어 원문을 볼 때만
+    // 레코디시와 게임(Red Sand, 노르망디)이 함께 쓰는 문서. 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다
+    // 게임은 주소가 달라 고른 언어를 ?lang= 으로, 돌아갈 곳을 &from= 으로 넘긴다. ?original은 번역본에서 한국어 원문을 볼 때만
     (function () {
-      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], lang = null
-      if (!m || /[?&]original\b/.test(location.search)) return
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['en', 'es', 'fr', 'pt', 'id', 'de', 'ja', 'vi', 'ko', 'th', 'it', 'sv'], lang = null, s = location.search
+      if (!m || /[?&]original\b/.test(s)) return
       function known(c) { return all.indexOf(c) >= 0 }
-      try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      var q = (s.match(/[?&]lang=([a-z]{2})(?:&|$)/) || [])[1], from = (s.match(/[?&]from=(redsand|normandy)(?:&|$)/) || [])[1]
+      if (known(q)) lang = q
+      else try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
       if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
-      if (lang !== (m[3] || 'ko')) location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + location.hash)
+      if (lang !== (m[3] || 'ko')) return location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + s + location.hash)
+      if (known(q) || from) document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="/privacy"], a[href^="/terms"]').forEach(function (a) {
+          var h = a.getAttribute('href').split('#')
+          if (h[0].indexOf('?') < 0) a.setAttribute('href', h[0] + s + (h[1] ? '#' + h[1] : ''))
+        })
+        var b = document.querySelector('.back')
+        if (from) { b.href = 'https://' + from + '.recordish.com/'; b.textContent = '← ' + (from === 'redsand' ? 'Red Sand' : 'Normandy D-Day') }
+      })
     })()
   </script>
   <style>
@@ -29,6 +40,7 @@
     article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
     h1 { font-size: 22px; margin: 0 0 4px; }
     h2 { font-size: 17px; margin: 28px 0 8px; }
+    h3 { font-size: 15px; margin: 18px 0 4px; }
     p, li { font-size: 15px; }
     .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
@@ -44,9 +56,9 @@
     <a class="back" href="/">← Tillbaka till Recordish</a> · <a class="back" href="/terms.sv.html">Användarvillkor</a>
     <article>
       <h1>Integritetspolicy</h1>
-      <p class="meta">Gäller från den 3 januari 2027 (tidigare version: 13 november 2026)<br />Den här översättningen är endast avsedd som hjälp. Om den skiljer sig från det <a href="/privacy.html?original" lang="ko">koreanska originalet</a> gäller den koreanska versionen.</p>
+      <p class="meta">Gäller från den 7 januari 2027 (tidigare version: 3 januari 2027)<br />Den här översättningen är endast avsedd som hjälp. Om den skiljer sig från det <a href="/privacy.html?original" lang="ko">koreanska originalet</a> gäller den koreanska versionen.</p>
 
-      <p>Recordish (”Tjänsten”) värnar om dina personuppgifter och behandlar bara det som behövs för att tillhandahålla Tjänsten. Policyn gäller både webbplatsen (https://recordish.com) och Android-appen (com.recordish.app).</p>
+      <p>Recordish (”Tjänsten”) värnar om dina personuppgifter och behandlar bara det som behövs för att tillhandahålla Tjänsten. Policyn gäller både webbplatsen (https://recordish.com) och Android-appen (com.recordish.app). Den omfattar även spelen Red Sand (redsand.recordish.com) och Normandy D-Day (normandy.recordish.com). Avsnitt 1 till 8 handlar om Recordish anteckningar, avsnitt 9 om spelen, och avsnitt 10 till 12 gäller för allt.</p>
 
       <h2>1. Uppgifter vi behandlar</h2>
       <table>
@@ -113,14 +125,25 @@
       <h2>8. Lagring i webbläsaren</h2>
       <p>Vi använder webbläsarens (appens) lagring för att hålla dig inloggad och sparar appfiler på enheten så att sidor läses in snabbare. Vi sparar också en kopia av dina privata anteckningar på den här enheten så att du kan läsa dem offline. Privata anteckningar som du lägger till eller tar bort offline sparas på enheten och förs över till servern när du är ansluten igen. När du loggar ut eller tar bort kontot raderas de från enheten. Logga ut när du är klar om du använder en delad enhet. Vi använder inte kakor för spårning eller reklam.</p>
 
-      <h2>9. Barn</h2>
+      <h2 id="games">9. Spel (Red Sand, Normandy)</h2>
+      <ul><li>Spela direkt, utan att logga in.</li><li>Vi sparar inte ditt namn, din e-postadress eller din IP-adress på spelservern.</li><li>Ingen användning för reklam. Ingen försäljning.</li></ul>
+      <h3>Red Sand</h3>
+      <p><strong>Om du loggar in med Google</strong><br />Vi sparar bara dina framsteg i spelet så att du kan fortsätta på en annan enhet. De sparas under ett nummer som inte kan spåras tillbaka till ditt konto, tills du raderar dem.</p>
+      <p><strong>För att förbättra spelet</strong><br />Vi tittar på speldata utan namn: besök, speltid, framsteg, slut, land, språk och typ av enhet. De raderas efter ett år utan besök. Om din webbläsare ber om att inte bli spårad samlar vi inte in dem.</p>
+      <p><strong>För att radera</strong><br />Inloggad: tryck två gånger på ”Radera sparade data” i Inställningar. Data på servern och på den enheten raderas. Inte inloggad: rensa den här webbplatsens data i webbläsaren.</p>
+      <h3>Normandy D-Day</h3>
+      <p>Det finns ingen inloggning och vi samlar inte in speldata. Dina inställningar och bästa tider sparas bara på din enhet och raderas när du rensar den här webbplatsens data i webbläsaren.</p>
+      <h3>Tjänster vi använder</h3>
+      <p><a href="https://policies.google.com/privacy?hl=sv">Google</a> (inloggning), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (leverans och lagring), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (spelfiler). De kan hantera anslutningsinformation som din IP-adress och kan finnas utanför ditt land.</p>
+
+      <h2>10. Barn</h2>
       <p>Tjänsten är inte avsedd för barn under 14 år, och vi samlar inte medvetet in deras personuppgifter.</p>
 
-      <h2>10. Kontakt</h2>
+      <h2>11. Kontakt</h2>
       <p>Ansvarig för integritetsfrågor: den som driver Recordish<br />
         E-post: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
 
-      <h2>11. Ändringar av policyn</h2>
+      <h2>12. Ändringar av policyn</h2>
       <p>Om policyn ändras meddelar vi det på den här sidan minst 7 dagar innan ändringen börjar gälla.</p>
     </article>
   </main>

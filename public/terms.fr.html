@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#8ec96d" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Conditions d’utilisation · Recordish</title>
+  <script>
+    // 레코디시와 게임(Red Sand, 노르망디)이 함께 쓰는 문서. 언어 고르는 줄은 두지 않고 앱에서 고른 언어(없으면 기기 언어, 없으면 영어)의 문서만 보여 준다. 차례는 src/i18n/index.js와 같다
+    // 게임은 주소가 달라 고른 언어를 ?lang= 으로, 돌아갈 곳을 &from= 으로 넘긴다. ?original은 번역본에서 한국어 원문을 볼 때만
+    (function () {
+      var m = location.pathname.match(/^(.*\/)(privacy|terms)(?:\.([a-z]{2}))?(?:\.html)?$/), all = ['en', 'es', 'fr', 'pt', 'id', 'de', 'ja', 'vi', 'ko', 'th', 'it', 'sv'], lang = null, s = location.search
+      if (!m || /[?&]original\b/.test(s)) return
+      function known(c) { return all.indexOf(c) >= 0 }
+      var q = (s.match(/[?&]lang=([a-z]{2})(?:&|$)/) || [])[1], from = (s.match(/[?&]from=(redsand|normandy)(?:&|$)/) || [])[1]
+      if (known(q)) lang = q
+      else try { lang = localStorage.getItem('recordish:lang') } catch (e) { /* 저장소를 못 쓰면 기기 언어 */ }
+      if (!known(lang)) lang = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map(function (c) { return c.toLowerCase().split('-')[0] }).filter(known)[0] || 'en'
+      if (lang !== (m[3] || 'ko')) return location.replace(m[1] + m[2] + (lang === 'ko' ? '' : '.' + lang) + '.html' + s + location.hash)
+      if (known(q) || from) document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="/privacy"], a[href^="/terms"]').forEach(function (a) {
+          var h = a.getAttribute('href').split('#')
+          if (h[0].indexOf('?') < 0) a.setAttribute('href', h[0] + s + (h[1] ? '#' + h[1] : ''))
+        })
+        var b = document.querySelector('.back')
+        if (from) { b.href = 'https://' + from + '.recordish.com/'; b.textContent = '← ' + (from === 'redsand' ? 'Red Sand' : 'Normandy D-Day') }
+      })
+    })()
+  </script>
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --text: #1f2328; --muted: #6b7280; --border: #e5e7eb; --link: #3d8526; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111318; --card: #1b1e25; --text: #e6e7ea; --muted: #9aa0aa; --border: #2c3039; --link: #9fd47f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.7;
+      font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+    article { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h2 { font-size: 17px; margin: 28px 0 8px; }
+    p, li { font-size: 15px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: var(--bg); }
+    p, li, td { overflow-wrap: anywhere; }
+    a { color: var(--link); }
+    .back { display: inline-block; margin-bottom: 16px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Retour à Recordish</a> · <a class="back" href="/privacy.fr.html">Politique de confidentialité</a>
+    <article>
+      <h1>Conditions d’utilisation</h1>
+      <p class="meta">En vigueur : 7 janvier 2027 (version précédente : 13 novembre 2026)<br />Cette traduction est fournie pour plus de commodité. En cas de différence avec l’<a href="/terms.html?original" lang="ko">original coréen</a>, la version coréenne s’applique.</p>
+
+      <p>Ces conditions s’appliquent à votre utilisation du site Recordish (https://recordish.com) et de l’application Android (com.recordish.app) (le « Service »). En vous connectant, vous acceptez ces conditions et la <a href="/privacy.fr.html">Politique de confidentialité</a>. Elles s’appliquent aussi lorsque vous jouez à Red Sand (redsand.recordish.com) et à Normandy D-Day (normandy.recordish.com).</p>
+
+      <h2>1. Le Service</h2>
+      <p>Le Service vous permet d’écrire des notes et de partager celles de votre choix, gratuitement. Seul l’auteur peut voir les notes privées, et tout le monde peut voir les notes publiques. Vous pouvez écrire jusqu’à 2 notes publiques par jour.</p>
+
+      <h2 id="rules">2. Règles de la communauté (ce qui est interdit dans les notes publiques)</h2>
+      <ul>
+        <li>Spam, publicité, promotion ou publication répétée du même contenu</li>
+        <li>Injures, propos haineux, ou harcèlement, menaces ou discrimination envers une personne ou un groupe</li>
+        <li>Contenu sexuel, ou contenu inapproprié visant ou impliquant des enfants</li>
+        <li>Contenu violent ou illégal, ou contenu qui facilite ou encourage des actes illégaux</li>
+        <li>Vos informations personnelles ou celles d’autrui (numéro de téléphone, adresse, numéro d’identité nationale, numéro de compte bancaire, etc.)</li>
+        <li>Publication de l’œuvre d’autrui sans autorisation, ou usurpation d’identité</li>
+      </ul>
+      <p>Vous devez accepter ces règles lorsque vous écrivez votre première note publique.</p>
+
+      <h2>3. Signalement et blocage</h2>
+      <ul>
+        <li>Vous pouvez <strong>signaler</strong> une note publique qui enfreint les règles depuis son menu ⋮. Une note signalée est aussitôt masquée pour vous.</li>
+        <li>Vous pouvez <strong>bloquer</strong> les utilisateurs que vous ne souhaitez pas voir. Leurs notes publiques n’apparaîtront plus, et vous pouvez les débloquer dans Mon espace.</li>
+        <li>L’exploitant examine les signalements, supprime les notes qui enfreignent les règles et peut empêcher un compte d’écrire en cas de récidive ou de faute grave.</li>
+      </ul>
+
+      <h2>4. Votre responsabilité</h2>
+      <p>Les auteurs sont responsables du contenu de leurs notes et des problèmes causés par une violation de la loi ou de ces conditions.</p>
+
+      <h2>5. Modification ou interruption du Service</h2>
+      <p>Le Service est gratuit, et des fonctions peuvent être modifiées ou supprimées lorsque l’exploitation l’exige. Les changements importants sont annoncés à l’avance sur cette page. Conservez une copie séparée de vos notes importantes.</p>
+
+      <h2>6. Départ</h2>
+      <p>Vous pouvez supprimer votre compte dans Mon espace à tout moment. Toutes vos notes et données sont supprimées immédiatement.</p>
+
+      <h2 id="games">7. Jeux (Red Sand, Normandy)</h2>
+      <p>Les jeux sont gratuits et accessibles sans connexion. Ils sont en version bêta : leur contenu peut changer et la progression enregistrée peut être réinitialisée. Les sections 1 à 3 et 6 concernent les notes Recordish. La <a href="/privacy.fr.html#games">section 9 de la Politique de confidentialité</a> explique comment supprimer les données de jeu.</p>
+
+      <h2>8. Contact</h2>
+      <p>E-mail : <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
+    </article>
+  </main>
+</body>
+</html>
