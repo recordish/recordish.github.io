@@ -71,6 +71,13 @@ button:focus-visible{outline:3px solid #fff}
 @media (orientation:portrait){.touch #act{bottom:calc(286px + var(--sb))}.touch #say{bottom:auto;top:24%}}
 #fade{position:fixed;inset:0;background:#0b0c0b;opacity:0;pointer-events:none;transition:opacity .6s}
 @media (max-height:480px){.m{gap:9px;padding-bottom:calc(14px + var(--sb))}.m h1{font-size:58px}#say{bottom:22%}#bC{bottom:calc(172px + var(--sb))}#bR{bottom:calc(138px + var(--sb))}#act{bottom:10%}}
+#mS{background:#14202af5;align-items:stretch;padding-top:calc(20px + var(--st))}#mS>*{width:100%;max-width:460px;margin-left:auto;margin-right:auto}#mS>:first-child{margin-top:0}
+#mS h2{font-size:22px;line-height:46px;font-weight:700}#mS #oX{position:fixed;top:calc(20px + var(--st));right:max(18px,calc(50% - 230px));width:46px;min-height:46px;margin:0;padding:0;border-radius:50%;background:#26343f;color:#fff;font-size:20px;z-index:1}
+#mS section{padding:16px;border:1px solid #ffffff1f;border-radius:14px;background:#1d2b36}#mS h3{font-size:13px;font-weight:400;color:#b9c6ce;margin-bottom:10px}#mS section p{font-size:14px;margin-bottom:12px}
+#mS section button{display:flex;font-family:inherit;align-items:center;justify-content:center;gap:10px;max-width:none;min-height:48px;font-size:16px}#mS section button+button{margin-top:8px}#mS button[hidden]{display:none}
+#mS #lg{justify-content:flex-start;padding:0 14px;background:#0006;color:#fff;font-weight:400}#lg i{margin-left:auto;font-style:normal}
+#mS #bIn{background:#fff;color:#1f1f1f;font-weight:500}#bIn svg{width:20px;height:20px;flex:none}#mS #bDel{border:0;background:none;color:#b9c6ce;font-size:14px;font-weight:400;min-height:44px}
+#mS label{max-width:none;margin-top:14px}#mS>.dim{text-align:center;text-shadow:none}
 #pL a{color:inherit;display:inline-block;padding:6px 0;text-underline-offset:3px}
 /* 언어 고르는 창 */
 #lg{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
@@ -89,8 +96,13 @@ button:focus-visible{outline:3px solid #fff}
 <div id="joy"><b></b></div>
 <button class="t" id="bF"></button><button class="t" id="bA"></button><button class="t" id="bR"></button><button class="t" id="bC"></button><button class="t" id="bG"></button><button class="t off" id="bS"></button><button class="t off" id="bB"></button>
 <button id="act"></button><button id="pau" aria-label="pause">II</button>
-<div class="on" id="mT"><h1>Normandy<span>D-Day</span></h1><div id="nl"><button id="nUS"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M7 24C7 11 14 4 24 4s17 7 17 20q-17 4-34 0z"/></svg><b></b></button><button id="nGB"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M12 20Q14 8 24 8t12 12l10 5q-22 5-44 0z"/></svg><b></b></button><button id="nFR"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 21Q4 12 18 8q18-4 26 4 2 6-6 9z"/><path fill="currentColor" d="M10 21h27v4H10z"/></svg><b></b></button><button id="nDE"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 17Q11 4 24 4t14 13l6 10H33l-3-5H18l-3 5H4z"/></svg><b></b></button></div><div id="tl"><button id="lg"></button><button id="sd"></button><button id="ac" hidden></button><a id="tP" href="https://recordish.com/privacy.html"></a></div></div>
-<div class="m" id="mP"><h2 class="st" id="pT"></h2><p id="pH"></p><label><span id="pS"></span><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></label><button id="pG"></button><button class="s" id="pR"></button><p class="dim" id="pL"><a></a> · <a></a></p><p class="dim" id="pV"></p></div>
+<div class="on" id="mT"><h1>Normandy<span>D-Day</span></h1><div id="nl"><button id="nUS"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M7 24C7 11 14 4 24 4s17 7 17 20q-17 4-34 0z"/></svg><b></b></button><button id="nGB"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M12 20Q14 8 24 8t12 12l10 5q-22 5-44 0z"/></svg><b></b></button><button id="nFR"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 21Q4 12 18 8q18-4 26 4 2 6-6 9z"/><path fill="currentColor" d="M10 21h27v4H10z"/></svg><b></b></button><button id="nDE"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 17Q11 4 24 4t14 13l6 10H33l-3-5H18l-3 5H4z"/></svg><b></b></button></div><div id="tl"><button id="tS"></button><button id="ac" hidden></button><a id="tP" href="https://recordish.com/privacy.html"></a></div></div>
+<div class="m" id="mP"><h2 class="st" id="pT"></h2><p id="pH"></p><button id="pG"></button><button class="s" id="pR"></button><button class="s" id="pO"></button></div>
+<div class="m" id="mS"><h2 id="oT"></h2><button id="oX">✕</button>
+<section><h3 id="oL"></h3><button id="lg" aria-haspopup="dialog"></button></section>
+<section><h3 id="oA"></h3><p id="oM" aria-live="polite"></p><button id="bIn"></button><button class="s" id="bOut" hidden></button><button class="s" id="bDel" hidden></button></section>
+<section><h3 id="oG"></h3><button class="s" id="sd"></button><label><span id="pS"></span><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></label></section>
+<p class="dim" id="pL"><a></a> · <a></a></p><p class="dim" id="pV"></p></div>
 <div class="m" id="mD"><h2 class="st" id="dT"></h2><p id="dI"></p><button id="dG"></button></div>
 <div class="m" id="mE"><h2 class="st" id="eT"></h2><p id="eI"></p><p class="dim" id="eH"></p><button id="eG"></button></div>
 <div id="fade"></div>
