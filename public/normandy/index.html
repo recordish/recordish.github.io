@@ -30,6 +30,7 @@ html,body{height:100%;overflow:hidden;background:#23272a;color:var(--ink);font-f
 #mk{left:0;top:0;text-align:center;font-size:12px;font-weight:700;color:var(--amber)}
 #mk i{display:block;width:12px;height:12px;margin:0 auto 4px;border:2px solid var(--amber);transform:rotate(45deg);background:#0005}
 #say{left:50%;bottom:calc(27% + var(--sb));transform:translateX(-50%);width:min(84vw,560px);text-align:center;font-size:17px;font-weight:600;line-height:1.4;opacity:0;transition:opacity .25s}
+#who{left:50%;top:calc(50% - 58px);transform:translateX(-50%);font-size:14px;font-weight:700;white-space:nowrap;padding:3px 10px;border-radius:4px;background:#14202ab8}#who:empty{display:none}
 #cov{left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap}
 #bar{left:50%;top:calc(50% + 74px);transform:translateX(-50%);width:140px;height:6px;background:#0008;display:none}
 #bar b{display:block;height:100%;width:0;background:var(--amber)}
@@ -93,7 +94,7 @@ button:focus-visible{outline:3px solid #fff}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="hurt"></div><div id="touch"></div>
 <div class="h" id="obj"></div><div class="h" id="x"><i></i><i></i><i></i><i></i></div><div class="h" id="mk"><i></i><span></span></div>
-<div class="h" id="say" role="status"></div><div class="h" id="cov"></div><div class="h" id="bar"><b></b></div>
+<div class="h" id="say" role="status"></div><div class="h" id="cov"></div><div class="h" id="who"></div><div class="h" id="bar"><b></b></div>
 <div class="h" id="life"><span></span><i><b></b></i></div><div class="h st" id="ammo"></div>
 <div id="joy"><b></b></div>
 <button class="t" id="bF"></button><button class="t" id="bA"></button><button class="t" id="bR"></button><button class="t" id="bC"></button><button class="t" id="bG"></button><button class="t off" id="bS"></button><button class="t off" id="bB"></button>
