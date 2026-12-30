@@ -59,6 +59,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #gBox p{font-size:15px;line-height:1.5;font-weight:700;margin-bottom:12px}
 #gBtn{min-height:44px;display:flex;justify-content:center;color-scheme:light}
 #gOut{display:none}
+.modal #bIn{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;height:44px;margin:0;padding:0 20px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font-size:15px;font-weight:600}#bIn svg{width:20px;height:20px;flex:none}
 .modal #gOut button{height:48px;margin:0;font-size:15px;background:none;border:1.5px solid #7a5a4888;color:#2a1d16}
 .modal #gOut #bDel{height:40px;margin-top:8px;border:0;font-size:13px;font-weight:400;color:#7a5a48}
 /* 첫 화면(푸른 해넘이)과 설정. 그림은 tools/mars/title_bg.js로 만든다 */
@@ -133,7 +134,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div class="modal" id="mSet"><div><h1></h1><button id="bSetX">✕</button>
  <div id="setIn">
   <div id="lRow"><p id="lLab"></p><button type="button" class="language-select" id="bLang" aria-haspopup="dialog"></button></div>
-  <div id="gBox"><p id="gLab"></p><p id="gMsg"></p><div id="gBtn"></div><div id="gOut"><button id="bOut"></button><button id="bDel"></button></div></div>
+  <div id="gBox"><p id="gLab"></p><p id="gMsg"></p><div id="gBtn"><button id="bIn"></button></div><div id="gOut"><button id="bOut"></button><button id="bDel"></button></div></div>
  </div>
  <p id="sLeg"><a id="sTerm"></a> · <a id="sPriv"></a></p>
  <p id="ver"></p>
@@ -281,16 +282,17 @@ const TR={
 '저장한 기록을 불러왔습니다.':['Your saved progress has been loaded.','保存した記録を読み込みました。','Se cargó tu progreso guardado.','O teu progresso guardado foi carregado.','Progres tersimpanmu sudah dimuat.','Dein gespeicherter Fortschritt wurde geladen.','I tuoi progressi salvati sono stati caricati.','โหลดความคืบหน้าที่บันทึกไว้แล้ว','Dina sparade framsteg har lästs in.','Votre progression enregistrée a été chargée.','Đã tải tiến trình đã lưu của bạn.'],
 '로그인됨. 자동 저장됩니다.':['Signed in. Your progress is saved automatically.','ログイン済み。自動で保存されます。','Sesión iniciada. Se guarda automáticamente.','Sessão iniciada. O progresso é guardado automaticamente.','Sudah masuk. Progres disimpan otomatis.','Angemeldet. Dein Fortschritt wird automatisch gespeichert.','Accesso effettuato. I progressi si salvano automaticamente.','เข้าสู่ระบบแล้ว ระบบจะบันทึกให้อัตโนมัติ','Inloggad. Dina framsteg sparas automatiskt.','Connecté. Votre progression est enregistrée automatiquement.','Đã đăng nhập. Tiến trình được lưu tự động.'],
 '구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.':['Google sign-in works when you open this page in Chrome or Safari.','Googleログインは Chrome か Safari で開くと使えます。','El inicio de sesión con Google funciona si abres esta página en Chrome o Safari.','O início de sessão com o Google funciona se abrires esta página no Chrome ou no Safari.','Masuk dengan Google bisa dipakai jika halaman ini dibuka di Chrome atau Safari.','Die Google-Anmeldung funktioniert, wenn du diese Seite in Chrome oder Safari öffnest.','L’accesso con Google funziona se apri questa pagina in Chrome o Safari.','เข้าสู่ระบบด้วย Google ได้เมื่อเปิดหน้านี้ใน Chrome หรือ Safari','Google-inloggningen fungerar när du öppnar sidan i Chrome eller Safari.','La connexion avec Google fonctionne si vous ouvrez cette page dans Chrome ou Safari.','Bạn có thể đăng nhập bằng Google khi mở trang này trong Chrome hoặc Safari.'],
-'다른 기기에서 이어서 하려면 구글 로그인':['Sign in with Google to continue on another device','別の端末で続けるには Google でログイン','Inicia sesión con Google para seguir en otro dispositivo','Inicia sessão com o Google para continuar noutro dispositivo','Masuk dengan Google untuk melanjutkan di perangkat lain','Mit Google anmelden, um auf einem anderen Gerät weiterzuspielen','Accedi con Google per continuare su un altro dispositivo','เข้าสู่ระบบด้วย Google เพื่อเล่นต่อบนอุปกรณ์อื่น','Logga in med Google för att fortsätta på en annan enhet','Connectez-vous avec Google pour continuer sur un autre appareil','Đăng nhập bằng Google để chơi tiếp trên thiết bị khác'],
-'구글 로그인을 불러오지 못했습니다. 로그인 없이도 할 수 있습니다.':['Could not load Google sign-in. You can play without signing in.','Googleログインを読み込めませんでした。ログインなしでも遊べます。','No se pudo cargar el inicio de sesión de Google. Puedes jugar sin iniciar sesión.','Não foi possível carregar o início de sessão do Google. Podes jogar sem iniciar sessão.','Tidak bisa memuat masuk dengan Google. Kamu tetap bisa bermain tanpa masuk.','Die Google-Anmeldung konnte nicht geladen werden. Du kannst auch ohne Anmeldung spielen.','Impossibile caricare l’accesso con Google. Puoi giocare anche senza accedere.','โหลดการเข้าสู่ระบบด้วย Google ไม่ได้ แต่เล่นได้โดยไม่ต้องเข้าสู่ระบบ','Google-inloggningen kunde inte läsas in. Du kan spela utan att logga in.','Impossible de charger la connexion Google. Vous pouvez jouer sans vous connecter.','Không tải được đăng nhập Google. Bạn vẫn có thể chơi mà không cần đăng nhập.'],
-'저장한 기록을 불러오는 중':['Loading your saved data','保存した記録を読み込み中','Cargando tus datos guardados','A carregar os teus dados guardados','Memuat data tersimpanmu','Gespeicherte Daten werden geladen','Caricamento dei dati salvati','กำลังโหลดข้อมูลที่บันทึกไว้','Läser in dina sparade data','Chargement de vos données enregistrées','Đang tải dữ liệu đã lưu'],
 '로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.':['Sign-in failed. Please try again shortly.','ログインできませんでした。しばらくしてからもう一度お試しください。','No se pudo iniciar sesión. Inténtalo de nuevo en un momento.','Não foi possível iniciar sessão. Tenta de novo daqui a pouco.','Gagal masuk. Coba lagi sebentar lagi.','Anmeldung fehlgeschlagen. Bitte versuche es gleich noch einmal.','Accesso non riuscito. Riprova tra poco.','เข้าสู่ระบบไม่สำเร็จ โปรดลองอีกครั้งในอีกสักครู่','Det gick inte att logga in. Försök igen om en stund.','Connexion impossible. Réessayez dans un instant.','Đăng nhập không thành công. Vui lòng thử lại sau giây lát.'],
 '불러오는 중':['Loading','読み込み中','Cargando','A carregar','Memuat','Wird geladen','Caricamento','กำลังโหลด','Läser in','Chargement','Đang tải'],
 '저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.':['Could not reach the save server. Continuing with the data on this device.','保存サーバーに接続できませんでした。この端末の記録で続けます。','No se pudo conectar con el servidor. Se continúa con los datos de este dispositivo.','Não foi possível contactar o servidor. O jogo continua com os dados deste dispositivo.','Server simpanan tidak terjangkau. Permainan dilanjutkan dengan data di perangkat ini.','Der Speicherserver ist nicht erreichbar. Es geht mit den Daten auf diesem Gerät weiter.','Impossibile raggiungere il server. Si continua con i dati di questo dispositivo.','ติดต่อเซิร์ฟเวอร์บันทึกไม่ได้ จะเล่นต่อด้วยข้อมูลในอุปกรณ์นี้','Det gick inte att nå servern. Spelet fortsätter med data på den här enheten.','Serveur de sauvegarde injoignable. La partie continue avec les données de cet appareil.','Không kết nối được máy chủ lưu trữ. Tiếp tục với dữ liệu trên thiết bị này.'],
-'로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.':['Signed out. The data on this device is still here.','ログアウトしました。この端末の記録はそのまま残っています。','Sesión cerrada. Los datos de este dispositivo siguen aquí.','Sessão terminada. Os dados deste dispositivo continuam aqui.','Sudah keluar. Data di perangkat ini tetap ada.','Abgemeldet. Die Daten auf diesem Gerät sind weiterhin da.','Disconnessione effettuata. I dati su questo dispositivo sono ancora qui.','ออกจากระบบแล้ว ข้อมูลในอุปกรณ์นี้ยังอยู่เหมือนเดิม','Utloggad. Data på den här enheten finns kvar.','Déconnexion effectuée. Les données de cet appareil sont toujours là.','Đã đăng xuất. Dữ liệu trên thiết bị này vẫn còn.'],
 '한 번 더 누르면 지웁니다':['Tap again to delete','もう一度押すと消します','Pulsa otra vez para borrar','Toca outra vez para eliminar','Ketuk sekali lagi untuk menghapus','Zum Löschen noch einmal tippen','Tocca di nuovo per eliminare','แตะอีกครั้งเพื่อลบ','Tryck igen för att radera','Touchez encore pour supprimer','Chạm lần nữa để xóa'],
 '서버와 이 기기의 기록을 모두 지웠습니다.':['Deleted all data on the server and on this device.','サーバーとこの端末の記録をすべて消しました。','Se borraron todos los datos del servidor y de este dispositivo.','Foram eliminados todos os dados do servidor e deste dispositivo.','Semua data di server dan di perangkat ini sudah dihapus.','Alle Daten auf dem Server und auf diesem Gerät wurden gelöscht.','Tutti i dati sul server e su questo dispositivo sono stati eliminati.','ลบข้อมูลทั้งหมดบนเซิร์ฟเวอร์และในอุปกรณ์นี้แล้ว','Alla data på servern och på den här enheten har raderats.','Toutes les données du serveur et de cet appareil ont été supprimées.','Đã xóa toàn bộ dữ liệu trên máy chủ và thiết bị này.'],
 '지우지 못했습니다. 잠시 뒤 다시 해 주세요.':['Could not delete. Please try again shortly.','消せませんでした。しばらくしてからもう一度お試しください。','No se pudo borrar. Inténtalo de nuevo en un momento.','Não foi possível eliminar. Tenta de novo daqui a pouco.','Gagal menghapus. Coba lagi sebentar lagi.','Löschen fehlgeschlagen. Bitte versuche es gleich noch einmal.','Eliminazione non riuscita. Riprova tra poco.','ลบไม่สำเร็จ โปรดลองอีกครั้งในอีกสักครู่','Det gick inte att radera. Försök igen om en stund.','Suppression impossible. Réessayez dans un instant.','Không xóa được. Vui lòng thử lại sau giây lát.'],
+'구글로 로그인':['Sign in with Google','Google でログイン','Iniciar sesión con Google','Iniciar sessão com o Google','Masuk dengan Google','Mit Google anmelden','Accedi con Google','เข้าสู่ระบบด้วย Google','Logga in med Google','Se connecter avec Google','Đăng nhập bằng Google'],
+'한 번 로그인하면 다른 기기와 Recordish의 모든 서비스에서 이어집니다.':['Sign in once to continue on other devices and in every Recordish service.','一度ログインすると、別の端末や Recordish のすべてのサービスで続けられます。','Inicia sesión una vez para continuar en otros dispositivos y en todos los servicios de Recordish.','Inicia sessão uma vez para continuar noutros dispositivos e em todos os serviços Recordish.','Masuk sekali untuk melanjutkan di perangkat lain dan di semua layanan Recordish.','Einmal anmelden und auf anderen Geräten und in allen Recordish-Diensten weitermachen.','Accedi una volta per continuare su altri dispositivi e in tutti i servizi Recordish.','เข้าสู่ระบบครั้งเดียวแล้วใช้ต่อได้บนอุปกรณ์อื่นและในทุกบริการของ Recordish','Logga in en gång för att fortsätta på andra enheter och i alla Recordish-tjänster.','Connectez-vous une fois pour continuer sur vos autres appareils et dans tous les services Recordish.','Đăng nhập một lần để tiếp tục trên thiết bị khác và trong mọi dịch vụ của Recordish.'],
+'로그인 화면을 열지 못했습니다. 로그인 없이도 할 수 있습니다.':['Could not open the sign-in page. You can play without signing in.','ログイン画面を開けませんでした。ログインなしでも遊べます。','No se pudo abrir la página de inicio de sesión. Puedes jugar sin iniciar sesión.','Não foi possível abrir a página de início de sessão. Podes jogar sem iniciar sessão.','Halaman masuk tidak bisa dibuka. Kamu tetap bisa bermain tanpa masuk.','Die Anmeldeseite konnte nicht geöffnet werden. Du kannst auch ohne Anmeldung spielen.','Impossibile aprire la pagina di accesso. Puoi giocare anche senza accedere.','เปิดหน้าเข้าสู่ระบบไม่ได้ แต่เล่นได้โดยไม่ต้องเข้าสู่ระบบ','Det gick inte att öppna inloggningssidan. Du kan spela utan att logga in.','Impossible d’ouvrir la page de connexion. Vous pouvez jouer sans vous connecter.','Không mở được trang đăng nhập. Bạn vẫn có thể chơi mà không cần đăng nhập.'],
+'모든 서비스에서 로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.':['Signed out of every service. The data on this device is still here.','すべてのサービスからログアウトしました。この端末の記録はそのまま残っています。','Sesión cerrada en todos los servicios. Los datos de este dispositivo siguen aquí.','Sessão terminada em todos os serviços. Os dados deste dispositivo continuam aqui.','Sudah keluar dari semua layanan. Data di perangkat ini tetap ada.','Von allen Diensten abgemeldet. Die Daten auf diesem Gerät sind weiterhin da.','Disconnesso da tutti i servizi. I dati su questo dispositivo sono ancora qui.','ออกจากระบบทุกบริการแล้ว ข้อมูลในอุปกรณ์นี้ยังอยู่เหมือนเดิม','Utloggad från alla tjänster. Data på den här enheten finns kvar.','Déconnecté de tous les services. Les données de cet appareil sont toujours là.','Đã đăng xuất khỏi mọi dịch vụ. Dữ liệu trên thiết bị này vẫn còn.'],
+'이 게임에서 로그아웃했습니다. 다른 서비스는 인터넷에 연결한 뒤 로그아웃해 주세요.':['Signed out of this game. Sign out of the other services once you are back online.','このゲームからログアウトしました。ほかのサービスは、インターネットに接続してからログアウトしてください。','Has cerrado sesión en este juego. Cierra sesión en los demás servicios cuando vuelvas a tener conexión.','Sessão terminada neste jogo. Termina a sessão nos outros serviços quando voltares a ter ligação.','Sudah keluar dari permainan ini. Keluar dari layanan lain setelah kamu kembali daring.','Von diesem Spiel abgemeldet. Melde dich bei den anderen Diensten ab, sobald du wieder online bist.','Disconnesso da questo gioco. Esci dagli altri servizi quando torni online.','ออกจากระบบเกมนี้แล้ว โปรดออกจากบริการอื่นเมื่อกลับมาออนไลน์','Utloggad från det här spelet. Logga ut från de andra tjänsterna när du är online igen.','Déconnecté de ce jeu. Déconnectez-vous des autres services une fois de nouveau en ligne.','Đã đăng xuất khỏi trò chơi này. Hãy đăng xuất khỏi các dịch vụ khác khi có mạng trở lại.'],
 // 시작 안내
 '폭풍이 지나가고 기지에 나 혼자다. 구조선은 #솔 뒤에 온다.':['The storm has passed and I am alone at the base. The rescue ship comes in # sols.','嵐が過ぎ、基地には私ひとり。救助船は#ソル後に来る。','La tormenta pasó y no queda nadie más en la base. La nave de rescate llega en # soles.','A tempestade passou e já não há mais ninguém na base. A nave de resgate chega daqui a # sóis.','Badai telah berlalu dan aku sendirian di markas. Kapal penyelamat datang # sol lagi.','Der Sturm ist vorbei und ich bin allein in der Basis. Das Rettungsschiff kommt in # Sol.','La tempesta è passata e nella base non c’è più nessun altro. La nave di soccorso arriva tra # sol.','พายุผ่านไปแล้ว เหลือฉันคนเดียวในฐาน ยานกู้ภัยจะมาในอีก # โซล','Stormen har dragit förbi och jag är ensam på basen. Räddningsskeppet kommer om # sol.','La tempête est passée et il n’y a plus que moi à la base. Le vaisseau de secours arrive dans # sols.','Cơn bão đã qua, chỉ còn mình tôi ở căn cứ. Tàu cứu hộ sẽ đến sau # sol.'],
 '왼쪽 아래를 끌어 걷고, 화면을 끌어 둘러본다.':['Drag the lower left to walk, drag the screen to look around.','左下をドラッグして歩き、画面をドラッグして見回す。','Arrastra abajo a la izquierda para caminar y la pantalla para mirar.','Arrasta em baixo à esquerda para andar e arrasta o ecrã para olhar à volta.','Geser di kiri bawah untuk berjalan, geser layar untuk melihat sekeliling.','Unten links ziehen, um zu gehen. Über den Bildschirm ziehen, um dich umzusehen.','Trascina in basso a sinistra per camminare e trascina lo schermo per guardarti intorno.','ลากมุมซ้ายล่างเพื่อเดิน ลากหน้าจอเพื่อมองรอบ ๆ','Dra nere till vänster för att gå, dra på skärmen för att se dig omkring.','Glissez en bas à gauche pour marcher, glissez sur l’écran pour regarder.','Kéo ở góc dưới bên trái để đi, kéo màn hình để nhìn quanh.'],
@@ -951,7 +953,7 @@ function mOpen(id){modal=true;document.querySelectorAll('.modal').forEach(m=>m.s
 function mClose(){modal=false;document.querySelectorAll('.modal').forEach(m=>m.style.display='none')}
 // 행동이 끝날 때마다 이 기기에 바로 적고, 로그인했으면 몇 초 묶어 서버에도 보낸다. 하루 끝·화면을 떠날 때는 save()가 바로 보낸다
 let pushT=0;
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stamp();if(!pushT&&GID&&ls('redsand_tok'))pushT=setTimeout(()=>{pushT=0;push()},4000)};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stamp();if(!pushT&&GURL&&ls('redsand_tok'))pushT=setTimeout(()=>{pushT=0;push()},4000)};
 function save(){keep();clearTimeout(pushT);pushT=0;push()}
 const leave=()=>{if(playing)save()};document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});addEventListener('pagehide',leave);
 /* 익명 집계(tools/redsand/log): 이름·이메일·IP 없이 무작위 번호로만 센다. 추적 거부(GPC·DNT)를 켰거나 자동 시험이면 보내지 않는다. 보내는 것을 바꾸면 recordish.com 방침(public/privacy*.html) 9항 열두 언어도 고친다 */
@@ -961,8 +963,8 @@ const LOG=(()=>{const n=navigator,q=/[?&]logtest\b/.test(location.search),on=q||
  const send=o=>{if(!on||!id())return;const b=JSON.stringify({p:pid,lang:LANG,dev,os,sec,sol:S.id?S.sol:0,...o,...(q?{test:1}:{})});sec=0;try{fetch('https://redsand-log.avecvalse.workers.dev/hit',{method:'POST',body:b,keepalive:true,headers:{'content-type':'text/plain'}}).catch(()=>{})}catch(e){}};
  if(on){setInterval(()=>{if(playing&&!modal&&!document.hidden&&++sec>=120)send()},1000);const bye=()=>{if(sec)send()};document.addEventListener('visibilitychange',()=>{if(document.hidden)bye()});addEventListener('pagehide',bye)}
  return{send,del(){if(on&&id()){send({del:1});try{localStorage.removeItem('redsand_pid')}catch(e){}pid=null}}}})();
-/* 구글 로그인(선택): 진행과 본 결말을 저장 서버(tools/redsand_save)에 맡긴다. GID가 비어 있으면 아무것도 보이지 않는다 */
-const GID='821809794475-lh8uar665r0qnm9g9c66u4tj4dtd2vtj.apps.googleusercontent.com',GURL='https://redsand-save.avecvalse.workers.dev';
+/* 로그인(선택): 진행과 본 결말을 저장 서버(tools/redsand/save)에 맡긴다. GURL이 비어 있으면 아무것도 보이지 않는다 */
+const GURL='https://redsand-save.avecvalse.workers.dev';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null};
 function stamp(){ls('redsand_at',Date.now())}
 const mine=()=>{let s=null;try{s=JSON.parse(ls(KEY))}catch(e){}return{save:s,ends:seen(),at:+ls('redsand_at')||0}};
@@ -970,7 +972,7 @@ async function api(path,method,body){const c=new AbortController(),t=setTimeout(
  try{const r=await fetch(GURL+path,{method,body:body&&JSON.stringify(body),signal:c.signal,keepalive:method==='PUT',headers:path==='/save'?{authorization:'Bearer '+tok}:{}});
   if(r.status===401&&path==='/save'&&ls('redsand_tok')===tok){ls('redsand_tok',null);gShow('로그인 기간이 끝났습니다. 다시 로그인해 주세요.')}if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(t)}}
 let sent=Promise.resolve();
-function push(){if(!GID||!ls('redsand_tok'))return sent;const d=mine();return sent=sent.then(()=>api('/save','PUT',d)).then(()=>true,()=>false)}
+function push(){if(!GURL||!ls('redsand_tok'))return sent;const d=mine();return sent=sent.then(()=>api('/save','PUT',d)).then(()=>true,()=>false)}
 // 서버 기록과 이 기기 기록 가운데 하나를 고른다. 같은 판(S.id)이면 나중 것, 다른 판이면 한쪽이 새로 시작하며 버린 판(S.past)이 지고, 아니면 더 많은 날을 버틴 쪽.
 // 게임 중이어도 고른다(예전에는 게임 중 로그인하면 SOL 1이 서버 기록을 덮었다). 진 기록은 redsand_old에 남긴다. 본 결말은 합친다
 const gid=s=>s.id||'old';
@@ -988,31 +990,38 @@ function merge(d,first,at){const m=mine();if(playing)m.save=S;if(at!==undefined)
  else if(!m.save&&!m.ends.length)return;
  push()}
 // 자리를 비웠다 돌아오면 그 사이 다른 기기에서 한 것을 받는다
-let goneT=0;const gone=()=>{goneT=goneT||Date.now()},back=async()=>{const g=goneT;goneT=0;if(document.hidden||!g||Date.now()-g<15000||!playing||!GID||!ls('redsand_tok'))return;
+let goneT=0;const gone=()=>{goneT=goneT||Date.now()},back=async()=>{const g=goneT;goneT=0;if(document.hidden||!g||Date.now()-g<15000||!playing||!GURL||!ls('redsand_tok'))return;
  await sent;const at=+ls('redsand_at')||0;try{const d=(await api('/save','GET')).data;if(playing&&d&&d.at>at&&theirs({save:S,at},d))merge(d,false,at)}catch(e){}};
 document.addEventListener('visibilitychange',()=>document.hidden?gone():back());addEventListener('blur',gone);addEventListener('focus',back);
 let newT=0;
 const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>';
-function menu(){const n=seen().length,o=mine().save;clearTimeout(newT);newT=0;$('#go').classList.toggle('has',!!o);$('#bNew').textContent=tr(o?'새로 시작':'시작하기');$('#bCont').style.display=o?'block':'none';const on=o&&GID&&ls('redsand_tok');$('#bCont').classList.toggle('g',!!on);
+function menu(){const n=seen().length,o=mine().save;clearTimeout(newT);newT=0;$('#go').classList.toggle('has',!!o);$('#bNew').textContent=tr(o?'새로 시작':'시작하기');$('#bCont').style.display=o?'block':'none';const on=o&&GURL&&ls('redsand_tok');$('#bCont').classList.toggle('g',!!on);
  if(o)$('#bCont').textContent=tr('이어하기 · SOL '+o.sol);if(on)$('#bCont').insertAdjacentHTML('beforeend','<small>'+GLOGO+tr('구글 로그인됨')+'</small>');$('#sN').textContent=n?tr('본 결말 '+n+'/7'):''}
-let gReady=false,gLast;
-const gDraw=()=>google.accounts.id.renderButton($('#gBtn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:LANG,width:240});
-function gShow(msg){if(!GID)return;gLast=msg;const on=!!ls('redsand_tok'),app=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps/i.test(navigator.userAgent);
+let gLast,rid=null;
+// 통합 계정(tools/id, docs/AccountHandoff.md): 로그인은 recordish.com 에서 하고 돌아온다. 레코디시나 다른 게임에서 이미 로그인했으면 저절로 로그인된다
+const RID=()=>rid=rid||new Promise((ok,no)=>{if(window.RecordishID)return ok(window.RecordishID);const s=document.createElement('script');s.src='https://recordish.com/sso.js';s.async=true;s.onload=()=>window.RecordishID?ok(window.RecordishID):no();s.onerror=()=>{rid=null;s.remove();no()};document.head.appendChild(s)});
+function gShow(msg){if(!GURL)return;gLast=msg;const on=!!ls('redsand_tok'),app=/KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|\bLine\/|DaumApps/i.test(navigator.userAgent);
  $('#gBox').style.display='block';$('#gOut').style.display=on?'block':'none';$('#gBtn').style.display=on||app?'none':'flex';
- $('#gMsg').textContent=tr(msg||(on?'로그인됨. 자동 저장됩니다.':app?'구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.':'다른 기기에서 이어서 하려면 구글 로그인'));
- if(on||app||gReady)return;gReady=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl='+LANG;s.async=true;
- s.onerror=()=>{gReady=false;$('#gMsg').textContent=tr(gLast='구글 로그인을 불러오지 못했습니다. 로그인 없이도 할 수 있습니다.')};
- s.onload=()=>{google.accounts.id.initialize({client_id:GID,callback:gLogin,ux_mode:'popup'});gDraw()};document.head.appendChild(s)}
-async function gLogin(r){$('#gMsg').textContent=tr('저장한 기록을 불러오는 중');
- try{const a=await api('/login','POST',{credential:r.credential}),id=a.tok.split('.')[0],was=ls('redsand_who');
+ $('#gMsg').textContent=tr(msg||(on?'로그인됨. 자동 저장됩니다.':app?'구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.':'한 번 로그인하면 다른 기기와 Recordish의 모든 서비스에서 이어집니다.'));
+ $('#bIn').innerHTML=GLOGO+'<span>'+tr('구글로 로그인')+'</span>'}
+$('#bIn').onclick=async()=>{const b=$('#bIn');b.disabled=true;if(playing)save();try{const r=await RID();if(playing)await Promise.race([sent,new Promise(f=>setTimeout(f,1500))]);r.login()}catch(e){gShow('로그인 화면을 열지 못했습니다. 로그인 없이도 할 수 있습니다.')}b.disabled=false};
+// 통합 계정으로 저장 서버에 들어간다. 같은 사람이면 하던 기록과 그대로 합친다
+async function gLogin(r){const had=!!ls('redsand_tok');
+ try{const t=await r.ticket(),a=await api('/login','POST',{ticket:t.ticket}),id=a.tok.split('.')[0],was=ls('redsand_who');
   if(was&&was!==id&&!playing){ls(KEY,null);ls('redsand_end',null);ls('redsand_at',null)} // 다른 사람이 쓰던 기록은 섞지 않는다
-  ls('redsand_tok',a.tok);ls('redsand_who',id);merge(a.data,true);menu();gShow()}
- catch(e){gShow('로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.')}}
-async function gInit(){if(!GID)return;gShow();if(!ls('redsand_tok'))return;const b=$('#bCont');b.disabled=true;b.textContent=tr('불러오는 중');
- try{merge((await api('/save','GET')).data);menu()}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}b.disabled=false;menu()}
-$('#bOut').onclick=async()=>{await push();ls('redsand_tok',null);if(window.google)google.accounts.id.disableAutoSelect();menu();gShow('로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.')};
+  ls('redsand_tok',a.tok);ls('redsand_who',id);ls('redsand_acc',t.id);merge(a.data,!(had&&was===id));menu();gShow();return true}
+ catch(e){gShow('로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.');return false}}
+async function gInit(){if(!GURL)return;gShow();const b=$('#bCont'),had=!!ls('redsand_tok');if(had){b.disabled=true;b.textContent=tr('불러오는 중')}
+ let r=null,m={user:null,off:true},slow=true;const all=RID().then(async x=>{const o=await x.ready;slow=false;r=x;m=o});await Promise.race([all.catch(()=>{slow=false}),new Promise(f=>setTimeout(f,5000))]);
+ if(slow)all.then(()=>{if(!playing)gInit()},()=>{}) // 늦게 온 답도 첫 화면이면 반영한다
+ if(m.out&&ls('redsand_acc')){ls('redsand_tok',null);ls('redsand_acc',null);gShow()} // 다른 서비스에서 로그아웃했다
+ let done=false;if(m.user&&(!ls('redsand_tok')||ls('redsand_acc')!==m.user.id))done=await gLogin(r);
+ if(!done&&ls('redsand_tok'))try{merge((await api('/save','GET')).data)}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}
+ b.disabled=false;menu()}
+$('#bOut').onclick=async()=>{await push();ls('redsand_tok',null);ls('redsand_acc',null);menu();let ok=true;try{await (await RID()).logout()}catch(e){ok=false}
+ gShow(ok?'모든 서비스에서 로그아웃했습니다. 이 기기의 기록은 그대로 있습니다.':'이 게임에서 로그아웃했습니다. 다른 서비스는 인터넷에 연결한 뒤 로그아웃해 주세요.')};
 let delT=0;$('#bDel').onclick=async()=>{const b=$('#bDel');if(!delT){b.textContent=tr('한 번 더 누르면 지웁니다');delT=setTimeout(()=>{delT=0;b.textContent=tr('저장한 기록 지우기')},4000);return}
- clearTimeout(delT);delT=0;b.textContent=tr('저장한 기록 지우기');try{await sent;await api('/save','DELETE');LOG.del();[KEY,'redsand_end','redsand_at','redsand_tok','redsand_who'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
+ clearTimeout(delT);delT=0;b.textContent=tr('저장한 기록 지우기');try{await sent;await api('/save','DELETE');LOG.del();[KEY,'redsand_end','redsand_at'].forEach(k=>ls(k,null));menu();gShow('서버와 이 기기의 기록을 모두 지웠습니다.')}catch(e){gShow('지우지 못했습니다. 잠시 뒤 다시 해 주세요.')}};
 let introT=0;
 function start(cont){const o=mine().save||(S.id?S:null);S=fresh();if(cont)S=Object.assign(S,mine().save);else if(o)S.past=[gid(o),...(o.past||[])].slice(0,20);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  P.x=-3;P.z=-1.5;P.yaw=Math.PI;P.pitch=0;P.in=true;playing=true;devX=null;fall=shake=0;mClose();audioInit();sync();LOG.send({s:1});
@@ -1025,7 +1034,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.22';
+const VER='Red Sand BETA 0.23';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1062,8 +1071,7 @@ function paint(){document.documentElement.lang=LANG;PT.forEach(([q,k,a])=>a?$(q)
  // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
  for(const[q,d]of[['#tPriv','privacy'],['#sPriv','privacy'],['#sTerm','terms']])$(q).href='https://recordish.com/'+d+(LANG==='ko'?'':'.'+LANG)+'.html?lang='+LANG+'&from=redsand#games';
  const c=lSaved();$('#bLang').innerHTML=lIcon(c)+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
- $('#ver').textContent=VER+' · '+tr('스튜디오 세이프하우스');actK='';menu();gShow(gLast);sync();
- if(gReady&&window.google&&!ls('redsand_tok'))try{$('#gBtn').innerHTML='';gDraw()}catch(e){}}
+ $('#ver').textContent=VER+' · '+tr('스튜디오 세이프하우스');actK='';menu();gShow(gLast);sync();}
 $('#bNew').onclick=()=>{if(mine().save&&!newT){$('#bNew').textContent=tr('한 번 더 누르면 지금 기록이 지워집니다');newT=setTimeout(menu,4000);return}clearTimeout(newT);newT=0;full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
 $('#bClose').onclick=mClose;$('#bRead').onclick=mClose;$('#bStay').onclick=()=>finish(true,'',true);$('#bAgain').onclick=()=>{full();start(false)};
 paint();gInit();
