@@ -1,0 +1,37 @@
+// Red Sand 외계인 시안 12개(사용자 2026-12-30: 온몸이 검은 물체, 냉장고만 한 몸체, 1m쯤 되는 다리 넷)
+// 게임 화면 안에서 돌린다: tools/redsand/alien_shot.js 가 게임을 띄운 뒤 이 파일을 넣고 ALIEN[n]()을 세워 찍는다. 앞은 +z, 발밑이 y=0
+var ALIEN=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),T=Math.PI*2;
+const M=(c,r,m,e,o)=>L(c,Object.assign({roughness:r,metalness:m,env:e},o||{})),
+ gloss=()=>M(0x070709,.12,0,.75),satin=()=>M(0x0c0c0f,.36,0,.95),matte=()=>M(0x0c0c0e,.75,0,.6),
+ mesh=(g,geo,m,x,y,z)=>add(geo,m,x||0,y||0,z||0,g),
+ rod=(g,a,b,r0,r1,m,n)=>{const d=b.clone().sub(a),o=mesh(g,new THREE.CylinderGeometry(r1,r0,d.length(),n||14),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o},
+ ball=(g,p,r,m)=>mesh(g,new THREE.SphereGeometry(r,20,14),m,p.x,p.y,p.z),
+ tube=(g,pts,f,m,n)=>{const c=new THREE.CatmullRomCurve3(pts),s=48,k=n||14,t=new THREE.TubeGeometry(c,s,1,k,false),p=t.attributes.position,q=V(),o=V();for(let i=0;i<=s;i++){c.getPointAt(i/s,o);const r=f(i/s);for(let j=0;j<=k;j++){const a=i*(k+1)+j;q.fromBufferAttribute(p,a).sub(o).multiplyScalar(r).add(o);p.setXYZ(a,q.x,q.y,q.z)}}t.computeVertexNormals();return mesh(g,t,m)},
+ // 모서리 둥근 덩어리: n이 클수록 상자에 가깝다. f는 표면을 밀고 당긴다
+ blob=(g,w,h,d,n,m,y,f,det)=>{const U=det||96,W=U*.7|0,t=new THREE.SphereGeometry(1,U,W),p=t.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=Math.pow(Math.abs(v.x)**n+Math.abs(v.y)**n+Math.abs(v.z)**n,-1/n);const s=f?f(v):1;p.setXYZ(i,v.x*k*w/2*s,v.y*k*h/2*(f&&f.y?1:s),v.z*k*d/2*s)}t.computeVertexNormals();
+  const q=t.attributes.normal,a=V(),b=V();for(let j=0;j<=W;j++){const i=j*(U+1),e=i+U;a.fromBufferAttribute(q,i).add(b.fromBufferAttribute(q,e)).normalize();q.setXYZ(i,a.x,a.y,a.z);q.setXYZ(e,a.x,a.y,a.z)}return mesh(g,t,m,0,y,0)},
+ bx=(g,w,h,d,m,x,y,z)=>mesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z),
+ four=(f)=>[[-1,1],[1,1],[1,-1],[-1,-1]].forEach(([x,z],i)=>f(x,z,i)),
+ flat=t=>{t=t.index?t.toNonIndexed():t;t.computeVertexNormals();return t},
+ mk=f=>()=>{const g=new THREE.Group();f(g);g.traverse(o=>{const m=o.material;if(m&&m.env){m.envMap=envRT.texture;m.envMapIntensity=m.env;m.needsUpdate=true}});return g}; // 나중에 만든 재질에는 하늘 반사를 직접 물린다
+return[
+['검은 비석',mk(g=>{const m=satin();bx(g,.95,1.85,.5,m,0,1.88,0);four((x,z)=>{rod(g,V(x*.38,1,z*.17),V(x*.52,0,z*.42),.05,.028,m,4)})})],
+['매끈한 상자',mk(g=>{const m=gloss();blob(g,.95,1.75,.85,7,m,1.82);four((x,z)=>tube(g,[V(x*.3,1.12,z*.26),V(x*.44,.8,z*.4),V(x*.47,.35,z*.43),V(x*.6,.02,z*.55)],u=>.115-.07*u,m))})],
+['흑요석 조각',mk(g=>{const m=M(0x09090c,.14,0,.95,{flatShading:true}),t=new THREE.IcosahedronGeometry(1,1),p=t.attributes.position,s={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(q=>q.toFixed(2)).join(),h=s[k]=s[k]||(.82+.36*Math.abs(Math.sin(Object.keys(s).length*12.9)*43.7%1));p.setXYZ(i,p.getX(i)*.56*h,p.getY(i)*1.02*h+(p.getY(i)>.8?.18:0),p.getZ(i)*.5*h)}mesh(g,flat(t),m,0,1.85,0);
+ four((x,z,i)=>{const t=new THREE.CylinderGeometry(.13,.012,1.1,4,1);t.scale(1,1,.45);const o=mesh(g,flat(t),m,x*.42,.55,z*.36);o.rotation.set(-z*.26,i*.7,x*.24);})})],
+['네 발 거미',mk(g=>{const m=satin();blob(g,.95,.85,1.75,4,m,1.12,v=>1-.12*Math.max(0,v.z));four((x,z)=>{const a=V(x*.38,1.05,z*.55),k=V(x*.78,1.32,z*.8),f=V(x*1.02,0,z*1.0);rod(g,a,k,.095,.07,m);ball(g,k,.085,m);rod(g,k,f,.07,.014,m)})})],
+['흘러내린 타르',mk(g=>{const m=gloss(),f=v=>1+.07*Math.sin(v.x*5+v.y*3)*Math.sin(v.z*4+1)+.05*Math.sin(v.y*9+v.x*4)-.1*v.y;blob(g,1,1.75,.92,2.8,m,1.75,f);four((x,z,i)=>tube(g,[V(x*.26,1.35,z*.22),V(x*.4,.85,z*.34),V(x*.4,.3,z*.36),V(x*.44,-.02,z*.4)],u=>.21-.12*Math.sin(u*2.5)+.12*u*u*u,m));
+ for(let i=0;i<9;i++){const a=i/9*T+.3,l=.14+.22*Math.abs(Math.sin(i*7.3)),x=Math.cos(a)*.37,z=Math.sin(a)*.34;tube(g,[V(x,1.12,z),V(x*1.03,1-l*.5,z*1.03),V(x*1.03,.98-l,z*1.03)],u=>.065-.05*Math.sin(u*2.6)+.03*u*u,m,8);ball(g,V(x*1.03,.97-l,z*1.03),.042,m)}})],
+['겹친 갑옷',mk(g=>{const m=satin(),k=matte();bx(g,.68,1.6,.6,k,0,1.8,0);for(let i=0;i<7;i++){const w=1-.045*Math.abs(i-3),o=blob(g,w,.36,w*.9,6,m,1.12+i*.235);o.scale.y=.92;o.rotation.x=.09}
+ four((x,z)=>{const a=V(x*.36,1.02,z*.32),b=V(x*.58,.62,z*.52),c=V(x*.5,.0,z*.46);rod(g,a,b,.1,.1,m,8);ball(g,b,.115,k);rod(g,b,c,.075,.06,m,8);rod(g,V(x*.4,.95,z*.22),V(x*.52,.42,z*.36),.026,.026,k,8);blob(g,.26,.09,.3,4,m,.045).position.set(x*.5,.045,z*.48)})})],
+['가시 덩어리',mk(g=>{const m=satin();blob(g,.72,1.5,.64,5,m,1.8);const n=620,c=new THREE.ConeGeometry(.026,.34,5);c.translate(0,.15,0);const I=new THREE.InstancedMesh(c,m,n),o=new THREE.Object3D();for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,a=i*2.39996,r=Math.sqrt(1-y*y),v=V(Math.cos(a)*r,y,Math.sin(a)*r),q=Math.pow(Math.abs(v.x)**5+Math.abs(v.y)**5+Math.abs(v.z)**5,-.2);o.position.set(v.x*q*.35,1.8+v.y*q*.74,v.z*q*.31);const d=V(v.x*1.2,v.y*.8+.18*Math.sin(i*3.1),v.z*1.2).normalize();o.quaternion.setFromUnitVectors(V(0,1,0),d);o.scale.setScalar(.65+.6*Math.abs(Math.sin(i*5.7)));o.updateMatrix();I.setMatrixAt(i,o.matrix)}I.castShadow=I.receiveShadow=true;I.frustumCulled=false;g.add(I);
+ four((x,z)=>{const k=V(x*.52,.72,z*.46);rod(g,V(x*.24,1.15,z*.2),k,.06,.045,m,8);rod(g,k,V(x*.42,0,z*.4),.045,.01,m,8);const s=mesh(g,new THREE.ConeGeometry(.035,.26,6),m,x*.58,.84,z*.52);s.rotation.set(z*.5,0,-x*.5)})})],
+['속이 빈 틀',mk(g=>{const m=satin(),h=1.8,w=.95,d=.82,t=.15;for(const y of[0,1]){for(const z of[-1,1])bx(g,w,t,t,m,0,.98+t/2+y*(h-t),z*(d-t)/2);for(const x of[-1,1])bx(g,t,t,d,m,x*(w-t)/2,.98+t/2+y*(h-t),0)}four((x,z)=>{bx(g,t,h,t,m,x*(w-t)/2,.98+h/2,z*(d-t)/2);rod(g,V(x*(w-t)/2,1.02,z*(d-t)/2),V(x*.5,0,z*.44),.095,.03,m,4)});
+ const c=mesh(g,new THREE.SphereGeometry(.27,40,28),gloss(),0,1.88,0);four((x,z)=>{for(const y of[1.12,2.64])rod(g,V(x*.15,1.88+(y-1.88)*.22,z*.13),V(x*.36,y,z*.3),.016,.028,m,6)})})],
+['쌓인 정육면체',mk(g=>{const m=satin(),m2=gloss(),q=.31;for(let y=0;y<6;y++)for(let x=-1;x<2;x++)for(let z=-1;z<2;z++){const r=Math.abs(Math.sin(x*12.9+y*78.2+z*37.7)*43758.5)%1;if(r<.13&&(y===5||y===0||Math.abs(x)+Math.abs(z)===2))continue;const e=(r-.5)*.16;bx(g,q*.97,q*.97,q*.97,r>.8?m2:m,x*q+(x?Math.sign(x)*Math.max(0,e):0),1.13+y*q,z*q*.92+(z?Math.sign(z)*Math.max(0,-e):0))}
+ four((x,z)=>{for(let i=0;i<5;i++){const s=.23-.022*i;bx(g,s,.2,s,i%2?m2:m,x*(.32+.045*i),.89-i*.2,z*(.29+.04*i))}})})],
+['골 진 고치',mk(g=>{const m=M(0x0a0a0d,.26,0,.9),f=v=>1+.055*Math.abs(Math.sin(Math.atan2(v.z,v.x)*7+v.y*1.5))-.16*v.y*v.y;blob(g,1.05,1.85,.95,2.4,m,1.8,f,168);four((x,z,i)=>{for(let k=0;k<3;k++){const a=(k-1)*.24;tube(g,[V(x*(.2+k*.04),1.2,z*(.2-k*.02)),V(x*(.4+a*.3),.75,z*(.36-a*.3)),V(x*(.4+a*.15),.35,z*(.38-a*.15)),V(x*(.56+a),.02,z*(.52-a))],u=>.075-.055*u,m,8)}})})],
+['촉수 다리',mk(g=>{const m=gloss();blob(g,.92,1.7,.86,3.2,m,1.85,v=>1+.06*v.y);four((x,z,i)=>{const s=i%2?1:-1;tube(g,[V(x*.26,1.2,z*.24),V(x*.5,.9,z*.44),V(x*.42,.45,z*.5),V(x*.62,.08,z*.62),V(x*.9,.05,z*.74),V(x*1.02,.2,z*.62+s*.1),V(x*.9,.29,z*.6+s*.06)],u=>.135-.118*Math.pow(u,.9),m)})})],
+['뒤틀린 기둥',mk(g=>{const m=M(0x09090c,.2,0,.9),t=new THREE.BoxGeometry(.82,1.85,.62,14,60,14),p=t.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/1.85,a=y*1.9,k=1+.12*Math.cos(y*6.283),x=p.getX(i)*k,z=p.getZ(i)*k;p.setXYZ(i,x*Math.cos(a)-z*Math.sin(a),p.getY(i),x*Math.sin(a)+z*Math.cos(a))}t.computeVertexNormals();mesh(g,t,m,0,1.88,0);
+ four((x,z)=>{const a=V(x*.26,1.05,z*.24),b=V(x*.46,.74,z*.62),c=V(x*.46,.3,z*.3),d=V(x*.48,.02,z*.52);rod(g,a,b,.1,.06,m,10);ball(g,b,.064,m);rod(g,b,c,.055,.042,m,10);ball(g,c,.045,m);rod(g,c,d,.042,.02,m,10)})})]
+]})();
