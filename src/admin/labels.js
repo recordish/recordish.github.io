@@ -6,7 +6,7 @@ export const SERVICE_NAME = Object.fromEntries(SERVICES.map((s) => [s.id, s.name
 // 서비스마다 색을 고정합니다 (admin.css 의 --s1, --s2 …). 순서가 바뀌면 색도 바뀌므로 새 서비스는 SERVICES 맨 뒤에 더합니다
 export const serviceColor = (id) => `var(--s${SERVICES.findIndex((s) => s.id === id) + 1 || 8})`
 
-export const LANGS = { ko: '한국어', en: '영어', ja: '일본어', es: '스페인어', pt: '포르투갈어', id: '인도네시아어', de: '독일어', it: '이탈리아어', th: '태국어', sv: '스웨덴어' }
+export const LANGS = { ko: '한국어', en: '영어', ja: '일본어', es: '스페인어', pt: '포르투갈어', id: '인도네시아어', de: '독일어', it: '이탈리아어', th: '태국어', sv: '스웨덴어', fr: '프랑스어', vi: '베트남어' }
 export const DEVICES = { phone: '휴대폰', tablet: '태블릿', pc: 'PC' }
 export const SYSTEMS = { android: '안드로이드', ios: '아이폰·아이패드', windows: '윈도우', mac: '맥', linux: '리눅스', other: '기타' }
 export const ENDINGS = { home: '집으로', call: '응답', five: '다섯 장의 기록', stay: '불을 켜 두는 사람', o2: '얇은 숨 (산소)', water: '마른 땅 (물)', food: '빈 그릇 (식량)' }

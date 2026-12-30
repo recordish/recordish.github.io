@@ -9,7 +9,7 @@ const SVC = {
   normandy: { origin: 'https://normandy.recordish.com', modes: ['US', 'GB', 'FR', 'DE'] },
 };
 const PROJECT = 'recordish', DAY = 864e5, KEEP = 180 * DAY, MAX = 8192;
-const LANG = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv'], DEV = ['phone', 'tablet', 'pc'], OS = ['android', 'ios', 'windows', 'mac', 'linux', 'other'];
+const LANG = ['ko', 'en', 'ja', 'es', 'pt', 'id', 'de', 'it', 'th', 'sv', 'fr', 'vi'], DEV = ['phone', 'tablet', 'pc'], OS = ['android', 'ios', 'windows', 'mac', 'linux', 'other'];
 const enc = new TextEncoder(), dec = new TextDecoder();
 const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
