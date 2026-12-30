@@ -1,6 +1,6 @@
-// 관리자 페이지 (운영자 전용, 보기만 함)
+// 관리자 페이지 (운영자 전용). 고치는 일은 신고 처리와 이용 제한뿐입니다
 // 운영자: Firebase 콘솔에서 admins/{uid} 문서를 만든 계정. 실제 접근 제한은 firestore.rules 가 합니다.
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore/lite'
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
 import { natureName } from '../utils/defaultName'
 
@@ -12,6 +12,17 @@ export async function checkAdmin(user) {
     return false // 보안 규칙이 아직 새 버전이 아닐 때 등
   }
 }
+
+// ---------- 신고 처리와 이용 제한 (권한은 firestore.rules 가 확인) ----------
+// result: deleted = 메모를 지움, kept = 문제없음. 같은 메모에 들어온 신고를 함께 처리합니다
+export async function handleReports(reports, result) {
+  const batch = writeBatch(db)
+  if (result === 'deleted') batch.delete(doc(db, 'memos', reports[0].memoId))
+  for (const r of reports) batch.update(doc(db, 'reports', r.id), { handledAt: Date.now(), result })
+  await batch.commit()
+}
+export const banUser = (uid, reason) => setDoc(doc(db, 'banned', uid), { reason, at: Date.now() })
+export const unbanUser = (uid) => deleteDoc(doc(db, 'banned', uid))
 
 // 가입자 목록 (최근 가입 순, 가입일을 모르는 계정은 맨 뒤)
 export async function loadMembers() {

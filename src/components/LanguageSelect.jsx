@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { chooseLanguage, chosenLanguage, LANGUAGES, t } from '../i18n'
+import { logActivity } from '../services/activityService'
 
 // 국기 그림: src/assets/flags/{언어}.svg (country-flag-icons, MIT). 윈도우에서는 국기 이모지가 안 보여서 그림을 씁니다
 const FLAGS = import.meta.glob('../assets/flags/*.svg', { eager: true, query: '?url', import: 'default' })
@@ -35,7 +36,11 @@ function LanguageLayer({ options, current, onClose }) {
               type="button"
               lang={o.value || undefined}
               aria-pressed={o.value === current}
-              onClick={() => (o.value === current ? onClose() : chooseLanguage(o.value))}
+              onClick={() => {
+                if (o.value === current) return onClose()
+                logActivity('lang', { k: o.value || 'auto' }) // 화면을 새로 불러온 뒤 보내집니다
+                chooseLanguage(o.value)
+              }}
             >
               <Icon code={o.value} />
               <span>{o.label}</span>

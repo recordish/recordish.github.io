@@ -1,5 +1,6 @@
 // 서비스마다 자세히 보는 화면: Recordish, Red Sand, Normandy, 신고·제한
 import { useState } from 'react'
+import { banUser, handleReports, unbanUser } from '../services/adminService'
 import { MEMO_LIMIT } from './data'
 import { countryName, dateTime, dayKey, DEVICES, ENDINGS, LANGS, lastDays, minutes, NATIONS, num, percent, REASONS, serviceColor, SYSTEMS } from './labels'
 import { Bars, Card, Choice, countBy, Failed, List, Tiles, Trend } from './ui'
@@ -57,30 +58,68 @@ export function RecordishPage({ data, people }) {
   )
 }
 
-export function Reports({ data, people }) {
+const RESULT = { deleted: '메모 삭제함', kept: '문제없음' }
+export function Reports({ data, people, me, refresh }) {
+  const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
   const names = new Map(people.map((p) => [p.uid, p.name]))
   const name = (uid) => names.get(uid) || uid?.slice(0, 8) || '모름'
   const memos = new Map((data.memos.error ? [] : data.memos.list).map((m) => [m.id, m]))
   const reports = data.reports.error ? [] : [...data.reports].sort((a, b) => b.createdAt - a.createdAt)
+  const banned = new Set(data.banned.error ? [] : data.banned.map((b) => b.id))
+  // 같은 메모에 들어온 신고는 한 번에 처리합니다
+  const groups = [...Map.groupBy(reports.filter((r) => Boolean(r.handledAt) === done), (r) => r.memoId).values()]
+  const waiting = new Set(reports.filter((r) => !r.handledAt).map((r) => r.memoId)).size
+
+  const run = async (question, action) => {
+    if (!confirm(question)) return
+    setBusy(true)
+    try {
+      await action()
+      await refresh()
+    } catch (e) {
+      alert(e.code === 'permission-denied' ? '권한이 없습니다. Firebase 콘솔에 최신 보안 규칙(firestore.rules)을 게시해야 합니다.' : `처리하지 못했습니다. (${e.message})`)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const ban = (uid, reason) => run(`${name(uid)} 님의 이용을 제한할까요?\n메모를 읽을 수는 있지만 새로 쓰거나 고칠 수 없게 됩니다. 언제든 풀 수 있습니다.`, () => banUser(uid, reason))
+  const unban = (uid) => run(`${name(uid)} 님의 이용 제한을 풀까요?`, () => unbanUser(uid))
   return (
     <>
       {data.reports.error && <Failed what="신고" error={data.reports.error} />}
       {data.banned.error && <Failed what="이용 제한" error={data.banned.error} />}
+      <Choice label="처리 상태" value={done} onChange={setDone} options={[[false, `처리할 신고 ${num(waiting)}`], [true, '처리한 신고']]} />
       <div className="cards">
-        <Card title="신고 이유"><Bars unit="건" items={countBy(reports, (r) => r.reason, (k) => REASONS[k] ?? k)} /></Card>
-        <Card title="신고를 많이 받은 회원"><Bars unit="건" items={countBy(reports, (r) => r.memoUid, name).slice(0, 10)} /></Card>
-        <Card title={`이용 제한 ${num(data.banned.error ? 0 : data.banned.length)}명`} note="제한하거나 풀려면 Firebase 콘솔에서 banned 문서를 만들거나 지웁니다.">
-          <List items={data.banned.error ? [] : data.banned} empty="제한한 회원이 없습니다." render={(b) => <li key={b.id}><b>{name(b.id)}</b><span className="sub">{b.reason ?? ''} {typeof b.at === 'number' ? dateTime(b.at) : ''}</span></li>} />
+        <Card title={done ? '처리한 신고' : '처리할 신고'} wide note="신고한 사람과 메모를 쓴 사람에게는 알림이 가지 않습니다.">
+          <List key={String(done)} items={groups} empty={done ? '처리한 신고가 없습니다.' : '처리할 신고가 없습니다.'} render={(g) => {
+            const [r] = g
+            const memo = memos.get(r.memoId)
+            return (
+              <li key={r.memoId}>
+                <b>{[...new Set(g.map((x) => REASONS[x.reason] ?? x.reason))].join(', ')}{g.length > 1 && ` · 신고 ${num(g.length)}건`}</b><span className="sub">{dateTime(r.createdAt)}</span>
+                <p>{memo?.content ?? '(지웠거나 비공개로 바뀌었거나 오래된 메모)'}</p>
+                <span className="sub">쓴 사람 {name(r.memoUid)}{banned.has(r.memoUid) && ' (이용 제한 중)'} · 신고한 사람 {g.map((x) => name(x.reporterUid)).join(', ')} · 메모 {r.memoId}</span>
+                {done ? <span className="sub">{RESULT[r.result] ?? '처리함'} · {dateTime(r.handledAt)}</span> : (
+                  <div className="acts">
+                    {memo && <button type="button" className="danger" disabled={busy} onClick={() => run('이 공개 메모를 지울까요? 되돌릴 수 없습니다.', () => handleReports(g, 'deleted'))}>메모 삭제</button>}
+                    <button type="button" disabled={busy} onClick={() => run(memo ? '문제없는 메모로 처리할까요? 메모는 그대로 남습니다.' : '이 신고를 처리한 것으로 할까요?', () => handleReports(g, 'kept'))}>{memo ? '문제없음' : '신고 닫기'}</button>
+                    {r.memoUid !== me && (banned.has(r.memoUid)
+                      ? <button type="button" disabled={busy} onClick={() => unban(r.memoUid)}>제한 풀기</button>
+                      : <button type="button" className="danger" disabled={busy} onClick={() => ban(r.memoUid, REASONS[r.reason] ?? '기타')}>쓴 사람 이용 제한</button>)}
+                  </div>
+                )}
+              </li>
+            )
+          }} />
         </Card>
-        <Card title="접수된 신고" wide>
-          <List items={reports} empty="접수된 신고가 없습니다." render={(r) => (
-            <li key={r.id}>
-              <b>{REASONS[r.reason] ?? r.reason}</b><span className="sub">{dateTime(r.createdAt)}</span>
-              <p>{memos.get(r.memoId)?.content ?? '(지웠거나 비공개로 바뀌었거나 오래된 메모)'}</p>
-              <span className="sub">쓴 사람 {name(r.memoUid)} · 신고한 사람 {name(r.reporterUid)} · 메모 {r.memoId}</span>
-            </li>
+        <Card title={`이용 제한 ${num(banned.size)}명`} note="제한하면 메모를 새로 쓰거나 고치지 못합니다. 로그인과 게임은 그대로입니다.">
+          <List items={data.banned.error ? [] : data.banned} empty="제한한 회원이 없습니다." render={(b) => (
+            <li key={b.id}><b>{name(b.id)}</b><span className="sub">{b.reason ?? ''} {typeof b.at === 'number' ? dateTime(b.at) : ''}</span><div className="acts"><button type="button" disabled={busy} onClick={() => unban(b.id)}>제한 풀기</button></div></li>
           )} />
         </Card>
+        <Card title="신고 이유"><Bars unit="건" items={countBy(reports, (r) => r.reason, (k) => REASONS[k] ?? k)} /></Card>
+        <Card title="신고를 많이 받은 회원"><Bars unit="건" items={countBy(reports, (r) => r.memoUid, name).slice(0, 10)} /></Card>
       </div>
     </>
   )

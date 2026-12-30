@@ -1,4 +1,4 @@
-// 관리자 페이지 자료 (보기 전용)
+// 관리자 페이지 자료
 // - 통합 계정: id.recordish.com (tools/id) / 메모·신고·초대: Firestore / Red Sand: redsand-log, redsand-save
 // 한 곳이 고장 나도 나머지는 보이도록 따로 받습니다. 실패한 곳은 { error } 로 돌려줍니다
 import { collection, getCount, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite'
