@@ -4,6 +4,7 @@
 
 - 게임의 집은 이제 이 저장소 recordish/recordish.github.io의 `public/redsand/`다. cityarcade21 저장소의 `mars/`는 사용자 지시로 지웠다(0.724, 옛 파일은 그 저장소 기록에 남음)
 - 작업 브랜치 이름은 그대로 `claude/amazing-hawking-o8sdb1`(이 저장소에 새로 만듦)
+- **배포는 `bash tools/deploy-game.sh redsand`**(2026-12-30 사용자 결정: 레코디시와 분리). 배포 전용 브랜치 `redsand-live`에 게임 파일만 올라가고, Worker `redsand-site`(코드 `tools/redsand/site/worker.js`)가 그 브랜치를 https://redsand.recordish.com 에 보여 준다. **main에 푸시해도 게임은 바뀌지 않는다**(아래의 예전 설명보다 이것이 맞다). 되돌릴 때는 뒤에 예전 커밋을 붙인다. 최대 6분 걸린다
 - 주소는 https://recordish.com/redsand/ (recordish.github.io/redsand/ 는 여기로 저절로 넘어감). main에 푸시하면 `.github/workflows/deploy.yml`이 레코디시 앱과 함께 빌드해 올린다. 레코디시 앱도 같이 배포되니 main에는 사용자가 시킬 때만 올린다
 - 경로 바뀜: `mars/` → `public/redsand/`, `lib/three.min.js` → `public/redsand/lib/three.min.js`, `tools/mars/` → `tools/redsand/`, `tools/redsand_save/` → `tools/redsand/save/`, `tools/redsand_site/` → `tools/redsand/site/`. 아래 글의 옛 경로는 이렇게 바꿔 읽는다
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다

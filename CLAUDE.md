@@ -43,3 +43,7 @@
 - 예전 업로드 키(SHA-1 `D7:4F:E6:EA:…:00:53`): 분실.
 - 새 업로드 키 `recordish-upload-2.keystore` (별칭 `upload`, SHA-1 `F1:95:D2:B3:C0:DC:63:97:99:1E:3F:60:FB:F4:28:26:36:C9:ED:02`): 2026-12-28 생성, Google Drive "Recordish 서명키 (삭제 금지)" 폴더에 보관. 플레이 콘솔에서 업로드 키 재설정 승인 전에는 이 키로 서명한 AAB를 올릴 수 없다.
 - Play 앱 서명 키(SHA-1 `09:6F:76:F9:…:33:13`)는 구글이 보관하며 그대로다.
+
+## 게임 배포 (사용자 결정, 2026-12-30)
+- 노르망디와 레드샌드는 레코디시와 따로 배포한다: `bash tools/deploy-game.sh normandy`, `bash tools/deploy-game.sh redsand`
+- main에 푸시하면 레코디시 사이트만 바뀌고 두 게임의 주소는 바뀌지 않는다. 배포 전에 최신 main과 작업 브랜치를 합쳐, 다른 세션이 올린 내용이 빠지지 않게 한다

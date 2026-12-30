@@ -1,7 +1,7 @@
 # Normandy D-Day 인수인계
 
 - 게임: `public/normandy/`(`index.html` 화면·글자 모양, `game.js` 게임 전부, `lib/three.min.js`는 Red Sand와 같은 파일). 버전은 `game.js`의 `VER`
-- 주소: https://normandy.recordish.com (Worker `normandy-site`, 코드 `tools/normandy/site/worker.js`가 recordish.com/normandy/ 를 비춘다). 새 파일을 쓰면 `MAP`에 적고 Worker를 다시 올린다. main에 푸시하면 레코디시 앱도 함께 배포된다
+- 주소: https://normandy.recordish.com. **배포는 `bash tools/deploy-game.sh normandy`**(2026-12-30 사용자 결정: 레코디시와 분리). 배포 전용 브랜치 `normandy-live`에 게임 파일만 올라가고, Worker `normandy-site`(코드 `tools/normandy/site/worker.js`)가 그 브랜치를 보여 준다. **main에 푸시해도 게임은 바뀌지 않는다.** 되돌릴 때는 뒤에 예전 커밋을 붙인다. 최대 6분 걸린다. 새 파일을 쓰면 `MAP`에 적고 Worker를 다시 올린다
 - 사용자 결정(2026-12-30): 소드 해변부터 시작해 영국·프랑스·독일을 넣었고, 이어서 미국을 넣고 모래언덕과 절벽이 섞인 해안으로 바꿨다. 나라마다 역할이 다르다
 - 이름은 노르망디, 주소는 normandy.recordish.com 그대로 쓴다(사용자가 가상 지명 후보를 본 뒤 정함). 역사적 사실에는 얽매이지 않고 만든다
 - 지형: x 66 아래는 모래언덕과 마을, 그 위는 절벽(높이 `HI`). 실제로는 떨어진 해변들을 한 해안으로 이은 것이라 끝 화면에 밝힌다
