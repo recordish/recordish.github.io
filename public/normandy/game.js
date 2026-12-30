@@ -1,7 +1,7 @@
-// NORMANDY D-DAY — 소드 해변 1인칭 상륙전(영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
+// NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.3', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.4', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -11,36 +11,36 @@ const store = { get: k => { try { return localStorage.getItem('normandy_' + k) }
 // ── 글 ──
 const TX = {
 ko: { go: '참전국 고르기', lang: 'English', son: '소리 켜짐', soff: '소리 꺼짐', pick: '참전국 선택', back: '뒤로',
-  intro: '1944년 6월 6일 아침, 소드 해변. 나라를 고르고 그날의 한 병사가 되어 끝까지 살아남으세요.',
+  intro: '1944년 6월 6일 아침, 노르망디 해안. 나라를 고르고 그날의 한 병사가 되어 끝까지 살아남으세요.',
   keys: 'WASD 이동 · 마우스 조준·사격 · 우클릭 정조준 · C 숙이기 · R 장전 · G 수류탄 · E 행동', tch: '왼쪽 원으로 이동, 화면을 밀어 둘러보기. 이어폰을 끼면 더 좋습니다.',
   F: '사격', A: '조준', R: '장전', C: '숙이기', G: '수류탄', hp: '체력', gren: '수류탄', squad: '분대', pause: '일시정지', resume: '계속하기', restart: '처음부터', sens: '시야 속도',
   dead: '쓰러졌습니다', again: '이어서 다시', cover: '엄폐 중', exp: '노출됨', crouchtip: '숙이면 엄폐됩니다', reload: '장전 중', empty: '장전하세요', best: '최고 기록', re: '다시 고르기',
   deadI: '기관총이 쏠 때는 장애물 뒤에서 숙이고, 멈췄을 때 달리세요. 총구를 쏘면 잠시 조용해집니다.', deadD: '모래주머니 뒤에서 숙이면 총알이 막힙니다. 쏠 때만 일어나고, 맞으면 숙여서 회복하세요.',
-  o: { 0: '상륙정이 해안에 닿을 때까지 대기', 1: '해변을 건너 방파제까지 가기', 2: '방파제 뒤에서 폭약통 챙기기', 3: '폭약통을 철조망에 설치하기', 4: '물러서기! 곧 터집니다', 5: '모래언덕의 기관총 진지 두 곳 제압하기', 6: '마을 안길로 들어가 신호탄 쏘기', 7: '바닷가 길의 전차에 지원 요청하기', 8: '전차와 함께 카지노 진지로 가기', 9: '무너진 카지노를 확보하고 신호탄 쏘기', 11: '후퇴 명령이 올 때까지 버티기', 12: '포격을 피해 마을 안쪽으로 물러나기' },
-  s: { 0: '', 1: '기관총이 멈출 때 장애물에서 장애물로 달리세요', 2: '방파제 뒤는 안전합니다', 3: '설치하는 동안 분대가 엄호합니다', 4: '7미터 넘게 떨어지세요', 5: '수류탄을 던지거나 뒷문으로 들어가세요', 6: '집 사이 가운데 길로 가세요', 7: '카지노 벽은 소총과 수류탄으로 못 뚫습니다', 8: '전차 뒤에 붙으면 총알이 막힙니다. 멀어지면 전차가 멈춥니다', 9: '남은 적을 조심하세요', 11: '모래주머니 뒤에서 숙였다가 일어나 쏘세요', 12: '멈추지 말고 뛰세요' },
-  a: { tube: '폭약통 챙기기', set: '누르고 있기: 설치', nest: '누르고 있기: 제압', flare: '누르고 있기: 신호탄', tank: '누르고 있기: 지원 요청' },
-  y: { b1: '30초 전! 장비 확인해!', b2: '문이 열리면 멈추지 말고 달려!', b3: '행운을 빈다. 해변에서 보자!', f1: '드디어 집으로 돌아간다. 준비해!', f3: '프랑스 땅이다. 우리가 먼저 간다!', ramp: '문 열렸다! 나가! 나가!', mg: '기관총이다! 장애물 뒤로!', go: '쏘는 게 멈췄다! 지금 뛰어!', sup: '기관총이 조용해졌다! 전진!', wall: '방파제다! 여기 붙어!', tube: '폭약통 확보! 철조망으로!', fuse: '터진다! 엎드려!', gap: '길이 열렸다! 모래언덕으로!', n1: '진지 하나 제압! 하나 남았다!', n2: '기관총 전부 제압! 마을로!', man: '한 명 쓰러졌다!', fgap: '영국군이 철조망을 뚫었다! 전차를 찾아!', tk1: '전차가 움직인다! 뒤에 붙어!', tk2: '카지노가 보인다! 쏴!', cas: '카지노가 무너졌다! 전진!', d1: '상륙정이다! 자리를 지켜!', d2: '철조망이 뚫렸다! 올라온다!', d3: '함포 사격이다! 마을로 물러나!' },
-  win: { GB: '해변이 열렸습니다', FR: '카지노를 되찾았습니다', DE: '해변을 잃었습니다' },
-  n: { GB: ['영국', '제3보병사단 · 07:25 상륙', '철조망을 폭파하고 해안 진지 제압'], FR: ['프랑스', '키페르 코만도 · 07:31 상륙', '전차를 불러 위스트르앙 카지노 탈환'], DE: ['독일', '제716사단 · 해안 방어', '참호에서 버티다 마을로 후퇴'] },
+  o: { 0: '상륙정이 해안에 닿을 때까지 대기', 1: '해변을 건너 방파제까지 가기', 2: '방파제 뒤에서 폭약통 챙기기', 3: '폭약통을 철조망에 설치하기', 4: '물러서기! 곧 터집니다', 5: '모래언덕의 기관총 진지 두 곳 제압하기', 6: '마을 안길로 들어가 신호탄 쏘기', 7: '바닷가 길의 전차에 지원 요청하기', 8: '전차와 함께 카지노 진지로 가기', 9: '무너진 카지노를 확보하고 신호탄 쏘기', 11: '후퇴 명령이 올 때까지 버티기', 12: '포격을 피해 마을 안쪽으로 물러나기', 21: '자갈 해변을 건너 절벽 밑까지 가기', 22: '밧줄을 타고 절벽 오르기', 23: '절벽 위 포대 확인하기', 24: '안쪽에 숨긴 대포 두 문 파괴하기', 25: '포대로 돌아와 신호탄 쏘기' },
+  s: { 0: '', 1: '기관총이 멈출 때 장애물에서 장애물로 달리세요', 2: '방파제 뒤는 안전합니다', 3: '설치하는 동안 분대가 엄호합니다', 4: '7미터 넘게 떨어지세요', 5: '수류탄을 던지거나 뒷문으로 들어가세요', 6: '집 사이 가운데 길로 가세요', 7: '카지노 벽은 소총과 수류탄으로 못 뚫습니다', 8: '전차 뒤에 붙으면 총알이 막힙니다. 멀어지면 전차가 멈춥니다', 9: '남은 적을 조심하세요', 11: '모래주머니 뒤에서 숙였다가 일어나 쏘세요', 12: '멈추지 말고 뛰세요', 21: '바위와 구덩이 뒤에 숨으며 달리세요', 22: '밧줄을 잡은 뒤 앞으로 밀면 올라갑니다', 23: '구덩이가 많습니다. 숙이면 숨을 수 있습니다', 24: '나무 울타리 사이를 찾아보세요', 25: '남은 적을 조심하세요' },
+  a: { tube: '폭약통 챙기기', set: '누르고 있기: 설치', nest: '누르고 있기: 제압', flare: '누르고 있기: 신호탄', tank: '누르고 있기: 지원 요청', rope: '밧줄 잡기', therm: '누르고 있기: 대포 파괴' },
+  y: { b1: '30초 전! 장비 확인해!', b2: '문이 열리면 멈추지 말고 달려!', b3: '행운을 빈다. 해변에서 보자!', f1: '드디어 집으로 돌아간다. 준비해!', f3: '프랑스 땅이다. 우리가 먼저 간다!', ramp: '문 열렸다! 나가! 나가!', mg: '기관총이다! 장애물 뒤로!', go: '쏘는 게 멈췄다! 지금 뛰어!', sup: '기관총이 조용해졌다! 전진!', wall: '방파제다! 여기 붙어!', tube: '폭약통 확보! 철조망으로!', fuse: '터진다! 엎드려!', gap: '길이 열렸다! 모래언덕으로!', n1: '진지 하나 제압! 하나 남았다!', n2: '기관총 전부 제압! 마을로!', man: '한 명 쓰러졌다!', fgap: '영국군이 철조망을 뚫었다! 전차를 찾아!', tk1: '전차가 움직인다! 뒤에 붙어!', tk2: '카지노가 보인다! 쏴!', cas: '카지노가 무너졌다! 전진!', u1: '저 절벽이 우리 목표다! 밧줄 준비해!', u3: '레인저가 길을 연다! 준비!', base: '절벽 밑이다! 밧줄 걸렸다, 올라가!', top: '올라왔다! 포대로!', empty: '대포가 없다! 전신주뿐이야! 안쪽을 찾아!', g1: '대포 하나 파괴! 하나 더 있다!', g2: '대포 두 문 다 부쉈다! 포대로 돌아가!', mg1: '기관총 진지 제압!', d1: '상륙정이다! 자리를 지켜!', d2: '철조망이 뚫렸다! 올라온다!', d3: '함포 사격이다! 마을로 물러나!' },
+  win: { US: '포대를 침묵시켰습니다', GB: '해변이 열렸습니다', FR: '카지노를 되찾았습니다', DE: '해변을 잃었습니다' },
+  n: { US: ['미국', '제2레인저대대 · 절벽 상륙', '밧줄로 절벽을 올라 숨긴 대포 파괴'], GB: ['영국', '제3보병사단 · 07:25 상륙', '철조망을 폭파하고 해안 진지 제압'], FR: ['프랑스', '키페르 코만도 · 07:31 상륙', '전차를 불러 위스트르앙 카지노 탈환'], DE: ['독일', '제716사단 · 해안 방어', '참호에서 버티다 마을로 후퇴'] },
   res: (t, a, n, d) => `걸린 시간 ${t} · 분대 생존 ${a}/${n} · 다시 일어선 횟수 ${d}`, resD: (t, k, d) => `걸린 시간 ${t} · 멈춰 세운 병사 ${k} · 다시 일어선 횟수 ${d}`,
-  hd: { GB: '실제 소드 해변에는 이날 약 29,000명이 상륙했고, 사상자는 약 630명으로 전해집니다. 해변은 열렸지만 그날 목표였던 캉에는 닿지 못했습니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', FR: '필리프 키페르가 이끈 프랑스인 코만도 177명은 이날 소드 해변에 내려 위스트르앙의 카지노 진지를 빼앗았습니다. 약 40명이 죽거나 다친 것으로 전해집니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', DE: '나치 독일이 점령한 해안은 이날 뚫렸고, 프랑스 해방이 시작됐습니다. 오후에 제21기갑사단이 바다까지 반격했지만 해변을 되찾지 못했습니다. 이 게임의 지형과 인물은 지어낸 것입니다.' } },
+  hd: { US: '실제 푸앵트 뒤 오크에서는 레인저 225명이 약 30미터 절벽을 밧줄로 올랐습니다. 포대에는 대포 대신 전신주가 놓여 있었고, 진짜 대포는 안쪽에서 찾아 부쉈습니다. 이틀 뒤 싸울 수 있는 사람은 약 90명이었습니다. 이 게임은 여러 해변을 한 해안으로 이어 붙였고, 지형과 분대는 지어낸 것입니다.', GB: '실제 소드 해변에는 이날 약 29,000명이 상륙했고, 사상자는 약 630명으로 전해집니다. 해변은 열렸지만 그날 목표였던 캉에는 닿지 못했습니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', FR: '필리프 키페르가 이끈 프랑스인 코만도 177명은 이날 소드 해변에 내려 위스트르앙의 카지노 진지를 빼앗았습니다. 약 40명이 죽거나 다친 것으로 전해집니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', DE: '나치 독일이 점령한 해안은 이날 뚫렸고, 프랑스 해방이 시작됐습니다. 오후에 제21기갑사단이 바다까지 반격했지만 해변을 되찾지 못했습니다. 이 게임의 지형과 인물은 지어낸 것입니다.' } },
 en: { go: 'Choose your country', lang: '한국어', son: 'Sound on', soff: 'Sound off', pick: 'Choose your country', back: 'Back',
-  intro: 'The morning of June 6, 1944, Sword Beach. Choose a country and live through the day as one soldier.',
+  intro: 'The morning of June 6, 1944, on the Normandy coast. Choose a country and live through the day as one soldier.',
   keys: 'WASD move · Mouse aim and fire · Right click sights · C crouch · R reload · G grenade · E action', tch: 'Move with the left circle, drag anywhere to look. Best with headphones.',
   F: 'Fire', A: 'Aim', R: 'Reload', C: 'Crouch', G: 'Grenade', hp: 'Health', gren: 'Grenades', squad: 'Squad', pause: 'Paused', resume: 'Resume', restart: 'Start over', sens: 'Look speed',
   dead: 'You are down', again: 'Try again from here', cover: 'In cover', exp: 'Exposed', crouchtip: 'Crouch to take cover', reload: 'Reloading', empty: 'Reload', best: 'Best time', re: 'Choose again',
   deadI: 'Crouch behind obstacles while the guns fire and run when they stop. Shooting at a muzzle keeps it quiet for a moment.', deadD: 'Crouching behind sandbags stops bullets. Stand only to fire, and duck to recover when hit.',
-  o: { 0: 'Wait until the craft reaches the shore', 1: 'Cross the beach to the seawall', 2: 'Pick up the bangalore behind the seawall', 3: 'Set the bangalore under the wire', 4: 'Get back! It is about to blow', 5: 'Silence both machine gun nests on the dunes', 6: 'Enter the village lane and fire a flare', 7: 'Ask the tank on the beach road for support', 8: 'Advance on the casino with the tank', 9: 'Secure the ruined casino and fire a flare', 11: 'Hold until the order to withdraw', 12: 'Fall back into the village through the shelling' },
-  s: { 0: '', 1: 'Run from obstacle to obstacle when the guns pause', 2: 'You are safe behind the wall', 3: 'Your squad will cover you', 4: 'Stay more than 7 metres away', 5: 'Throw a grenade, or go in by the back door', 6: 'Take the lane between the houses', 7: 'Rifles and grenades cannot break the casino walls', 8: 'Stay behind the tank for cover. It stops if you fall back', 9: 'Watch for anyone left', 11: 'Duck behind the sandbags, stand up to fire', 12: 'Keep running' },
-  a: { tube: 'Pick up bangalore', set: 'Hold: set charge', nest: 'Hold: clear nest', flare: 'Hold: fire flare', tank: 'Hold: ask for support' },
-  y: { b1: 'Thirty seconds! Check your gear!', b2: 'When the ramp drops, keep moving!', b3: 'Good luck. See you on the beach!', f1: 'We are going home. Get ready!', f3: 'That is France. We go first!', ramp: 'Ramp down! Go! Go!', mg: 'Machine gun! Get behind something!', go: 'They stopped firing! Run!', sup: 'That gun is quiet! Move up!', wall: 'Seawall! Get tight against it!', tube: 'Got the bangalore! To the wire!', fuse: 'Fire in the hole!', gap: 'We have a gap! Up the dunes!', n1: 'One nest down! One to go!', n2: 'Both guns are out! Into the village!', man: 'Man down!', fgap: 'The British cut the wire! Find that tank!', tk1: 'Tank is moving! Get behind it!', tk2: 'There is the casino! Fire!', cas: 'The casino is down! Forward!', d1: 'Landing craft! Hold your position!', d2: 'They are through the wire!', d3: 'Naval guns! Fall back to the village!' },
-  win: { GB: 'The beach is open', FR: 'The casino is taken back', DE: 'The beach is lost' },
-  n: { GB: ['United Kingdom', '3rd Infantry Division · 07:25', 'Blow the wire, silence the strongpoint'], FR: ['France', 'Kieffer commando · 07:31', 'Bring a tank to the Ouistreham casino'], DE: ['Germany', '716th Division · Coastal defence', 'Hold the trench, then fall back'] },
+  o: { 0: 'Wait until the craft reaches the shore', 1: 'Cross the beach to the seawall', 2: 'Pick up the bangalore behind the seawall', 3: 'Set the bangalore under the wire', 4: 'Get back! It is about to blow', 5: 'Silence both machine gun nests on the dunes', 6: 'Enter the village lane and fire a flare', 7: 'Ask the tank on the beach road for support', 8: 'Advance on the casino with the tank', 9: 'Secure the ruined casino and fire a flare', 11: 'Hold until the order to withdraw', 12: 'Fall back into the village through the shelling', 21: 'Cross the shingle to the foot of the cliff', 22: 'Climb the cliff by rope', 23: 'Check the gun battery on the cliff', 24: 'Destroy the two guns hidden inland', 25: 'Return to the battery and fire a flare' },
+  s: { 0: '', 1: 'Run from obstacle to obstacle when the guns pause', 2: 'You are safe behind the wall', 3: 'Your squad will cover you', 4: 'Stay more than 7 metres away', 5: 'Throw a grenade, or go in by the back door', 6: 'Take the lane between the houses', 7: 'Rifles and grenades cannot break the casino walls', 8: 'Stay behind the tank for cover. It stops if you fall back', 9: 'Watch for anyone left', 11: 'Duck behind the sandbags, stand up to fire', 12: 'Keep running', 21: 'Run between the rocks and craters', 22: 'Take the rope, then push forward to climb', 23: 'Craters are everywhere. Crouch in one to hide', 24: 'Look among the hedgerow trees', 25: 'Watch for anyone left' },
+  a: { tube: 'Pick up bangalore', set: 'Hold: set charge', nest: 'Hold: clear nest', flare: 'Hold: fire flare', tank: 'Hold: ask for support', rope: 'Take the rope', therm: 'Hold: destroy gun' },
+  y: { b1: 'Thirty seconds! Check your gear!', b2: 'When the ramp drops, keep moving!', b3: 'Good luck. See you on the beach!', f1: 'We are going home. Get ready!', f3: 'That is France. We go first!', ramp: 'Ramp down! Go! Go!', mg: 'Machine gun! Get behind something!', go: 'They stopped firing! Run!', sup: 'That gun is quiet! Move up!', wall: 'Seawall! Get tight against it!', tube: 'Got the bangalore! To the wire!', fuse: 'Fire in the hole!', gap: 'We have a gap! Up the dunes!', n1: 'One nest down! One to go!', n2: 'Both guns are out! Into the village!', man: 'Man down!', fgap: 'The British cut the wire! Find that tank!', tk1: 'Tank is moving! Get behind it!', tk2: 'There is the casino! Fire!', cas: 'The casino is down! Forward!', u1: 'That cliff is ours! Get the ropes ready!', u3: 'Rangers lead the way! Stand by!', base: 'We are at the cliff! Ropes are up, climb!', top: 'We are up! To the battery!', empty: 'No guns here! Just telephone poles! Search inland!', g1: 'One gun gone! There is another!', g2: 'Both guns destroyed! Back to the battery!', mg1: 'Machine gun nest is out!', d1: 'Landing craft! Hold your position!', d2: 'They are through the wire!', d3: 'Naval guns! Fall back to the village!' },
+  win: { US: 'The battery is silent', GB: 'The beach is open', FR: 'The casino is taken back', DE: 'The beach is lost' },
+  n: { US: ['United States', '2nd Ranger Battalion · Cliff assault', 'Climb by rope, destroy the hidden guns'], GB: ['United Kingdom', '3rd Infantry Division · 07:25', 'Blow the wire, silence the strongpoint'], FR: ['France', 'Kieffer commando · 07:31', 'Bring a tank to the Ouistreham casino'], DE: ['Germany', '716th Division · Coastal defence', 'Hold the trench, then fall back'] },
   res: (t, a, n, d) => `Time ${t} · Squad alive ${a}/${n} · Got back up ${d}`, resD: (t, k, d) => `Time ${t} · Soldiers stopped ${k} · Got back up ${d}`,
-  hd: { GB: 'About 29,000 men landed on the real Sword Beach that day, with roughly 630 casualties. The beach was opened, but Caen, the goal for the day, was not reached. The terrain and squad here are simplified and invented.', FR: 'The 177 French commandos led by Philippe Kieffer landed on Sword Beach that day and took the casino strongpoint in Ouistreham. About 40 are reported killed or wounded. The terrain and squad here are simplified and invented.', DE: 'The coast occupied by Nazi Germany was broken open that day and the liberation of France began. The 21st Panzer Division counterattacked as far as the sea that afternoon but could not retake the beaches. The terrain and people here are invented.' } } }
+  hd: { US: 'At the real Pointe du Hoc, 225 Rangers climbed cliffs of about 100 feet by rope. The battery held telephone poles instead of guns; the real guns were found and destroyed inland. Two days later about 90 men could still fight. This game joins several beaches into one coast, and its terrain and squad are invented.', GB: 'About 29,000 men landed on the real Sword Beach that day, with roughly 630 casualties. The beach was opened, but Caen, the goal for the day, was not reached. The terrain and squad here are simplified and invented.', FR: 'The 177 French commandos led by Philippe Kieffer landed on Sword Beach that day and took the casino strongpoint in Ouistreham. About 40 are reported killed or wounded. The terrain and squad here are simplified and invented.', DE: 'The coast occupied by Nazi Germany was broken open that day and the liberation of France began. The 21st Panzer Division counterattacked as far as the sea that afternoon but could not retake the beaches. The terrain and people here are invented.' } } }
 // 나라: 총(탄창·연사 간격). DE는 참호에서 버티는 다른 임무
-const NA = { GB: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, FR: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, DE: { mag: 5, cd: .95, bolt: 1, gun: 'Kar98k' } }
-let NC = NA[store.get('nation')] ? store.get('nation') : 'GB', DE = NC === 'DE', FR = NC === 'FR', NG = NA[NC]
+const NA = { US: { mag: 8, cd: .2, gun: 'M1 Garand' }, GB: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, FR: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, DE: { mag: 5, cd: .95, bolt: 1, gun: 'Kar98k' } }
+let NC = NA[store.get('nation')] ? store.get('nation') : 'GB', DE = NC === 'DE', FR = NC === 'FR', US = NC === 'US', NG = NA[NC]
 let L = store.get('lang') || (/^ko/i.test(navigator.language) ? 'ko' : 'en'), X = TX[L] || TX.en
 const TOUCH = matchMedia('(pointer:coarse)').matches || /[?&]touch/.test(location.search)
 document.body.classList.toggle('touch', TOUCH)
@@ -63,12 +63,15 @@ const size = () => { const w = innerWidth, h = innerHeight; R.setSize(w, h, fals
 addEventListener('resize', size); size()
 
 // ── 땅 ──  +z 바다(북), -x 동쪽. 물가 z=88, 방파제 0.5, 철조망 -5, 모래언덕·진지 -14, 바닷가 길 -21~-28, 집 -31~-43, 안길 -46~-56, 뒷집 -58
-const CR = [[-9, 70, 3.2], [13, 62, 3.6], [-20, 52, 3.4], [4, 44, 4], [24, 40, 3.2], [-12, 32, 3.8], [15, 24, 3.6], [-3, 17, 3.4], [-28, 20, 4], [32, 14, 3.4], [-40, 44, 4], [44, 56, 4], [-15, -9, 2.6], [13, -10, 2.8], [-9, -25, 2.2], [30, -24, 2.4], [14, -51, 2.2]]
+const CR = [[-9, 70, 3.2], [13, 62, 3.6], [-20, 52, 3.4], [4, 44, 4], [24, 40, 3.2], [-12, 32, 3.8], [15, 24, 3.6], [-3, 17, 3.4], [-28, 20, 4], [32, 14, 3.4], [-40, 44, 4], [44, 56, 4], [-15, -9, 2.6], [13, -10, 2.8], [-9, -25, 2.2], [30, -24, 2.4], [14, -51, 2.2],
+  [84, 26, 3], [97, 20, 3.2], [90, 13, 2.8], [104, 14, 2.8], [79, 15, 2.6], [86, -9, 3.4], [97, -8, 3], [79, -16, 3.6], [103, -16, 3.8], [92, -15, 2.8], [83, -26, 3.2], [105, -29, 3.6], [79, -38, 3.4], [97, -41, 3.8], [88, -46, 3], [108, -46, 3.4], [84, -55, 3.4], [100, -57, 3]]
+const HI = 13, edge = (x, z) => z + sin(x * .55) * .7 + sin(x * 1.37 + 1) * .4, capeX = x => sm(60, 73, x) // 절벽: x 73부터, 바다 쪽 끝은 z 2~6
 const n2 = (x, z) => sin(x * .31 + z * .17) * .5 + sin(x * .13 - z * .29 + 2) * .6 + sin(x * .71 + z * .63) * .18
 const H = (x, z) => {
   let h = z > 0 ? .03 * (88 - z) : 2.64 + min(1, -z / 8) * .5
   h += .95 * sm(4.5, .5, z) + 2.3 * sm(-6, -13, z) - 1.5 * sm(-18, -21, z) + 9 * sm(-120, -250, z) + n2(x, z) * (.07 + .2 * sm(-6, -10, z) * sm(-20, -17, z)) * (z > 95 ? .3 : 1)
-  for (const [a, b, r] of CR) { const d = hypot(x - a, z - b) / r; if (d < 1.7) h += -.95 * exp(-d * d * 2.4) + .34 * exp(-((d - 1.05) ** 2) * 14) }
+  if (x > 60) { const k = capeX(x); h = lerp(h, .045 * (28 - max(z, -6)) + n2(x, z) * .1 + HI * sm(6.2, 2, edge(x, z)), k) }
+  for (const [a, b, r] of CR) { if (abs(x - a) > r * 1.7) continue; const d = hypot(x - a, z - b) / r; if (d < 1.7) h += -.95 * exp(-d * d * 2.4) + .34 * exp(-((d - 1.05) ** 2) * 14) }
   return h
 }
 const cv = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); return c }
@@ -79,13 +82,14 @@ const grain = new T3.CanvasTexture(cv(256, (g, n) => {
 }))
 grain.wrapS = grain.wrapT = T3.RepeatWrapping; grain.anisotropy = 4
 const col = c => new T3.Color(c).convertSRGBToLinear()
-const PAL = { road: col('#77736a'), wet: col('#75694f'), dry: col('#b09c74'), stone: col('#8b8779'), grass: col('#5f6640'), dirt: col('#7a6a4c'), black: col('#3a342a') }
+const PAL = { rock: col('#b0a183'), road: col('#77736a'), wet: col('#75694f'), dry: col('#b09c74'), stone: col('#8b8779'), grass: col('#5f6640'), dirt: col('#7a6a4c'), black: col('#3a342a') }
 const gm = new T3.MeshStandardMaterial({ map: grain, bumpMap: grain, bumpScale: .018, vertexColors: true, roughness: .96 })
 function ground(x0, x1, z0, z1, nx, nz) {
   const p = [], c = [], uv = [], id = [], k = new T3.Color()
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = lerp(x0, x1, i / nx), z = lerp(z0, z1, j / nz), y = H(x, z), n = n2(x * 2.1, z * 1.7)
-    k.copy(PAL.wet).lerp(PAL.dry, sm(74, 46, z + n * 7)).lerp(PAL.stone, sm(9, 4, z + n) * .85).lerp(PAL.dry, sm(1, -5, z)).lerp(PAL.grass, sm(-7, -12, z + n * 2) * clamp(.42 + .4 * sin(n * 3), 0, .85)).lerp(PAL.dirt, sm(-18, -21, z) * .6).lerp(PAL.road, max(sm(-20.5, -21.5, z) * sm(-28.5, -27.5, z), sm(5, 4, abs(x)) * sm(-27, -28, z) * sm(-57, -56, z), sm(-45.5, -46.5, z) * sm(-57, -56, z)) * .9)
+    k.copy(PAL.wet).lerp(PAL.dry, sm(74, 46, z + n * 7)).lerp(PAL.stone, sm(9, 4, z + n) * .85).lerp(PAL.dry, sm(1, -5, z)).lerp(PAL.grass, sm(-7, -12, z + n * 2) * clamp(.42 + .4 * sin(n * 3), 0, .85)).lerp(PAL.dirt, sm(-18, -21, z) * .6).lerp(PAL.road, max(sm(-20.5, -21.5, z) * sm(-28.5, -27.5, z) * sm(66, 60, x), sm(5, 4, abs(x)) * sm(-27, -28, z) * sm(-57, -56, z), sm(-45.5, -46.5, z) * sm(-57, -56, z) * sm(66, 60, x)) * .9)
+    if (x > 58) { const cx = capeX(x), g = abs(H(x, z - .7) - H(x, z + .7)) + abs(H(x - .7, z) - H(x + .7, z)) * .6; if (z > 6) k.lerp(PAL.stone, cx * .8); k.lerp(PAL.rock, sm(1, 2.2, g) * (.8 + .2 * sin(y * 3.1))); if (sin(y * 2.2 + sin(x) * .6) > .75) k.lerp(PAL.black, sm(1.4, 2.6, g) * .35) }
     for (const [a, b, r] of CR) { const d = hypot(x - a, z - b) / r; if (d < 1.5) k.lerp(PAL.black, (1 - sm(.5, 1.5, d)) * .62) }
     p.push(x, y, z); c.push(k.r, k.g, k.b); uv.push(x / 5, z / 5)
   }
@@ -93,7 +97,7 @@ function ground(x0, x1, z0, z1, nx, nz) {
   const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); g.setIndex(id); g.computeVertexNormals()
   const m = new T3.Mesh(g, gm); m.receiveShadow = true; S.add(m)
 }
-ground(-64, 64, -84, 126, 128, 210); ground(-420, -64, -84, 126, 50, 105); ground(64, 420, -84, 126, 50, 105); ground(-420, 420, -300, -84, 60, 18)
+ground(-64, 64, -84, 126, 128, 210); ground(64, 124, -84, 126, 66, 230); ground(-420, -64, -84, 126, 50, 105); ground(124, 420, -84, 126, 60, 140); ground(-420, 420, -300, -84, 60, 18)
 
 // ── 덩어리 만들기: 상자·원통을 한 덩어리로 합친다 ──
 const M4 = new T3.Matrix4(), Q = new T3.Quaternion(), EU = new T3.Euler()
@@ -128,10 +132,18 @@ for (let i = 0; i < 90; i++) { const x = sr(-60, 60), z = sr(1.6, 7); if (abs(x)
 for (let i = 0; i < 6; i++) { const x = sr(-40, 40), z = sr(1.9, 3.4); W.at(x, H(x, z), z, sr(0, 3)); W.box(.8, .45, .5, '#5d5a3c', 0, .22, 0).box(.82, .06, .52, '#48462f', 0, .42, 0) }
 // 상륙정(LCVP). 앞은 -z
 const craft = (b, ramp) => { b.box(3.2, .2, 9, '#5b5f55', 0, .1, 0).box(.14, 1.75, 9, '#6a6f66', -1.6, 1, 0).box(.14, 1.75, 9, '#6a6f66', 1.6, 1, 0).box(3.3, 1.9, .16, '#646960', 0, 1, 4.5).box(3.3, .12, .3, '#4b4f48', 0, 1.95, 4.4).box(1, 1.1, .8, '#565b52', 1, 2, 3.8); for (let i = 0; i < 6; i++) b.box(.08, 1.6, .1, '#4f544b', -1.5, 1, -3.8 + i * 1.5).box(.08, 1.6, .1, '#4f544b', 1.5, 1, -3.8 + i * 1.5); if (ramp) b.box(3, .12, 2.3, '#666b62', 0, -.3, -5.5, -.35); return b }
-for (const [x, z, r] of [[-26, 100, .08], [-47, 97, -.1], [21, 98, -.06], [43, 101, .12], [-90, 100, 0], [82, 99, .1], [120, 104, 0]]) { W.at(x, -.35, z, r); craft(W, 1); COV.push([x, z, 2, 1.8]); OB.push([x, z, 3]) }
+for (const [x, z, r] of [[-26, 100, .08], [-47, 97, -.1], [21, 98, -.06], [43, 101, .12], [-90, 100, 0], [66, 103, .1], [150, 60, 0], [178, 66, -.1]]) { W.at(x, -.35, z, r); craft(W, 1); COV.push([x, z, 2, 1.8]); OB.push([x, z, 3]) }
 // 진지: 0·1은 모래언덕(바다 쪽), 2는 카지노(안길 끝, 서쪽을 봄). r은 방향
-const NEST = [[-24, -14, 0], [25, -14, 0], [-46, -51, PI / 2]].map(([x, z, r], i) => { const y = i === 2 ? H(x, z) - .1 : H(x, z + 2) - .5, k = i === 2 ? .1 : 0; W.at(x, y, z, r); W.box(5.6, 2.4, .6, '#8b897e', 0, -.5, 2).box(5.6, .5, 4.6, '#7d7b70', 0, 2, 0).box(2, 1, .7, '#8b897e', -1.8, 1.2, 2).box(2, 1, .7, '#8b897e', 1.8, 1.2, 2).box(.6, 3.4, 4.4, '#87857a', -2.6, .4, 0).box(.6, 3.4, 4.4, '#87857a', 2.6, .4, 0).box(1.7, 3, .5, '#87857a', -1.7, .4, -2.1).box(1.7, 3, .5, '#87857a', 1.7, .4, -2.1).box(2.2, .9, .3, '#1b1c1a', 0, 1.2, 1.4).box(5.8, .2, 4.8, i === 2 ? '#77756b' : '#8f8a5c', 0, 2.33, 0); for (let q = 0; q < 9; q++) W.box(.75, .24, .4, '#8d8260', -3 + q * .75, .62 + (q % 2) * .05, 2.5, 0, sr(-.2, .2)); OB.push([x, z, 3.1]); COV.push([x, z, 2.4, y + 2.2]); return { i, x, z, y, gun: V(x + sin(r) * 2.75, y + 1.15 + k, z + cos(r) * 2.75), t: 1, on: false, sup: 0, dead: false, n: 0 } })
+const NEST = [[-24, -14, 0], [25, -14, 0], [-46, -51, PI / 2], [81, -1.6, 0]].map(([x, z, r], i) => { const y = i === 2 ? H(x, z) - .1 : i === 3 ? H(x, z - 1) - .1 : H(x, z + 2) - .5, k = i === 2 ? .1 : 0; W.at(x, y, z, r); W.box(5.6, 2.4, .6, '#8b897e', 0, -.5, 2).box(5.6, .5, 4.6, '#7d7b70', 0, 2, 0).box(2, 1, .7, '#8b897e', -1.8, 1.2, 2).box(2, 1, .7, '#8b897e', 1.8, 1.2, 2).box(.6, 3.4, 4.4, '#87857a', -2.6, .4, 0).box(.6, 3.4, 4.4, '#87857a', 2.6, .4, 0).box(1.7, 3, .5, '#87857a', -1.7, .4, -2.1).box(1.7, 3, .5, '#87857a', 1.7, .4, -2.1).box(2.2, .9, .3, '#1b1c1a', 0, 1.2, 1.4).box(5.8, .2, 4.8, i === 2 ? '#77756b' : '#8f8a5c', 0, 2.33, 0); for (let q = 0; q < 9; q++) W.box(.75, .24, .4, '#8d8260', -3 + q * .75, .62 + (q % 2) * .05, 2.5, 0, sr(-.2, .2)); OB.push([x, z, 3.1]); COV.push([x, z, 2.4, y + 2.2]); return { i, x, z, y, gun: V(x + sin(r) * 2.75, y + 1.15 + k, z + cos(r) * 2.75), t: 1, on: false, sup: 0, dead: false, n: 0 } })
 const PIT = [[-11, -16], [10, -16], [-16, -24], [17, -25], [7, -48], [-19, -54], [-30, -48]].map(([x, z]) => { const y = H(x, z); W.at(x, y, z); for (let k = 0; k < 14; k++) { const a = -.4 + k % 7 * .6; W.box(.75, .25, .42, k % 2 ? '#8d8260' : '#7c7356', cos(a) * 1.3, .15 + floor(k / 7) * .24, sin(a) * 1.3, 0, -a + PI / 2) } COV.push([x, z + 1.1, .9, y + .55]); return { x, z, y } })
+const PITU = [[88, .4], [99, .6], [107, -.4], [85, -20], [101, -23], [80, -44], [107, -38], [93, -53]].map(([x, z]) => { const y = H(x, z); W.at(x, y, z); for (let k = 0; k < 14; k++) { const a = -.4 + k % 7 * .6; W.box(.75, .25, .42, k % 2 ? '#8d8260' : '#7c7356', cos(a) * 1.3, .15 + floor(k / 7) * .24, sin(a) * 1.3, 0, -a + PI / 2) } COV.push([x, z + 1.1, .9, y + .55]); return { x, z, y } })
+// 절벽: 떨어진 바위, 밧줄 셋, 빈 포대, 숨긴 대포 둘
+for (const [x, z, q] of [[86, 31, 1.3], [98, 29, 1.2], [91, 22, 1.5], [81, 21, 1.3], [103, 22, 1.4], [95, 13.5, 1.3], [85, 14, 1.2], [108, 15, 1.4]]) { const y = H(x, z); W.at(x, y + q * .4, z, sr(0, 6), sr(-.3, .3)); W.add(new T3.DodecahedronGeometry(q, 0), '#a39679').add(new T3.DodecahedronGeometry(q * .5, 0), '#93876d', q * .9, -q * .2, .5); COV.push([x, z, q * .95, y + q * 1.05]); OB.push([x, z, q * .9]) }
+for (let i = 0; i < 120; i++) { const x = sr(74, 122), z = sr(6.6, 9.4), y = H(x, z); W.at(x, y, z, sr(0, 6), sr(0, 3)); W.add(new T3.DodecahedronGeometry(z > 6.5 ? sr(.15, .5) : sr(.4, 1), 0), sr() > .5 ? '#a99b7d' : '#968a70') }
+const ROPE = [88.5, 92, 95.5]; for (const x of ROPE) { let a = V(x, H(x, 9) + .1, 8.2); for (let z = 7.6; z >= -1.4; z -= .3) { const b = V(x, H(x, z) + .35, z + .35), m = a.clone().add(b).multiplyScalar(.5), l = a.distanceTo(b), q = new T3.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); W.o.compose(m, q, V(1, 1, 1)); W.cyl(.035, .035, l * 1.03, '#c8b68c', 0, 0, 0, 0, 0, 0, 5); a = b } W.at(x, a.y, a.z); W.cyl(.03, .03, .8, '#33352f', 0, 0, 0, .9).box(.5, .05, .05, '#33352f', 0, -.2, -.3) }
+{ const x = 92, z = -32, y = H(x, z + 6) - .1; W.at(x, y, z); W.box(13, 1, 10, '#8d8b80', 0, 4.3, 0).box(13, 4, 1, '#96948a', 0, 2, -4.5).box(1.6, 4, 9, '#96948a', -5.7, 2, 0).box(1.6, 4, 9, '#96948a', 5.7, 2, 0).box(9.8, .1, 9, '#5d594e', 0, .12, 0).box(9.8, .9, .8, '#8d8b80', 0, 3.7, 4.2).cyl(.17, .2, 8.4, '#5a4632', 0, 1.5, 2, PI / 2 - .12).box(.3, 1.4, .3, '#4a3a2a', 0, .7, 1).box(1.2, .2, 1.2, '#4a3a2a', 0, .2, 1); for (let i = 0; i < 14; i++) W.box(sr(.4, 1.3), sr(.3, .7), sr(.4, 1.2), '#8a887e', sr(-8, 8), .2, sr(5, 8), sr(0, 1), sr(0, 3)); BX.push([85.5, 98.5, -37, -36, y + 5], [85.5, 87.1, -36.6, -27.5, y + 5], [96.9, 98.5, -36.6, -27.5, y + 5]) }
+const HG = [[82, -67, .5], [103, -69, -.4]].map(([x, z, q]) => { const y = H(x, z); W.at(x, y, z, q); W.cyl(.13, .2, 5.4, '#4d5348', 0, 1.7, -1.6, PI / 2 - .16, 0, 0, 10).box(1.7, 1.5, .1, '#575d50', 0, 1.4, .1).box(1, .7, 1.3, '#4d5348', 0, 1.1, .8).cyl(.75, .75, .2, '#3b3a30', -1, .75, .5, 0, 0, PI / 2, 14).cyl(.75, .75, .2, '#3b3a30', 1, .75, .5, 0, 0, PI / 2, 14).box(.18, .2, 3.4, '#454a3f', -.5, .4, 2.4, .08, .2).box(.18, .2, 3.4, '#454a3f', .5, .4, 2.4, .08, -.2); for (let i = 0; i < 9; i++) W.add(new T3.IcosahedronGeometry(sr(.6, 1.1), 0), sr() > .5 ? '#4b5633' : '#5b6339', sr(1.8, 3.4) * (i % 2 ? 1 : -1), .5, sr(-3, 3)); OB.push([x, z, 1.5]); return { x, z, y } })
+for (let i = 0; i < 26; i++) { const x = 72 + i * 1.9, z = -60.5 + sin(i) * .6; if (abs(x - 92) < 4) continue; W.at(x, H(x, z), z); W.add(new T3.IcosahedronGeometry(sr(.9, 1.4), 0), sr() > .5 ? '#4b5633' : '#5b6339', 0, .6, 0); if (i % 4 === 0) W.cyl(.09, .16, 3, '#4a4032', 0, 1.5, 0).add(new T3.IcosahedronGeometry(1.5, 0), '#525a38', 0, 3.6, 0) }
 // 방어 쪽 참호(모래주머니) 셋
 for (const x of [-5, 0, 5]) { const y = H(x, -17); W.at(x, y, -17); for (let k = 0; k < 12; k++) W.box(.8, .27, .44, k % 2 ? '#8d8260' : '#7c7356', -1.5 + k % 4 * .98 + floor(k / 4) % 2 * .1, .1 + floor(k / 4) * .26, 1.1, 0, sr(-.12, .12)); COV.push([x - .8, -15.9, .9, y + .82], [x + .8, -15.9, .9, y + .82]) }
 // 바닷가 마을: 벽돌과 나무 뼈대 집, 뾰족지붕
@@ -141,8 +153,8 @@ const house = (x, z, w, d, h, broken) => { const y = H(x, z) - .2, c = ['#c9b994
   if (broken) { for (let i = 0; i < 9; i++) W.box(sr(.6, 1.6), sr(.4, 1.8), .35, c, sr(-w / 2, w / 2) * .9, h + .4, (i % 2 ? 1 : -1) * (d / 2 - .2)); for (let i = 0; i < 12; i++) W.box(sr(.4, 1), sr(.2, .5), sr(.4, .9), i % 2 ? c : rf, sr(-w, w) * .6, .3, d / 2 + sr(.3, 1.8), sr(0, 1), sr(0, 3)); W.box(.2, .2, d, '#3a2d22', -w * .2, h + .5, 0, .2, .3) } else { W.add(roof(w + .8, w * .52, d + .7), rf, 0, h, 0); W.box(.8, w * .5, .8, '#8d5a45', w * .27, h + w * .33, -d * .22); if (tim) for (const k of [-1, 1]) for (let i = 0; i < 5; i++) W.box(.13, h * .46, .06, '#5a4431', -w / 2 + .3 + i * (w - .6) / 4, h * .76, k * (d / 2 + .02)) }
   for (const k of [-1, 1]) for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) { const u = (i - 1) * w * .31, v = f ? h * .75 : h * .28; if (!f && i === 1) { W.box(1.1, 2.2, .1, sh, u, 1.2, k * (d / 2 + .04)); continue } W.box(1, 1.3, .08, '#20262a', u, v, k * (d / 2 + .02)).box(.08, 1.3, .06, '#d8d0bb', u, v, k * (d / 2 + .06)).box(1.2, .1, .16, '#d8d0bb', u, v - .7, k * (d / 2 + .06)); for (const e of [-1, 1]) W.box(.46, 1.3, .07, sh, u + e * .76, v, k * (d / 2 + .06)) }
   BX.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h + (broken ? 0 : w * .3)]) }
-for (const e of [-1, 1]) [[12, 9.5], [27, 10.5], [42, 9], [56, 10], [72, 11], [90, 10], [110, 12]].forEach(([x, w], i) => { house(e * x, -37 + sr(-.8, .8), w, 11, sr(5.4, 6.6), (e > 0 && i === 1) || (e < 0 && i === 0)); if (!(e < 0 && i === 3)) house(e * (x - 4), -63.5, w, 9, sr(5, 6.2), e > 0 && i === 0) })
-for (const e of [-1, 1]) for (let i = 0; i < 4; i++) { const x = e * [19.6, 34.9, 49, 63][i], y = H(x, -37); W.at(x, y, -37); W.box(3.4, 1.7, .3, '#94897a', 0, .8, 4.6).box(3.6, .14, .44, '#7b7264', 0, 1.7, 4.6); BX.push([x - 2.4, x + 2.4, -32.7, -32.1, y + 1.7]) }
+for (const e of [-1, 1]) [[12, 9.5], [27, 10.5], [42, 9], [56, 10], [72, 11], [90, 10], [110, 12]].forEach(([x, w], i) => { if (e > 0 && i > 3) return; house(e * x, -37 + sr(-.8, .8), w, 11, sr(5.4, 6.6), (e > 0 && i === 1) || (e < 0 && i === 0)); if (!(e < 0 && i === 3)) house(e * (x - 4), -63.5, w, 9, sr(5, 6.2), e > 0 && i === 0) })
+for (const e of [-1, 1]) for (let i = 0; i < (e > 0 ? 3 : 4); i++) { const x = e * [19.6, 34.9, 49, 63][i], y = H(x, -37); W.at(x, y, -37); W.box(3.4, 1.7, .3, '#94897a', 0, .8, 4.6).box(3.6, .14, .44, '#7b7264', 0, 1.7, 4.6); BX.push([x - 2.4, x + 2.4, -32.7, -32.1, y + 1.7]) }
 // 카지노: 진지로 바꾼 낮은 콘크리트 건물
 { const y = H(-53, -51); W.at(-54, y, -51); W.box(9, 3.6, 13, '#a39c8b', 0, 1.5, 0).box(9.4, .4, 13.4, '#6f6b60', 0, 3.4, 0).box(3, 1.4, 5, '#8f897b', -.6, 4.2, 0); for (let i = 0; i < 4; i++) W.box(.1, .7, 1.6, '#1f2325', 4.52, 2.2, -4.8 + i * 3.2); BX.push([-58.6, -49.4, -57.6, -44.4, y + 3.6]) }
 // 교회 탑, 나무, 가로등, 언덕 풀
@@ -163,9 +175,9 @@ const TAIL = '\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n
 const uT = { value: 0 }, uF = { value: FOG }
 const sky = new T3.Mesh(new T3.SphereGeometry(1100, 32, 16), new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { t: uT, f: uF }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec3 d;uniform float t;uniform vec3 f;${NOI}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec2 p=v.xz/(y+.16);float c=fb(p*1.3+t*.006),c2=fb(p*3.1-t*.01);vec3 k=mix(vec3(.17,.205,.25),vec3(.56,.55,.52),smoothstep(.25,.72,c*.7+c2*.35));float s=max(dot(v,normalize(vec3(-.8,.12,.3))),0.);k+=vec3(.75,.42,.16)*pow(s,7.)*(.35+c*.7)*.8;k=mix(f,k,smoothstep(.0,.3,y));gl_FragColor=vec4(k,1.);${TAIL}` })); S.add(sky)
-const seaG = new T3.PlaneGeometry(900, 420, TOUCH ? 150 : 240, 140); seaG.rotateX(-PI / 2); seaG.translate(0, 0, 290)
-const sea = new T3.Mesh(seaG, new T3.ShaderMaterial({ transparent: true, uniforms: { t: uT, f: uF }, vertexShader: `varying vec3 w;varying float e;uniform float t;void main(){vec3 p=position;float a=smoothstep(84.,125.,p.z);e=sin(p.z*.16+t*1.05+sin(p.x*.05)*1.6)*.32+sin(p.x*.17+p.z*.09+t*.8)*.16;p.y+=e*(.22+a*.8)-.05;w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fragmentShader: `varying vec3 w;varying float e;uniform float t;uniform vec3 f;${NOI}void main(){float a=n(w.xz*.9+vec2(t*.5,t*.9)),b=n(w.xz*2.7-vec2(t*.7,t*.2));vec3 N=normalize(vec3(a-.5,2.1,b-.5)+vec3(0.,0.,-e*.8));vec3 v=normalize(cameraPosition-w);float r=pow(1.-max(dot(N,v),0.),4.);vec3 k=mix(vec3(.045,.07,.07),vec3(.42,.44,.43),r*.85+.08);k+=vec3(.9,.6,.32)*pow(max(dot(reflect(-v,N),normalize(vec3(-.8,.3,.3))),0.),26.)*.5;float fo=fb(w.xz*.55+vec2(0.,t*.25)),sh=1.-smoothstep(0.,16.,w.z-83.);k=mix(k,vec3(.68,.69,.66),smoothstep(.62,.8,fo+sh*.34+max(e,0.)*.3)*.85);float D=length(cameraPosition-w);k=mix(k,f,1.-exp(-D*D*.000012));gl_FragColor=vec4(k,clamp(.5+(w.z-84.)*.045,.35,1.));${TAIL}` })); S.add(sea)
+const seaG = new T3.PlaneGeometry(900, 490, TOUCH ? 150 : 240, 150); seaG.rotateX(-PI / 2); seaG.translate(0, 0, 255)
+const sea = new T3.Mesh(seaG, new T3.ShaderMaterial({ transparent: true, uniforms: { t: uT, f: uF }, vertexShader: `varying vec3 w;varying float e;uniform float t;void main(){vec3 p=position;float a=smoothstep(84.,125.,p.z+56.*smoothstep(62.,74.,p.x));e=sin(p.z*.16+t*1.05+sin(p.x*.05)*1.6)*.32+sin(p.x*.17+p.z*.09+t*.8)*.16;p.y+=e*(.22+a*.8)-.05;w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+  fragmentShader: `varying vec3 w;varying float e;uniform float t;uniform vec3 f;${NOI}void main(){float wz=w.z+56.*smoothstep(62.,74.,w.x);float a=n(w.xz*.9+vec2(t*.5,t*.9)),b=n(w.xz*2.7-vec2(t*.7,t*.2));vec3 N=normalize(vec3(a-.5,2.1,b-.5)+vec3(0.,0.,-e*.8));vec3 v=normalize(cameraPosition-w);float r=pow(1.-max(dot(N,v),0.),4.);vec3 k=mix(vec3(.045,.07,.07),vec3(.42,.44,.43),r*.85+.08);k+=vec3(.9,.6,.32)*pow(max(dot(reflect(-v,N),normalize(vec3(-.8,.3,.3))),0.),26.)*.5;float fo=fb(w.xz*.55+vec2(0.,t*.25)),sh=1.-smoothstep(0.,16.,wz-83.);k=mix(k,vec3(.68,.69,.66),smoothstep(.62,.8,fo+sh*.34+max(e,0.)*.3)*.85);float D=length(cameraPosition-w);k=mix(k,f,1.-exp(-D*D*.000012));gl_FragColor=vec4(k,clamp(.5+(wz-84.)*.045,.35,1.));${TAIL}` })); S.add(sea)
 
 // ── 연기·먼지·불꽃 ──
 const PN = 900, PP = new Float32Array(PN * 3), PC = new Float32Array(PN * 4), PZ = new Float32Array(PN), PS = []
@@ -207,7 +219,7 @@ const sfx = (() => {
 })()
 
 // ── 사람 ──
-const UN = { GB: ['#75633f', '#625334', '#4f5236', '#6d6a4c'], FR: ['#75633f', '#625334', '#2f5a3c', '#6d6a4c'], DE: ['#5c6456', '#4c5348', '#474d44', '#2a2a24'] }, GEO = {}
+const UN = { US: ['#6b6545', '#585338', '#50533a', '#77704f'], GB: ['#75633f', '#625334', '#4f5236', '#6d6a4c'], FR: ['#75633f', '#625334', '#2f5a3c', '#6d6a4c'], DE: ['#5c6456', '#4c5348', '#474d44', '#2a2a24'] }, GEO = {}
 const gear = k => GEO[k] || (GEO[k] = (() => { const [c, d, h, g] = UN[k], en = k === 'DE', s = '#b88c6c', b = new B()
   b.box(.46, .58, .27, c, 0, 1.12, 0).box(.5, .12, .31, en ? '#26261f' : '#7a7352', 0, .88, 0).box(.34, .38, .17, en ? '#6f6a50' : '#75704e', 0, 1.18, .21).box(.15, .1, .3, s, 0, 1.45, -.01).ball(.125, s, 0, 1.58, -.02)
   if (k === 'FR') b.cyl(.17, .14, .07, h, .02, 1.69, .01, 0, 0, -.16, 14).cyl(.137, .137, .035, '#1f2a20', 0, 1.65, 0, 0, 0, 0, 14)
@@ -224,7 +236,7 @@ const P = { x: 0, y: 0, z: 0, yaw: 0, pit: 0, vx: 0, vz: 0, eye: 1.65, hp: 100, 
 let G = {}, shake = 0, kick = 0, mode = 'title', hold = 0, fireHeld = false, acting = false
 const SQ = [], EN = [], NADE = [], SHELL = []
 for (let i = 0; i < 11; i++) SQ.push(Object.assign(man('GB'), { i }))
-for (const p of PIT) EN.push(Object.assign(man('DE'), p))
+for (const p of PITU) EN.push(Object.assign(man('DE'), p))
 const BOAT = new T3.Group(); craft(new B()).mesh(MT, BOAT); S.add(BOAT)
 const RAMP = new T3.Group(); new B().box(3.1, 2.2, .14, '#666b62', 0, 1.1, 0).box(2.6, .1, .06, '#50554c', 0, .5, .1).box(2.6, .1, .06, '#50554c', 0, 1.1, .1).box(2.6, .1, .06, '#50554c', 0, 1.7, .1).mesh(MT, RAMP); RAMP.position.set(0, .1, -4.5); BOAT.add(RAMP)
 const TANK = new T3.Group(); tankB(new B()).mesh(MT, TANK); S.add(TANK); const TC = [999, 999, 2.1, 9], TO = [999, 999, 2.4], TW = [[0, -30], [0, -48], [-6, -51], [-16, -51]]; COV.push(TC); OB.push(TO)
@@ -252,7 +264,7 @@ function boxHit(x, y, z, dx, dy, dz, q) { let a = 0, b = 1; for (const [o, d, l,
 function blocked(a, b, skip) {
   const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, n = 22
   for (let i = 1; i < n; i++) { const t = i / n; if (at(a.x + dx * t, a.z + dz * t) > a.y + dy * t + .05) return true }
-  if (a.z * b.z < 0) { const t = (.5 - a.z) / dz, x = a.x + dx * t; if (t > 0 && t < 1 && abs(x) > 3.6 && a.y + dy * t < at(x, .5) + 1) return true }
+  if (a.z * b.z < 0) { const t = (.5 - a.z) / dz, x = a.x + dx * t; if (t > 0 && t < 1 && abs(x) > 3.6 && x < 62 && a.y + dy * t < at(x, .5) + 1) return true }
   for (const q of BX) if (boxHit(a.x, a.y, a.z, dx, dy, dz, q) < 1) return true
   const l2 = dx * dx + dz * dz
   for (const c of COV) { if (skip && c[0] === skip.x && c[1] === skip.z) continue; const t = ((c[0] - a.x) * dx + (c[1] - a.z) * dz) / l2; if (t <= 0 || t >= 1) continue; if (hypot(a.x + dx * t - c[0], a.z + dz * t - c[1]) < c[2] && a.y + dy * t < c[3]) return true }
@@ -261,33 +273,34 @@ function blocked(a, b, skip) {
 const pv = V(0, 0, 0), chest = () => pv.set(P.x, P.y + P.eye - .22, P.z)
 
 function reset() {
-  G = { stage: 0, t: 0, bt: 0, boat: 190, said: 0, blown: false, fuse: 0, deaths: 0, downs: 0, over: false, cp: null, clock: 0 }
-  Object.assign(P, { x: .6, z: 193, yaw: 0, pit: 0, vx: 0, vz: 0, hp: 100, cr: false, aim: false, mag: NG.mag, gr: 4, rl: 0, cd: 0, hurtT: 9 })
+  const b0 = US ? 130 : 190, b1 = US ? 45 : 104, bx = US ? 92 : 0
+  G = { b0, b1, bx, climb: false, guns: [0, 0], stage: 0, t: 0, bt: 0, boat: b0, said: 0, blown: false, fuse: 0, deaths: 0, downs: 0, over: false, cp: null, clock: 0 }
+  Object.assign(P, { x: bx + .6, z: b0 + 3, yaw: 0, pit: 0, vx: 0, vz: 0, hp: 100, cr: false, aim: false, mag: NG.mag, gr: 4, rl: 0, cd: 0, hurtT: 9 })
   NEST.forEach((n, i) => Object.assign(n, { t: 3 + i * 2.2, on: false, sup: 0, dead: false, n: 0 })); SHELL.length = 0; for (const n of NADE) S.remove(n.m); NADE.length = 0
-  SQ.forEach((s, i) => Object.assign(s, { bx: [-1, 0, 1][i % 3], bz: -3.4 + floor(i / 3) * 1.5, dead: false, x: 0, z: 0, tx: 0, tz: 0, w: .25 + i * .22, run: 0, out: false, fall: 0 }))
-  SQ[10].bx = -1; SQ[9].bx = -.3; SQ[9].bz = 1.4; SQ[10].bz = 1.6
-  EN.forEach(e => { e.dead = false; e.fall = 0; e.up = random() < .5; e.t = rr(1, 3); e.sh = rr(1, 4); e.t.y; e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.set(0, PI, 0); e.g.visible = true })
+  SQ.forEach((s, i) => Object.assign(s, { bx: bx + [-1, 0, 1][i % 3], bz: -3.4 + floor(i / 3) * 1.5, dead: false, x: 0, z: 0, tx: 0, tz: 0, w: .25 + i * .22, run: 0, out: false, fall: 0 }))
+  SQ[10].bx = bx - 1; SQ[9].bx = bx - .3; SQ[9].bz = 1.4; SQ[10].bz = 1.6
+  EN.forEach((e, i) => { const q = (US ? PITU : PIT)[i]; if (!q) { e.dead = true; e.fall = 1; e.y = -90; e.g.visible = false; return } Object.assign(e, q); e.dead = false; e.fall = 0; e.up = random() < .5; e.t = rr(1, 3); e.sh = rr(1, 4); e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.set(0, PI, 0); e.g.visible = true })
   GAPW.visible = true; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]); RAMP.rotation.x = 0; P.y = at(P.x, P.z)
-  const [u, v] = gear(DE ? 'GB' : NC); NEST[2].dead = !FR; G.fire = false; G.ph = 3; G.tk = 0; if (FR) tankAt(6, -25, PI / 2); else { TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50 } FIRES.length = 6
+  const [u, v] = gear(DE ? 'GB' : NC); NEST[0].dead = NEST[1].dead = US; NEST[2].dead = !FR; NEST[3].dead = !US; if (US) TUBE.visible = false; G.fire = false; G.ph = 3; G.tk = 0; if (FR) tankAt(6, -25, PI / 2); else { TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50 } FIRES.length = 6
   SQ.forEach(s => { s.b.geometry = u; s.l.geometry = s.r.geometry = v })
   if (DE) { Object.assign(G, { stage: 11, boat: 104, left: 120, cp: { stage: 11, x: 0, z: -17 } }); Object.assign(P, { x: 0, z: -17, yaw: PI, pit: -.03 }); P.y = at(0, -17); RAMP.rotation.x = -1.78; TUBE.visible = false; SQ.forEach(spawn) }
   hud()
 }
 const spawn = s => { s.x = s.tx = rr(-32, 32); s.z = rr(90, 98); s.tz = rr(76, 86); s.dead = false; s.fall = s.w = 0; s.out = true; s.g.rotation.set(0, 0, 0) }
 const say = (k, d = 2.8) => { const e = $('#say'); e.textContent = X.y[k] || k; e.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { e.style.opacity = 0 }, d * 1000) }
-const stage = n => { G.stage = n; if (n === 1 || n === 2 || n >= 5 && n < 10) G.cp = { stage: n, x: P.x, z: n === 1 ? 97 : P.z }; hud() }
+const stage = n => { G.stage = n; if (n === 1 || n === 2 || n >= 5 && n < 10 || n > 20) G.cp = { stage: n, x: P.x, z: n === 1 || n === 21 ? G.b1 - 7 : P.z }; hud() }
 const alive = () => SQ.filter(s => !s.dead).length
 let hs = ''; const DN = () => NEST.filter(n => n.i < 2 && n.dead).length, ceilL = () => G.stage === 11 ? Math.ceil(G.left) : 0
 function hud() {
-  const k = [NC, ceilL(), G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), L, DN()].join(); if (k === hs) return; hs = k
-  const o = $('#obj'); o.textContent = DE ? X.o[G.stage] + (G.stage === 11 ? ` (${mmss(ceilL())})` : '') : X.o[G.stage] + (G.stage === 5 ? ` (${DN()}/2)` : ''); const s = document.createElement('small'); s.textContent = X.s[G.stage]; o.append(s)
+  const k = [NC, G.guns.join(), ceilL(), G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), L, DN()].join(); if (k === hs) return; hs = k
+  const o = $('#obj'); o.textContent = DE ? X.o[G.stage] + (G.stage === 11 ? ` (${mmss(ceilL())})` : '') : X.o[G.stage] + (G.stage === 5 ? ` (${DN()}/2)` : G.stage === 24 ? ` (${G.guns[0] + G.guns[1]}/2)` : ''); const s = document.createElement('small'); s.textContent = X.s[G.stage]; o.append(s)
   const a = $('#ammo'); a.textContent = P.rl > 0 ? '…' : P.mag; const m = document.createElement('small'); m.textContent = `${P.rl > 0 ? X.reload : P.mag ? NG.gun : X.empty} · ${X.gren} ${P.gr}`; a.append(m)
   $('#life span').textContent = X.hp + (DE ? '' : ` · ${X.squad} ${alive()}/${SQ.length}`)
 }
 // ── 쏘기·던지기 ──
 const dir = V(0, 0, 0), eye = V(0, 0, 0), tv = V(0, 0, 0)
 function fire() {
-  if (P.cd > 0 || P.rl > 0 || G.stage < 1) return
+  if (P.cd > 0 || P.rl > 0 || G.stage < 1 || G.climb) return
   if (!P.mag) { sfx.click(); P.cd = .3; reload(); return }
   P.mag--; P.cd = NG.cd; sfx.shot(); if (NG.bolt) sfx.bolt(); else if (!P.mag) sfx.ping()
   const sp = P.aim ? .002 : .016 + hypot(P.vx, P.vz) * .003; C.getWorldDirection(dir); dir.x += rr(-sp, sp); dir.y += rr(-sp, sp); dir.z += rr(-sp, sp); dir.normalize(); C.getWorldPosition(eye)
@@ -298,7 +311,7 @@ function fire() {
   const near = (x, y, z, r) => { tv.set(x - eye.x, y - eye.y, z - eye.z); const d = tv.dot(dir); return d > 0 && d < best + 1 && tv.addScaledVector(dir, -d).length() < r ? d : 0 }
   if (DE) for (const q of SQ) if (!q.dead) { const h = q.g.position.y, k = q.run ? 0 : -.42, d = near(q.x, h + 1.15 + k, q.z, .42) || near(q.x, h + 1.6 + k, q.z, .3); if (d && d < best) { best = d; hit = q } }
   if (!DE) for (const e of EN) if (!e.dead) { const h = e.g.position.y, d = near(e.x, h + 1.25, e.z, .36) || near(e.x, h + 1.6, e.z, .26); if (d && d < best && h + 1.5 > e.y + .5) { best = d; hit = e } }
-  if (!DE) for (const n of NEST) if (!n.dead && (n.i < 2 || FR)) { const d = near(n.gun.x, n.gun.y, n.gun.z, 1); if (d && d < best) { best = d; hit = n } }
+  if (!DE) for (const n of NEST) if (!n.dead && (n.i !== 2 || FR)) { const d = near(n.gun.x, n.gun.y, n.gun.z, 1); if (d && d < best) { best = d; hit = n } }
   tv.copy(eye).addScaledVector(dir, best)
   if (best < 255) for (let i = 0; i < 4; i++) puff(tv.x, tv.y, tv.z, rr(-.6, .6), rr(.8, 2.4), rr(-.6, .6), rr(.3, .7), .1, .6, tv.y < .1 && tv.z > 86 ? WAT : SAND, .7, 5)
   if (hit && DE) hit.w = 0; if (hit && hit.gun) { if (hit.sup <= 0 && G.stage < 5) say('sup', 1.8); hit.sup = max(hit.sup, 4.5); hit.on = false; mark() } else if (hit) { hit.dead = true; G.downs++; mark() }
@@ -306,13 +319,13 @@ function fire() {
 const mark = () => { $('#x').style.filter = 'invert(1) sepia(1) saturate(9) hue-rotate(-40deg)'; setTimeout(() => { $('#x').style.filter = '' }, 130) }
 const reload = () => { if (P.rl > 0 || P.mag === NG.mag || G.stage < 1) return; P.rl = 1.7; P.aim = false; sfx.clip(); btns() }
 function toss() {
-  if (P.gr < 1 || P.cd > 0 || G.stage < 1) return; P.gr--; P.cd = .6; C.getWorldDirection(dir); C.getWorldPosition(eye)
+  if (P.gr < 1 || P.cd > 0 || G.stage < 1 || G.climb) return; P.gr--; P.cd = .6; C.getWorldDirection(dir); C.getWorldPosition(eye)
   const m = new T3.Mesh(nadeG, MT); m.castShadow = true; S.add(m); NADE.push({ m, p: eye.clone().addScaledVector(dir, .5), v: dir.clone().multiplyScalar(15).add(V(P.vx * .5, 4.2, P.vz * .5)), t: 2.3 }); sfx.clip()
 }
-function killNest(n) { if (n.dead || n.i === 2) return; n.dead = true; n.on = false; boom(n.x, n.z + 1, 1.2, n.y + 1); FIRES[6 + n.i] = [n.x, n.z, 1.6, n.y + 2]; const k = DN(); say(k > 1 ? 'n2' : 'n1'); if (k > 1 && G.stage === 5) stage(6); else hud() }
+function killNest(n) { if (n.dead || n.i === 2) return; if (n.i === 3) { n.dead = true; n.on = false; boom(n.x, n.z, 1.2, n.y + 1); FIRES[7] = [n.x, n.z, 1.6, n.y + 2]; say('mg1'); return } n.dead = true; n.on = false; boom(n.x, n.z + 1, 1.2, n.y + 1); FIRES[6 + n.i] = [n.x, n.z, 1.6, n.y + 2]; const k = DN(); say(k > 1 ? 'n2' : 'n1'); if (k > 1 && G.stage === 5) stage(6); else hud() }
 function hurt(d) { if (mode !== 'play' || G.god) return; P.hp -= d; P.hurtT = 0; sfx.hurt(); shake = max(shake, .5); if (navigator.vibrate) navigator.vibrate(40); if (P.hp <= 0) die() }
 function die() { G.deaths++; mode = 'dead'; release(); show('#mD') }
-function revive() { const c = G.cp || { stage: 1, x: 0, z: 97 }; Object.assign(P, { x: c.x, z: c.z, hp: 100, vx: 0, vz: 0, mag: NG.mag, gr: max(P.gr, 2), rl: 0, cr: c.stage > 1, hurtT: 9, pit: 0, yaw: DE && c.stage === 11 ? PI : 0 }); if (G.stage < 5 && G.stage > c.stage) { G.stage = c.stage; G.fuse = 0; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]) } NEST.forEach((n, i) => { n.on = false; n.t = .3 }); G.fire = false; G.ph = 3; play() }
+function revive() { G.climb = false; const c = G.cp || { stage: 1, x: 0, z: 97 }; Object.assign(P, { x: c.x, z: c.z, hp: 100, vx: 0, vz: 0, mag: NG.mag, gr: max(P.gr, 2), rl: 0, cr: c.stage > 1, hurtT: 9, pit: 0, yaw: DE && c.stage === 11 ? PI : 0 }); if (G.stage < 5 && G.stage > c.stage) { G.stage = c.stage; G.fuse = 0; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]) } NEST.forEach((n, i) => { n.on = false; n.t = .3 }); G.fire = false; G.ph = 3; play() }
 
 // ── 화면 넘기기 ──
 const show = id => { document.querySelectorAll('.m').forEach(m => m.classList.toggle('on', '#' + m.id === id)); document.body.classList.toggle('play', !id); if (id) release() }
@@ -320,7 +333,7 @@ const release = () => { if (document.pointerLockElement) document.exitPointerLoc
 const lock = () => { if (!TOUCH && document.body.requestPointerLock) { const p = document.body.requestPointerLock(); if (p && p.catch) p.catch(() => {}) } }
 const play = () => { mode = 'play'; show(null); lock(); btns(); hs = ''; hud() }
 const pause = () => { if (mode === 'play') { mode = 'pause'; show('#mP') } }
-const begin = () => { sfx.init(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(FR ? 'f1' : 'b1', 4) }, 600) }
+const begin = () => { sfx.init(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(US ? 'u1' : FR ? 'f1' : 'b1', 4) }, 600) }
 const mmss = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`
 function win() { mode = 'end'; const bk = 'best_' + NC, b = min(+store.get(bk) || 1e9, G.clock); store.set(bk, b); $('#eT').textContent = X.win[NC]; $('#eH').textContent = X.hd[NC]; $('#eI').textContent = DE ? X.resD(mmss(G.clock), G.downs, G.deaths) : X.res(mmss(G.clock), alive(), SQ.length, G.deaths) + ` · ${X.best} ${mmss(b)}`; setTimeout(() => show('#mE'), 3200); document.body.classList.remove('play'); release() }
 function paint() {
@@ -351,7 +364,7 @@ const up = e => { if (e.pointerId === jid) { jid = null; jx = jy = 0; $('#joy b'
 TE.addEventListener('pointermove', mv); TE.addEventListener('pointerup', up); TE.addEventListener('pointercancel', up)
 const press = (id, a, b) => { const e = $(id); let q = null, x = 0, y = 0; e.addEventListener('pointerdown', v => { v.preventDefault(); e.setPointerCapture(v.pointerId); q = v.pointerId; x = v.clientX; y = v.clientY; a() }); e.addEventListener('pointermove', v => { if (v.pointerId === q && TOUCH) { look(v.clientX - x, v.clientY - y, .0052); x = v.clientX; y = v.clientY } }); const z = () => { q = null; if (b) b() }; e.addEventListener('pointerup', z); e.addEventListener('pointercancel', z) }
 press('#bF', () => { fireHeld = true }, () => { fireHeld = false }); press('#bA', () => tog('aim')); press('#bC', () => tog('cr')); press('#bR', reload); press('#bG', toss); press('#act', () => { acting = true }, () => { acting = false })
-const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; NG = NA[k]; store.set('nation', k); setGun(); paint() }
+const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; US = k === 'US'; NG = NA[k]; store.set('nation', k); setGun(); paint() }
 const toPick = () => { mode = 'title'; show('#mN') }
 $('#go').onclick = toPick; $('#eG').onclick = toPick; $('#nB').onclick = () => show('#mT'); for (const k in NA) $('#n' + k).onclick = () => { nation(k); begin() }
  $('#pR').onclick = begin; $('#pG').onclick = () => { sfx.init(); play() }; $('#dG').onclick = revive; $('#pau').onclick = pause
@@ -361,15 +374,18 @@ $('#lg').onclick = () => { L = L === 'ko' ? 'en' : 'ko'; store.set('lang', L); p
 function move(dt) {
   let x = jx, y = jy; if (K.has('KeyW') || K.has('ArrowUp')) y -= 1; if (K.has('KeyS') || K.has('ArrowDown')) y += 1; if (K.has('KeyA') || K.has('ArrowLeft')) x -= 1; if (K.has('KeyD') || K.has('ArrowRight')) x += 1
   const l = hypot(x, y); if (l > 1) { x /= l; y /= l }
+  if (G.climb) { // 밧줄: 앞으로 밀면 올라가고 뒤로 밀면 내려간다
+    const lo = at(P.x, 7.4), hi = at(P.x, .4); G.cy = clamp(G.cy - y * 2.1 * dt, 0, hi - lo); P.y = lo + G.cy; let a = .4, b = 7.4; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (at(P.x, m) > P.y) a = m; else b = m } P.z = lerp(P.z, b + .75, .3); P.vx = P.vz = 0; P.eye = lerp(P.eye, 1.5, .1); G.cs = (G.cs || 0) + abs(y) * dt; if (G.cs > .45) { G.cs = 0; sfx.step(0); puff(P.x + rr(-.4, .4), P.y + rr(0, 1.6), P.z - .6, 0, -.5, .3, .7, .05, .25, SAND, .6, 3) }
+    if (G.cy >= hi - lo - .05) { G.climb = false; P.z = .3; P.y = at(P.x, .3); stage(23); say('top') } return }
   const g = at(P.x, P.z), wet = g < -.05 && G.stage > 0, sp = (P.cr ? 2.3 : P.aim ? 2.2 : 5.1) * (wet ? .72 : 1) * (P.z < -6 && P.z > -13 ? .86 : 1) * (G.stage ? 1 : .4), c = cos(P.yaw), s = sin(P.yaw), a = 1 - exp(-dt * 11)
   P.vx += ((x * c + y * s) * sp - P.vx) * a; P.vz += ((-x * s + y * c) * sp - P.vz) * a
   let nx = P.x + P.vx * dt, nz = P.z + P.vz * dt, floorY = null
-  const bz = G.boat, inB = abs(P.x) < 1.55 && P.z < bz + 4.6 && P.z > bz - 4.6
-  if (inB) { nx = clamp(nx, -1.25, 1.25); nz = min(nz, bz + 4.1); if (!G.stage) nz = max(nz, bz + 2.2); floorY = BOAT.position.y + .2 } else if (abs(nx) < 1.95 && nz > bz - 4.4 && nz < bz + 5) { nx = P.x; nz = P.z }
+  const bz = G.boat, inB = abs(P.x - G.bx) < 1.55 && P.z < bz + 4.6 && P.z > bz - 4.6
+  if (inB) { nx = clamp(nx, G.bx - 1.25, G.bx + 1.25); nz = min(nz, bz + 4.1); if (!G.stage) nz = max(nz, bz + 2.2); floorY = BOAT.position.y + .2 } else if (abs(nx - G.bx) < 1.95 && nz > bz - 4.4 && nz < bz + 5) { nx = P.x; nz = P.z }
   if (!inB) for (const o of OB) { const d = hypot(nx - o[0], nz - o[1]), r = o[2] + .3; if (d < r && d > .001) { nx = o[0] + (nx - o[0]) / d * r; nz = o[1] + (nz - o[1]) / d * r } }
-  if (abs(nx) > 3.3 && (P.z - .5) * (nz - .5) <= 0 || abs(nx) > 3.3 && abs(nz - .5) < .6) { if (abs(P.x) <= 3.3) nx = P.x; else nz = .5 + (P.z > .5 ? .61 : -.61) } // 방파제
-  if (!(G.blown && abs(nx) < 3.4) && abs(nz + 5) < 1) { if (abs(P.z + 5) >= 1) nz = P.z > -5 ? -4 : -6; else nx = clamp(nx, -3.3, 3.3) } // 철조망
-  if (G.stage) nz = min(nz, max(103, P.z)); P.x = clamp(nx, -58, 58); P.z = clamp(nz, -57, DE ? -12 : 1e3)
+  if (!US && (abs(nx) > 3.3 && (P.z - .5) * (nz - .5) <= 0 || abs(nx) > 3.3 && abs(nz - .5) < .6)) { if (abs(P.x) <= 3.3) nx = P.x; else nz = .5 + (P.z > .5 ? .61 : -.61) } // 방파제
+  if (!US && !(G.blown && abs(nx) < 3.4) && abs(nz + 5) < 1) { if (abs(P.z + 5) >= 1) nz = P.z > -5 ? -4 : -6; else nx = clamp(nx, -3.3, 3.3) } // 철조망
+  if (G.stage) nz = min(nz, max(G.b1 - 1, P.z)); if (US && G.stage) nz = G.stage > 22 ? min(nz, .6) : max(nz, 7.4); P.x = clamp(nx, US ? 75 : -58, US ? 113 : 58); P.z = clamp(nz, US ? -77 : -57, DE ? -12 : 1e3)
   for (const q of BX) { const m = .35, a = P.x - q[0] + m, b = q[1] + m - P.x, c = P.z - q[2] + m, d = q[3] + m - P.z; if (a > 0 && b > 0 && c > 0 && d > 0) { const k = min(a, b, c, d); if (k === a) P.x -= a; else if (k === b) P.x += b; else if (k === c) P.z -= c; else P.z += d } }
   const gy = at(P.x, P.z), ty = floorY === null ? max(gy, -.9) : max(floorY, gy); P.y = lerp(P.y, ty, 1 - exp(-dt * (G.stage ? 14 : 40)))
   P.eye = lerp(P.eye, P.cr ? .95 : 1.65, 1 - exp(-dt * 10))
@@ -379,15 +395,15 @@ function move(dt) {
 // ── 기관총 ──
 function guns(dt) {
   if (G.stage < 1) return
-  const pc = chest(); G.ph -= dt; if (G.ph <= 0) { G.fire = !G.fire; G.ph = rr(3, 3.8); if (!G.fire && G.stage === 1) say('go', 1.6) }
+  const pc = chest(); G.ph -= dt; if (G.ph <= 0) { G.fire = !G.fire; G.ph = rr(3, 3.8); if (!G.fire && (G.stage === 1 || G.stage === 21)) say('go', 1.6) }
   NEST.forEach((n, i) => {
     mgF[i].visible = false; if (n.dead) return; if (n.sup > 0) { n.sup -= dt; n.on = false; n.t = max(n.t, .5); return }
-    if (n.on !== G.fire && (n.t -= dt) <= 0) { n.on = G.fire; n.t = rr(.05, .4); n.n = 0; if (n.on) { const q = SQ.filter(s => !s.dead && s.out && (n.i < 2 ? s.z > -11 && !(s.z < 5 && s.z > .5) : s.z < -44)), ps = !DE && (n.i < 2 ? P.z > -12 && (P.z > 5.5 || P.z < .4 || G.stage > 4) : P.z < -44), w = random() < .6 || !q.length && !DE; n.aimP = ps && w; n.who = q.length ? q[floor(random() * q.length)] : null; n.warm = .45; if (n.aimP && !G.mg) { G.mg = 1; say('mg') } } }
+    if (n.on !== G.fire && (n.t -= dt) <= 0) { n.on = G.fire; n.t = rr(.05, .4); n.n = 0; if (n.on) { const q = SQ.filter(s => !s.dead && s.out && (n.i < 2 ? s.z > -11 && !(s.z < 5 && s.z > .5) : n.i === 3 ? s.z > 10 : s.z < -44)), ps = !DE && (n.i < 2 ? P.z > -12 && (P.z > 5.5 || P.z < .4 || G.stage > 4) : n.i === 3 ? P.z > 10 : P.z < -44), w = random() < .6 || !q.length && !DE; n.aimP = ps && w; n.who = q.length ? q[floor(random() * q.length)] : null; n.warm = .45; if (n.aimP && !G.mg) { G.mg = 1; say('mg') } } }
     if (!n.on) return; n.warm -= dt; n.n -= dt; if (n.n > 0) return; n.n = .115; sfx.mg(n.gun); mgF[i].visible = true; mgF[i].quaternion.copy(C.quaternion); mgF[i].scale.setScalar(rr(3, 6))
-    const s = n.who, tgt = n.aimP ? pc : s && !s.dead ? tv.set(s.x, at(s.x, s.z) + (s.run ? 1.1 : .5), s.z) : tv.set(rr(-30, 30), 0, rr(20, 80)), d = n.gun.distanceTo(tgt), sp = n.warm > 0 ? 3.4 : 1.3, end = V(tgt.x + rr(-sp, sp), 0, tgt.z + rr(-sp, sp))
+    const s = n.who, tgt = n.aimP ? pc : s && !s.dead ? tv.set(s.x, at(s.x, s.z) + (s.run ? 1.1 : .5), s.z) : tv.set(G.bx + rr(-20, 20), 0, US ? rr(12, 40) : rr(20, 80)), d = n.gun.distanceTo(tgt), sp = n.warm > 0 ? 3.4 : 1.3, end = V(tgt.x + rr(-sp, sp), 0, tgt.z + rr(-sp, sp))
     const shut = blocked(n.gun, tgt, n)
     if (n.aimP) {
-      if (!shut && n.warm <= 0) { const v = hypot(P.vx, P.vz), p = .2 * (v > 3 ? .62 : 1) * (P.cr ? .75 : 1) * clamp(55 / d, .5, 1.3); if (random() < p) { hurt(13); end.copy(pc) } else if (random() < .4) sfx.whiz() } else if (shut && random() < .22 && P.z > 6) { sfx.clang(); for (let k = 0; k < 3; k++) puff(P.x + rr(-.5, .5), P.y + rr(.7, 1.3), P.z - 1, rr(-2, 2), rr(0, 2), rr(0, 2), .18, .05, .05, FIRE, 1, 5) }
+      if (!shut && n.warm <= 0) { const v = hypot(P.vx, P.vz), p = (US ? .3 : .2) * (v > 3 ? .62 : 1) * (P.cr ? .75 : 1) * clamp(55 / d, .5, 1.3); if (random() < p) { hurt(13); end.copy(pc) } else if (random() < .4) sfx.whiz() } else if (shut && random() < .22 && P.z > 6) { sfx.clang(); for (let k = 0; k < 3; k++) puff(P.x + rr(-.5, .5), P.y + rr(.7, 1.3), P.z - 1, rr(-2, 2), rr(0, 2), rr(0, 2), .18, .05, .05, FIRE, 1, 5) }
     } else if (s && !s.dead && !shut && n.warm <= 0 && s.run && random() < .032 && (DE || alive() > 4)) { s.dead = true; hud(); if (!DE && random() < .6) say('man', 1.6) }
     if (end.y === 0) { end.y = max(at(end.x, end.z), 0); dust(end.x, end.z, 3) } if (random() < .6) tracer(n.gun, end)
   })
@@ -398,17 +414,18 @@ function squad(dt) {
   for (const s of SQ) {
     if (s.dead) { s.fall = min(1, s.fall + dt * 2.2); s.g.rotation.x = -s.fall * 1.5; s.g.position.y = max(at(s.x, s.z), -.35) + .16 * s.fall; if (DE && G.stage === 11 && (s.w += dt) > 4) spawn(s); continue }
     if (!s.out) {
-      s.x = s.bx; const z = G.boat + s.bz; if (G.stage > 0) { s.w -= dt; if (s.w < 0) { s.out = true; s.z = z; s.tx = s.bx * 3 + rr(-9, 9); s.tz = rr(76, 84); s.w = 0 } }
-      if (!s.out) { s.g.position.set(s.bx, BOAT.position.y + .2, z); s.g.rotation.set(0, sin(s.i * 3) * .2, 0); pose(s, 0, G.stage === 0 && G.boat < 150 && random() < .98, dt); continue }
+      s.x = s.bx; const z = G.boat + s.bz; if (G.stage > 0) { s.w -= dt; if (s.w < 0) { s.out = true; s.z = z; s.tx = G.bx + (s.bx - G.bx) * 3 + rr(-9, 9); s.tz = US ? rr(24, 31) : rr(76, 84); s.w = 0 } }
+      if (!s.out) { s.g.position.set(s.bx, BOAT.position.y + .2, z); s.g.rotation.set(0, sin(s.i * 3) * .2, 0); pose(s, 0, G.stage === 0 && G.bt > 7 && random() < .98, dt); continue }
     }
     const dx = s.tx - s.x, dz = s.tz - s.z, d = hypot(dx, dz)
-    if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; s.g.rotation.y = Math.atan2(-vx, -vz); if (wet && random() < .15) dust(s.x, s.z, 1)
+    if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : US && s.z < 6.6 && s.z > 1 ? .75 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; s.g.rotation.y = Math.atan2(-vx, -vz); if (wet && random() < .15) dust(s.x, s.z, 1)
       for (const o of OB) { const q = hypot(s.x - o[0], s.z - o[1]); if (q < o[2] + .2 && q > .01 && s.z < G.boat - 5) { s.x += (s.x - o[0]) / q * .1; s.z += (s.z - o[1]) / q * .1 } } } else {
       if (DE && random() < dt * .3 && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), c = chest().clone(), d = a.distanceTo(c), h = !blocked(a, c) && random() < clamp(9 / d, .1, .5); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (h) { hurt(12); if (mode !== 'play') return } else if (random() < .5) sfx.whiz() }
       if (s.run) { s.run = 0; s.w = rr(1.2, 5) } s.w -= dt * (quiet ? 2.6 : .5); s.g.rotation.y = lerp(s.g.rotation.y, 0, .1)
-      if (random() < dt * .28 && s.z < 60) { const e = EN.find(q => !q.dead && q.up && random() < .4); tv.set(s.x, at(s.x, s.z) + 1, s.z); sfx.far(tv, .8); if (e) tracer(tv, V(e.x + rr(-1, 1), e.y + 1, e.z)) ; if (random() < .12) { const n = NEST[floor(random() * 2)]; if (!n.dead && s.z < 45) { n.sup = max(n.sup, 1.4); n.on = false } } }
+      if (random() < dt * .28 && s.z < 60) { const e = EN.find(q => !q.dead && q.up && random() < .4); tv.set(s.x, at(s.x, s.z) + 1, s.z); sfx.far(tv, .8); if (e) tracer(tv, V(e.x + rr(-1, 1), e.y + 1, e.z)) ; if (random() < .12) { const n = NEST[US ? 3 : floor(random() * 2)]; if (!n.dead && s.z < 45) { n.sup = max(n.sup, 1.4); n.on = false } } }
       if (s.w <= 0) {
-        if (s.z > 6) { const z = s.z - rr(8, 15); if (z < 7) { s.tz = rr(1.9, 3.6); s.tx = clamp(s.x + rr(-4, 4), -30, 30); if (abs(s.tx) < 4) s.tx = 4 + rr(0, 3) } else { let b = null, bd = 9; for (const c of COV) { const q = hypot(c[0] - s.x, (c[1] - z) * .8); if (q < bd && c[1] < s.z - 3 && !SQ.some(o => o !== s && !o.dead && hypot(o.tx - c[0], o.tz - c[1] - 1.2) < 1)) { bd = q; b = c } } s.tx = b ? b[0] + rr(-.3, .3) : s.x + rr(-5, 5); s.tz = b ? b[1] + (b[2] > 1.5 ? b[2] + 1.6 : b[2] + .5) : z } }
+        if (US && s.z < 11) { const T = G.stage; if (T < 23) { s.w = 1.5; if (s.z > 8.4) { s.tz = rr(7.4, 8.2); s.tx = clamp(s.x, 82, 104) } } else if (s.z > 7) { const x = ROPE[s.i % 3]; if (abs(s.x - x) > .5) { s.tx = x; s.tz = 7.4 } else { s.tx = x; s.tz = -2.5 } s.w = rr(0, 1.5) } else { const lim = T === 24 ? -54 : -19; if (s.z > lim) { const e = s.x < 92 ? 80 : 104; s.tz = max(lim - rr(0, 3), s.z - rr(6, 11)); s.tx = e + rr(-3, 3) } else s.w = 2 } }
+        else if (s.z > 6) { const z = s.z - rr(8, 15); if (US && z < 11) { s.tz = rr(7.5, 9); s.tx = clamp(s.x + rr(-3, 3), 82, 104) } else if (z < 7) { s.tz = rr(1.9, 3.6); s.tx = clamp(s.x + rr(-4, 4), -30, 30); if (abs(s.tx) < 4) s.tx = 4 + rr(0, 3) } else { let b = null, bd = 9; for (const c of COV) { const q = hypot(c[0] - s.x, (c[1] - z) * .8); if (q < bd && c[1] < s.z - 3 && !SQ.some(o => o !== s && !o.dead && hypot(o.tx - c[0], o.tz - c[1] - 1.2) < 1)) { bd = q; b = c } } s.tx = b ? b[0] + rr(-.3, .3) : s.x + rr(-5, 5); s.tz = b ? b[1] + (b[2] > 1.5 ? b[2] + 1.6 : b[2] + .5) : z } }
         else if (G.blown && G.stage >= 5) { if (s.z > .5) { if (abs(s.x) > 2.5) { s.tx = rr(-2, 2); s.tz = 2.4 } else { s.tx = rr(-2, 2); s.tz = -7 } s.w = 0 } else if (DE) { if (s.z > -8) { s.tz = rr(-8, -10); s.tx = clamp(s.x + rr(-9, 9), -15, 15) } else s.w = 2 } else if (G.stage === 5) { s.tz = rr(-8, -12); s.tx = clamp(s.x + rr(-9, 9), -16, 16) } else if (s.z > -20) { s.tx = rr(-4, 4); s.tz = rr(-22, -27) } else if (G.stage === 7) s.w = 2; else if (s.z > -44) { s.tx = rr(-3, 3); s.tz = -49 } else { const e = FR ? TC[0] + 7 : 0; s.tx = clamp(e + rr(-4, 8), -38, 12); s.tz = rr(-47.5, -54.5) } }
         else s.w = 1
       }
@@ -422,22 +439,29 @@ function rifles(dt) {
   for (const e of EN) {
     if (e.dead) { e.fall = min(1, e.fall + dt * 3); e.g.position.y = e.y - .1 - e.fall * .9; e.g.rotation.x = e.fall * 1.2; if (e.fall >= 1) e.g.visible = false; continue }
     e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2.6, 4.2) : rr(1.2, 2.6); e.sh = rr(.9, 1.6) } e.g.position.y = lerp(e.g.position.y, e.y - (e.up ? .1 : 1.25), .15)
-    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z))
-    if (!e.up) continue; e.sh -= dt; if (e.sh > 0) continue; e.sh = rr(1.5, 2.4); const a = tv.set(e.x, e.y + 1.25, e.z).clone(); sfx.far(a)
-    if (on) { const s = blocked(a, pc), v = hypot(P.vx, P.vz), h = !s && random() < .27 * (v > 3 ? .5 : 1) * (P.cr ? .7 : 1); tracer(a, h ? pc : V(pc.x + rr(-1.5, 1.5), pc.y + rr(-.6, .6), pc.z + rr(-1, 1))); if (h) hurt(12); else sfx.whiz() } else if (DE) { const q = SQ[floor(random() * SQ.length)]; if (!q.dead) { const b = V(q.x, at(q.x, q.z) + .9, q.z); if (random() < .1 && q.run && !blocked(a, b)) { q.dead = true; q.w = 0 } tracer(a, b) } } else tracer(a, V(rr(-25, 25), 1, rr(10, 60)))
+    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48 && !G.climb; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z))
+    if (!e.up) continue; e.sh -= dt; if (e.sh > 0) continue; e.sh = US ? rr(1, 1.7) : rr(1.5, 2.4); const a = tv.set(e.x, e.y + 1.25, e.z).clone(); sfx.far(a)
+    if (on) { const s = blocked(a, pc), v = hypot(P.vx, P.vz), h = !s && random() < (G.stage === 21 ? .22 : US ? .42 : .27) * (v > 3 ? .5 : 1) * (P.cr ? .7 : 1); tracer(a, h ? pc : V(pc.x + rr(-1.5, 1.5), pc.y + rr(-.6, .6), pc.z + rr(-1, 1))); if (h) hurt(US ? 17 : 12); else sfx.whiz() } else if (DE) { const q = SQ[floor(random() * SQ.length)]; if (!q.dead) { const b = V(q.x, at(q.x, q.z) + .9, q.z); if (random() < .1 && q.run && !blocked(a, b)) { q.dead = true; q.w = 0 } tracer(a, b) } } else tracer(a, V(G.bx + rr(-15, 15), 1, US ? rr(12, 40) : rr(10, 60)))
   }
 }
 // ── 목표 ──
 function goal(dt) {
   let act = null, mk = null, need = 0; const dist = (x, z) => hypot(P.x - x, P.z - z)
   if (G.stage === 0) {
-    G.bt += dt; const t = clamp(G.bt / 15, 0, 1); G.boat = lerp(190, 104, t < .85 ? t : t - (t - .85) ** 2 * 1.2); P.z += G.boat - (G.pb ?? 190); G.pb = G.boat
-    if (G.said === 0 && t > .35) { G.said = 1; say('b2', 3.4) } if (G.said === 1 && t > .68) { G.said = 2; say(FR ? 'f3' : 'b3', 3) } if (random() < dt * .9) { const x = rr(-30, 30); boom(x + (x < 0 ? -9 : 9), G.boat - rr(5, 40), .9) } if (t > .8 && random() < dt * 9) sfx.clang()
-    if (t >= 1) { stage(1); G.cp.x = 0; say('ramp', 3); sfx.boom(14); shake = .7 }
+    G.bt += dt; const t = clamp(G.bt / 15, 0, 1); G.boat = lerp(G.b0, G.b1, t < .85 ? t : t - (t - .85) ** 2 * 1.2); P.z += G.boat - (G.pb ?? G.b0); G.pb = G.boat
+    if (G.said === 0 && t > .35) { G.said = 1; say('b2', 3.4) } if (G.said === 1 && t > .68) { G.said = 2; say(US ? 'u3' : FR ? 'f3' : 'b3', 3) } if (random() < dt * .9) { const x = rr(-20, 20); boom(G.bx + x + (x < 0 ? -9 : 9), G.boat - rr(5, US ? 14 : 40), .9) } if (t > .8 && random() < dt * 9) sfx.clang()
+    if (t >= 1) { stage(US ? 21 : 1); if (US) { G.fire = false; G.ph = 1.2 } G.cp.x = G.bx; say('ramp', 3); sfx.boom(14); shake = .7 }
   } else RAMP.rotation.x = max(RAMP.rotation.x - dt * 3.4 * (RAMP.rotation.x > -.3 ? .6 : 1), -1.78)
-  BOAT.position.set(0, G.stage ? -.16 : sin(G.t * 1.7) * .14 + .2, G.boat); BOAT.rotation.set(G.stage ? 0 : sin(G.t * 1.3) * .025, 0, G.stage ? 0 : sin(G.t) * .02)
+  BOAT.position.set(G.bx, G.stage ? -.16 : sin(G.t * 1.7) * .14 + .2, G.boat); BOAT.rotation.set(G.stage ? 0 : sin(G.t * 1.3) * .025, 0, G.stage ? 0 : sin(G.t) * .02)
   if (G.stage === 11) { G.left -= dt; if (!G.said) { G.said = 1; say('d1', 3.4) } if (!G.blown && G.left < 72 && SQ.some(q => !q.dead && q.z < 5)) { G.blown = true; GAPW.visible = false; boom(0, -5, 1.6); say('d2') } if (G.left <= 0) { stage(12); G.cp = { stage: 12, x: P.x, z: P.z }; say('d3', 3.4); sfx.boom(10); shake = 1 } }
   if (G.stage === 12) { mk = [0, -51]; if (dist(0, -51) < 3) { win(); return } if (random() < dt * 1.3) { const x = P.x + rr(-22, 22), z = P.z + rr(-16, 18), d = hypot(x - P.x, z - P.z); if (d > 5.5) { boom(x, z, 1); if (d < 8) hurt(12); if (mode !== 'play') return } } }
+  if (G.stage === 21) { mk = [92, 8]; if (P.z < 9.6) { P.gr = 4; stage(22); say('base', 3.2) } }
+  if (G.stage === 22 && !G.climb) { const x = ROPE.reduce((a, b) => abs(b - P.x) < abs(a - P.x) ? b : a); mk = [x, 7.6]; if (dist(x, 7.6) < 1.7) { act = 'rope'; G.rx = x } }
+  if (G.climb) mk = [P.x, -.5, at(P.x, 0) + 1.4]
+  if (G.stage === 23) { mk = [92, -26.5]; if (abs(P.x - 92) < 4.6 && P.z < -26 && P.z > -36) { stage(24); say('empty', 4) } }
+  if (G.stage === 24) { const k = HG.map((q, i) => i).filter(i => !G.guns[i]).sort((a, b) => dist(HG[a].x, HG[a].z) - dist(HG[b].x, HG[b].z))[0], q = HG[k]; mk = [q.x, q.z, q.y + 2.8]; if (dist(q.x, q.z) < 3.4) { act = 'therm'; need = 2; G.q = k } }
+  if (G.stage === 25) { mk = [92, -26.5]; if (dist(92, -26.5) < 3.5) { act = 'flare'; need = 1.4 } }
+  if (G.stage > 22 && !DE && !act && !NEST[3].dead && dist(NEST[3].x, NEST[3].z - 2.6) < 2.6) { act = 'nest'; need = 1.4; G.q = NEST[3] }
   if (G.stage === 1) { mk = [0, 2.6]; if (P.z < 5 && P.z > .5) { P.gr = 4; if (FR) { G.blown = true; GAPW.visible = TUBE.visible = false; boom(0, -5, 1.5); NEST[0].dead = NEST[1].dead = true; NEST[0].on = NEST[1].on = false; boom(-24, -13, 1.2, NEST[0].y + 1); boom(25, -13, 1.2, NEST[1].y + 1); stage(7); say('fgap', 3.6) } else { stage(2); say('wall') } } }
   if (G.stage === 2) { mk = TP; if (dist(...TP) < 2) act = 'tube' }
   if (G.stage === 3) { mk = [0, -3.6]; if (dist(0, -3.6) < 1.9) { act = 'set'; need = 2.4 } }
@@ -451,7 +475,7 @@ function goal(dt) {
     else if ((G.ts -= dt) <= 0) { G.ts = 2.4; G.sh = (G.sh || 0) + 1; const m = V(TC[0] - 3.4, TC[3] - .1, TC[1]); for (let i = 0; i < 8; i++) puff(m.x, m.y, m.z, rr(-5, -1), rr(-.5, 1), rr(-1, 1), rr(.2, .9), .5, 2.2, i < 3 ? FIRE : SMK, .8); boom(-45, -51 + rr(-3, 3), 1.2, NEST[2].y + rr(.8, 2.4)); if (G.sh >= 3) { const n = NEST[2]; n.dead = true; n.on = false; for (let i = 0; i < 4; i++) boom(-50 + rr(-4, 4), -51 + rr(-5, 5), 1.4, n.y + rr(1, 4)); FIRES[6] = [-52, -51, 2.6, n.y + 3.6]; stage(9); say('cas') } } }
   if (G.stage === 9) { mk = [-40.5, -51]; if (dist(-40.5, -51) < 3.5) { act = 'flare'; need = 1.4 } }
   const b = $('#act'); b.style.display = act ? 'block' : 'none'; if (act) b.textContent = X.a[act] + (TOUCH ? '' : ' [E]')
-  if (act && acting) { hold += dt; if (hold >= need) { hold = 0; acting = false; if (act === 'tube') { TUBE.visible = false; stage(3); say('tube') } if (act === 'set') { TUBE.visible = true; TUBE.rotation.y = PI / 2; TUBE.position.set(0, at(0, -4.6), -4.6); G.fuse = 6; stage(4); say('fuse') } if (act === 'nest') killNest(G.q); if (act === 'tank') { G.tk = 0; stage(8); say('tk1') } if (act === 'flare') { sfx.flare(); G.fl = { x: P.x, y: P.y + 2, z: P.z - 1, v: 30 }; win() } } } else hold = 0
+  if (act && acting) { hold += dt; if (hold >= need) { hold = 0; acting = false; if (act === 'tube') { TUBE.visible = false; stage(3); say('tube') } if (act === 'set') { TUBE.visible = true; TUBE.rotation.y = PI / 2; TUBE.position.set(0, at(0, -4.6), -4.6); G.fuse = 6; stage(4); say('fuse') } if (act === 'nest') killNest(G.q); if (act === 'rope') { G.climb = true; G.cy = 0; P.x = G.rx; P.yaw = 0; P.pit = .5; P.aim = P.cr = false; btns() } if (act === 'therm') { const q = HG[G.q]; G.guns[G.q] = 1; boom(q.x, q.z, .8, q.y + 1.4); FIRES[8 + G.q] = [q.x, q.z, 1.4, q.y + 1.6]; if (G.guns[0] && G.guns[1]) { stage(25); say('g2', 3.4) } else { say('g1'); hud() } } if (act === 'tank') { G.tk = 0; stage(8); say('tk1') } if (act === 'flare') { sfx.flare(); G.fl = { x: P.x, y: P.y + 2, z: P.z - 1, v: 30 }; win() } } } else hold = 0
   if (G.stage === 2) TUBE.rotation.y = 0
   $('#bar').style.display = act && hold > 0 ? 'block' : 'none'; if (need) $('#bar b').style.width = hold / need * 100 + '%'
   const e = $('#mk'); if (mk) { const p = tv.set(mk[0], mk[2] ?? at(mk[0], mk[1]) + 1.7, mk[1]), d = dist(mk[0], mk[1]); p.project(C); let x = p.x, y = p.y; if (p.z > 1) { x = -x * 9; y = -.6 } x = clamp(x, -.86, .86); y = clamp(y, -.35, .66); e.style.display = d < 1.5 ? 'none' : 'block'; e.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px) translate(-50%,-50%)`; e.lastChild.textContent = floor(d) + 'm' } else e.style.display = 'none'
@@ -473,15 +497,15 @@ function tick(dt) {
   G.t += dt; G.clock += dt; P.cd -= dt; P.hurtT += dt; if (P.rl > 0) { P.rl -= dt; if (P.rl <= 0) { P.mag = NG.mag; hud() } }
   if (P.hurtT > 4) P.hp = min(100, P.hp + dt * 16); if (fireHeld && P.cd <= 0) { fire(); if (P.mag < 1) fireHeld = false }
   move(dt); goal(dt); if (mode !== 'play') return; guns(dt); if (mode !== 'play') return; squad(dt); rifles(dt)
-  if (G.stage && random() < dt * (DE ? .15 : G.stage > 4 ? .12 : .3)) { const x = rr(-45, 45), z = rr(12, 95); if (hypot(x - P.x, z - P.z) > 11) SHELL.push([x, z, .1]) } while (SHELL.length) { const s = SHELL.pop(); boom(s[0], s[1], 1) }
-  ct -= dt; if (ct < 0 && G.stage) { ct = .18; const c = chest(), g = NEST.filter(n => !n.dead && (n.i < 2 ? P.z > -12 : P.z < -44)), un = y => g.every(n => blocked(n.gun, tv.set(c.x, P.y + y, c.z).clone(), n)); P.safe = un(P.eye - .22) || P.z > .4 && P.z < 5.5; if (DE) P.safe = blocked(V(P.x * .5, 3, 42), c.clone()); const e = $('#cov'); if (DE) { e.textContent = P.safe ? X.cover : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } else if (!g.length) e.textContent = ''; else { e.textContent = P.safe ? X.cover : !P.cr && un(.73) ? X.crouchtip : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } } if (!G.stage) $('#cov').textContent = ''
+  if (G.stage && random() < dt * (DE ? .15 : G.stage > 4 ? .12 : .3)) { const x = G.bx + (US ? rr(-17, 20) : rr(-45, 45)), z = US ? (G.stage > 22 ? rr(-70, -5) : rr(10, 42)) : rr(12, 95); if (hypot(x - P.x, z - P.z) > 11) SHELL.push([x, z, .1]) } while (SHELL.length) { const s = SHELL.pop(); boom(s[0], s[1], 1) }
+  ct -= dt; if (ct < 0 && G.stage) { ct = .18; const c = chest(), g = NEST.filter(n => !n.dead && (n.i < 2 ? P.z > -12 : n.i === 3 ? P.z > 7 : P.z < -44)), un = y => g.every(n => blocked(n.gun, tv.set(c.x, P.y + y, c.z).clone(), n)); P.safe = un(P.eye - .22) || (US ? P.z < 10 : P.z > .4 && P.z < 5.5); if (DE) P.safe = blocked(V(P.x * .5, 3, 42), c.clone()); const e = $('#cov'); if (DE) { e.textContent = P.safe ? X.cover : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } else if (!g.length) e.textContent = ''; else { e.textContent = P.safe ? X.cover : !P.cr && un(.73) ? X.crouchtip : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } } if (!G.stage) $('#cov').textContent = ''
   hud()
 }
 function camera(dt) {
   shake = max(0, shake - dt * 1.7); kick = max(0, kick - dt * 7)
-  if (mode === 'title') { const t = uT.value * .045; C.position.set(sin(t) * 9 - 2, 3.2 + sin(t * 1.7) * .3, 77 - sin(t * .6) * 5); C.rotation.set(-.015, sin(t * .8) * .22, 0); GUN.visible = false }
+  if (mode === 'title') { const t = uT.value * .045; C.position.set(sin(t) * 9 - 2, 3.2 + sin(t * 1.7) * .3, 77 - sin(t * .6) * 5); C.rotation.set(-.015, sin(t * .8) * .24 - .16, 0); GUN.visible = false }
   else { const v = hypot(P.vx, P.vz), b = min(v / 5, 1), s = shake * shake * .06; C.position.set(P.x + cos(P.yaw) * sin(P.bob) * .03 * b, P.y + P.eye + abs(cos(P.bob)) * .05 * b, P.z); C.rotation.set(P.pit + rr(-s, s), P.yaw + rr(-s, s), rr(-s, s) + (mode === 'dead' ? .5 : sin(P.bob) * .004 * b)); if (mode === 'dead') C.position.y = P.y + .45
-    GUN.visible = mode !== 'dead'; const a = GUN.a = lerp(GUN.a || 0, P.aim ? 1 : 0, 1 - exp(-dt * 14)), r = P.rl > 0 ? sin(clamp((1.7 - P.rl) / 1.7, 0, 1) * PI) : 0, low = G.stage ? 0 : 1, pt = C.aspect < 1 ? .55 : 1
+    GUN.visible = mode !== 'dead' && !G.climb; const a = GUN.a = lerp(GUN.a || 0, P.aim ? 1 : 0, 1 - exp(-dt * 14)), r = P.rl > 0 ? sin(clamp((1.7 - P.rl) / 1.7, 0, 1) * PI) : 0, low = G.stage ? 0 : 1, pt = C.aspect < 1 ? .55 : 1
     GUN.position.set(lerp(.15 * pt + sin(P.bob) * .012 * b, 0, a), lerp(-.15 + abs(cos(P.bob)) * .012 * b - r * .1 - low * .12, -.05, a), lerp(-.38, -.36, a) + kick * .045); GUN.rotation.set(kick * .05 + r * .5 - low * .25, lerp(.045, 0, a) + low * .3, lerp(.02, 0, a) - r * .5)
     const f = lerp(70, 40, a); if (abs(C.fov - f) > .05) { C.fov = f; C.updateProjectionMatrix() } $('#x').style.opacity = 1 - a }
   if (fl.t > 0) { fl.t -= dt; if (fl.t <= 0) fl.visible = false } fL.intensity *= .7
@@ -494,8 +518,8 @@ function loop(t) {
   requestAnimationFrame(loop); if (man0) return; const raw = (t - last) / 1000; last = t; step(clamp(raw, .001, .05)); R.render(S, C)
   if (raw < .2) { slow = lerp(slow, raw, .03); if (slow > .027 && PR > .8) { PR *= .85; R.setPixelRatio(PR); size(); slow = .016 } } // 느리면 화면을 덜 촘촘하게
 }
-paint(); reset(); BOAT.position.set(0, -.16, 104); G.boat = 104; RAMP.rotation.x = -1.78
+paint(); reset(); G.bx = 0; BOAT.position.set(0, -.16, 104); G.boat = 104; RAMP.rotation.x = -1.78
 SQ.forEach((s, i) => { s.g.position.set(-8 + i * 1.7 + sin(i * 9) * 2, 0, 66 - (i * 7) % 19); s.g.position.y = at(s.g.position.x, s.g.position.z); for (let k = 0; k < 30; k++) pose(s, i % 3 ? 1 : 0, !(i % 3), .02 + i * .003) })
-window.G = { TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
+window.G = { blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
 requestAnimationFrame(loop)
 })()
