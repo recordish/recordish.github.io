@@ -1,10 +1,10 @@
+import { useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Header from './components/Header'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { isFirebaseConfigured } from './firebase/config'
 import AccountPage from './pages/AccountPage'
-import AdminPage from './pages/AdminPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import FeedPage from './pages/FeedPage'
@@ -16,6 +16,11 @@ function Home() {
   const { user, loading } = useAuth()
   if (loading) return <p className="empty">{t('불러오는 중…')}</p>
   return <Navigate to={!isFirebaseConfigured || user ? '/mine' : '/feed'} replace />
+}
+
+function ToAdmin() {
+  useEffect(() => location.replace('https://recordish.com/admin/'), [])
+  return null
 }
 
 // GitHub Pages는 SPA 라우팅(새로고침 시 404)을 지원하지 않아서 HashRouter를 씁니다.
@@ -32,8 +37,8 @@ export default function App() {
             <Route path="/mine" element={<ProtectedRoute><FeedPage key="mine" mode="mine" /></ProtectedRoute>} />
             <Route path="/public" element={<ProtectedRoute><FeedPage key="public" mode="public" /></ProtectedRoute>} />
             <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
-            {/* 운영자 전용: 가입자 현황 (운영자에게만 마이페이지에 링크가 보임) */}
-            <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+            {/* 예전 주소. 관리자 페이지는 따로 있는 화면(/admin/, src/admin)으로 옮겼습니다 */}
+            <Route path="/admin" element={<ToAdmin />} />
             <Route path="/login" element={<LoginPage />} />
             {/* 테스터용 숨은 화면: 초대 코드 가입 / 이메일 로그인 (메뉴에 없음) */}
             <Route path="/invite" element={<InvitePage />} />

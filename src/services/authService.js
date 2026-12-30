@@ -25,6 +25,7 @@ import { deleteAllMyData, inTime } from './memoService'
 import { clearCopies, clearQueue } from './offlineMemos'
 import { clearProfileCache } from './profileService'
 import { clearSafetyCache } from './safetyService'
+import { deleteEverywhere, logoutEverywhere, markFreshLogin } from './ssoService'
 import { t } from '../i18n'
 
 const memberRef = (uid) => doc(db, 'members', uid)
@@ -89,6 +90,7 @@ function nativeGoogleLogout() {
 
 export async function loginWithGoogle() {
   if (!auth) throw new Error(t('Firebase가 아직 설정되지 않았습니다. .env.local을 확인하세요.'))
+  markFreshLogin()
   if (isApp) return signInWithCredential(auth, GoogleAuthProvider.credential(await nativeGoogleIdToken()))
   return signInWithPopup(auth, new GoogleAuthProvider())
 }
@@ -116,6 +118,7 @@ export async function signUpWithInvite(rawCode, email, password) {
   const code = normalizeCode(rawCode)
   if (!code) throw new Error(t('초대 코드를 입력해 주세요.'))
   signingUp = true
+  markFreshLogin()
   let user = null
   try {
     try {
@@ -143,6 +146,7 @@ export async function signUpWithInvite(rawCode, email, password) {
 }
 
 export async function loginWithEmail(email, password) {
+  markFreshLogin()
   try {
     const { user } = await signInWithEmailAndPassword(auth, email.trim(), password)
     const member = await getDoc(memberRef(user.uid)).catch(() => null)
@@ -153,7 +157,9 @@ export async function loginWithEmail(email, password) {
   }
 }
 
-export async function logout() {
+// 모든 서비스에서 함께 로그아웃합니다. everywhere=false 는 이미 다른 서비스에서 로그아웃한 경우
+export async function logout(everywhere = true) {
+  if (everywhere) await logoutEverywhere()
   clearCopies()
   if (auth?.currentUser) clearQueue(auth.currentUser.uid)
   clearProfileCache()
@@ -168,6 +174,7 @@ export async function logout() {
 export async function deleteAccount() {
   const user = auth?.currentUser
   if (!user) throw new Error(t('로그인한 상태에서만 탈퇴할 수 있습니다.'))
+  await deleteEverywhere(user) // 게임 저장 기록과 통합 계정
   await deleteAllMyData(user)
   try {
     await deleteUser(user)

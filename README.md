@@ -45,14 +45,14 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
   - 계정·데이터 삭제 안내: https://recordish.com/privacy.html#delete
   - ⚠️ **문의 이메일이 아직 "(준비 중)"입니다. 출시 전에 채워야 합니다**
 
-## 관리자 페이지 (`/admin/` → `#/admin`)
+## 통합 계정과 관리자 페이지
 
-운영자 계정으로 로그인하면 마이페이지에 **관리자 페이지** 링크가 보입니다. 가입자 수, 최근 7일 신규 가입·접속 수, 사람별 가입일·마지막 접속·접속 횟수를 보여줍니다 (보기 전용, 이메일과 비공개 메모는 나오지 않음).
+한 번 가입하면 Recordish, Red Sand, Normandy D-Day와 앞으로 추가될 서비스를 같은 계정으로 씁니다. 관리자 페이지는 https://recordish.com/admin/ 하나입니다 (보기 전용, 이메일과 비공개 메모는 나오지 않음).
 
+- 구조, 새 서비스 더하는 법, 서버, 시험: [docs/AccountHandoff.md](docs/AccountHandoff.md)
 - **운영자 정하기**: Firestore `admins/{uid}` 문서를 Firebase 콘솔에서 만듭니다. UID는 Authentication → 사용자에서 복사하고, 필드는 없어도 됩니다
 - **순서**: `firestore.rules` 게시 → `admins/{uid}` 만들기 → 사이트 배포
 - **가입일**은 앱을 열 때 프로필에 한 번 기록됩니다. 이 기능 전에 가입한 Google 계정은 다시 접속해야 채워집니다 (초대 가입은 `members`의 기록을 씀)
-- 프로필이 있는 계정만 나옵니다. 로그인만 하고 기록이 저장되지 않은 계정은 Firebase 콘솔에서 확인합니다
 
 ## 화면 언어 (한국어 · 영어 · 일본어 · 스페인어 · 포르투갈어(포르투갈) · 인도네시아어 · 독일어 · 이탈리아어 · 태국어 · 스웨덴어 · 프랑스어 · 베트남어)
 
@@ -204,7 +204,8 @@ recordish.github.io/
     ├── services/               # 데이터/인증 접근 계층
     │   ├── memoService.js      #   메모 CRUD, 공개 메모 페이지, 하루 글자 사용량
     │   ├── profileService.js   #   이름, 접속 횟수·시각 (profiles/{uid})
-    │   ├── adminService.js     #   운영자 확인, 가입자 현황 (관리자 페이지)
+    │   ├── adminService.js     #   운영자 확인
+    │   ├── ssoService.js       #   통합 계정 (id.recordish.com), 서비스 목록
     │   └── authService.js      #   Google 로그인, 초대 코드 가입·이메일 로그인, 로그아웃, 계정 삭제
     ├── contexts/
     │   └── AuthContext.jsx     # 로그인 사용자 전역 상태
@@ -228,7 +229,6 @@ recordish.github.io/
     └── pages/                  # 라우트 단위 화면
         ├── FeedPage.jsx        #   공개메모 전체(#/feed) · 나만보기(#/mine) · 내가 쓴 공개메모(#/public)
         ├── AccountPage.jsx     #   마이페이지: 내 정보, 이름, 이용 기록, 로그아웃, 계정 삭제 (#/account)
-        ├── AdminPage.jsx       #   관리자 페이지: 가입자 현황 (#/admin, 운영자만)
         ├── InvitePage.jsx      #   테스터 초대 가입 · 이메일 로그인 (#/invite, 메뉴에 없음)
         ├── LoginPage.jsx       #   로그인 (#/login)
         └── NotFoundPage.jsx

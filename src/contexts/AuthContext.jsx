@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { subscribeAuth } from '../services/authService'
+import { logout, subscribeAuth } from '../services/authService'
 import { flushQueue } from '../services/memoService'
 import { loadQueue } from '../services/offlineMemos'
 import { recordVisit } from '../services/profileService'
+import { finishPendingLogout, linkAccount } from '../services/ssoService'
 
 // 마지막으로 로그인한 사람. 와이파이만 잡히고 인터넷이 안 되면 로그인 확인이 1분까지 걸리므로,
 // 그동안 이 정보로 화면을 먼저 엽니다 (이 기기에 저장된 것만 보이고, 서버에는 로그인이 확인된 뒤에만 접근)
@@ -27,6 +28,16 @@ function lastUser() {
   } catch {
     return null
   }
+}
+
+// 통합 계정에 연결합니다. 게임 등에서 로그아웃했으면 여기도 로그아웃하되,
+// 아직 서버에 올리지 못한 메모가 있으면 잃지 않도록 로그인을 유지합니다
+async function connect(user) {
+  const { out } = await linkAccount(user)
+  if (!out) return
+  await flushQueue(user)
+  if (loadQueue(user.uid).length > 0) await linkAccount(user, true)
+  else await logout(false)
 }
 
 const AuthContext = createContext({ user: null, loading: true, profile: null, setProfile: () => {} })
@@ -54,7 +65,8 @@ export function AuthProvider({ children }) {
         recordVisit(u)
           .then(setProfile)
           .catch((e) => console.warn('프로필을 불러오지 못했습니다:', e))
-      }
+        connect(u).catch((e) => console.warn('통합 계정에 연결하지 못했습니다:', e))
+      } else finishPendingLogout()
     })
     return () => {
       clearTimeout(timer)

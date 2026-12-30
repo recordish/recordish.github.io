@@ -8,7 +8,7 @@
 - 주소는 https://recordish.com/redsand/ (recordish.github.io/redsand/ 는 여기로 저절로 넘어감). main에 푸시하면 `.github/workflows/deploy.yml`이 레코디시 앱과 함께 빌드해 올린다. 레코디시 앱도 같이 배포되니 main에는 사용자가 시킬 때만 올린다
 - 경로 바뀜: `mars/` → `public/redsand/`, `lib/three.min.js` → `public/redsand/lib/three.min.js`, `tools/mars/` → `tools/redsand/`, `tools/redsand_save/` → `tools/redsand/save/`, `tools/redsand_site/` → `tools/redsand/site/`. 아래 글의 옛 경로는 이렇게 바꿔 읽는다
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다
-- 로그인: Worker `redsand-save`는 `https://recordish.com`을 허용함(실제 응답 확인). `redsand.recordish.com`(Worker `redsand-site`)도 새 자리를 비춘다. 사용자 결정(2026-12-29 "3"): 구글 콘솔에 `https://recordish.com`은 추가하지 않고, 구글 로그인은 redsand.recordish.com에서만 쓴다(recordish.com/redsand/에서는 구글이 거부함). 다시 묻지 않는다
+- **로그인은 통합 계정으로 바뀜(2026-12-30, BETA 0.23)**: `docs/AccountHandoff.md`를 본다. 아래 글의 구글 단추(GIS)·클라이언트 ID·`CB` 이야기는 옛것이다. 게임 코드는 `RID`·`gLogin`·`gInit`, 단추는 `#bIn`. '저장한 기록 지우기'는 이제 로그인을 유지한다
 - 주소는 redsand.recordish.com 하나로 모음(사용자 2026-12-29 "다른주소로 접근시 redsand.recordish.com로 리다이렉팅"): recordish.com/redsand/는 두 html 맨 위 한 줄이 호스트 이름을 보고 넘긴다(redsand-site Worker가 같은 파일을 비추니 조건 없이 넘기면 끝없이 돈다). cityarcade21.com/mars/에는 넘기는 쪽지 두 장만 둔다. 실제 주소 시험은 U=https://redsand.recordish.com/ 로 한다
 - 깃발·밤 불빛(사용자 2026-12-30 "화성 지평선 깃발, 따뜻한 노란빛": 시안 2·7, BETA 0.16): `public/redsand/index.html`의 `cloth()`(깃발 `FPOLE`과 터널 테의 찢긴 천, 흔들림은 셰이더가 `uGust`·`uStorm`으로 계산), `NLIT`(기지 문 둘레와 탐사차 전조등이 둘레를 비추는 것. 조명을 더 달지 않고 모든 재질 안에서 더함), `NL()`(전구 알·번지는 빛·안테나 꼭대기 빨간 등). 18.6시부터 켜진다(`uNight`)
 - 하늘·돔(사용자 2026-12-30 "그래픽개선", BETA 0.17): `skyM` 셰이더에 높은 얼음 구름, 밤의 별·은하수·포보스(`uStar`, 19시부터). 안개 색 `skyCol`에는 넣지 않는다. 돔 바깥 면은 `wall`에서 흙먼지와 흘러내린 자국
@@ -17,10 +17,10 @@
 - 약관·개인정보처리방침(사용자 2026-12-30 "recordish.com의 하나의 문서로 통합해서 공통으로 사용"): `public/privacy*.html` 9항과 `public/terms*.html` 7항이 게임 칸이다. 게임은 `?lang=언어&from=redsand#games`로 연다(돌아가기 줄이 게임으로 바뀜). 예전 주소 redsand.recordish.com/privacy는 그 문서로 넘기기만 한다. 아래의 게임만의 방침 페이지 글은 옛 내용이다
 - 모래폭풍(사용자 2026-12-30 "1 2", BETA 0.20): `dustW` 칸. 전날(예보가 폭풍) 12시부터 지평선에 먼지 벽이 솟고, 폭풍 날은 6시부터 다가와 `FRONT`(8.4시)에 기지를 덮는다. `S.storm`은 예전처럼 하루 내내 참이고(전력 계산 그대로), 보이는 세기만 `U.uStorm`이 6% → 100%로 오른다. 구름 속 은은한 번쩍임은 `uFl`(움직임 줄이기를 켠 기기는 뺌)
 - 기지 안(같은 날): 벽은 `wall` 셰이더의 `else`(안쪽) 칸 — 누빈 천·바느질·아래 단열 띠·낮에 비치는 해. 재배등·화면 빛은 점조명을 늘리지 않고 공용 셰이더에서 계산. 환기 천관·고리 등·보관 상자·깔개는 가구와 함께 `weld`
-- 관리자 페이지 https://redsand.recordish.com/admin/ (사용자 2026-12-30 "3 1": 모든 사람 익명 집계 + 플레이어별 상세, 한 계정만): 파일 `public/redsand/admin/index.html`. 자료는 두 곳에서 받는다
+- 관리자 페이지는 https://recordish.com/admin/#redsand 로 합침(2026-12-30, 코드 `src/admin/`, 옛 주소는 저절로 넘어감). 자료는 두 곳에서 받는다
   - 익명 집계: Worker `redsand-log`(코드 `tools/redsand/log/worker.js`, 표 `schema.sql`, D1 `redsand-log`). 게임의 `LOG`가 방문·시작·2분마다·화면을 떠날 때·결말에 보낸다. 무작위 번호(localStorage `redsand_pid`), 나라·언어·기기·플레이 시간·SOL·결말만. 이름·이메일·IP는 넣지 않는다. 추적 거부(GPC·DNT)나 자동 시험(webdriver)은 안 보내고, 1년 방문이 없으면 지운다. 손으로 시험할 때는 주소에 `?logtest`(받기만 하고 쌓지 않음)
   - 로그인한 사람의 저장 기록 합계: Worker `redsand-save`의 `/admin`
-  - 볼 수 있는 계정은 두 Worker의 비밀값 `ADMIN`(쉼표로 여러 개). 모으는 것을 바꾸면 방침 네 언어도, 결말을 더하면 이 페이지와 `redsand-log`의 `END`도 고친다. 시험 `node tools/redsand/log/test.js`, `node tools/redsand/save/admin_test.js`
+  - 볼 수 있는 계정은 Firestore `admins/{uid}`. 옛 구글 확인 길(비밀값 `ADMIN`)도 두 Worker에 남아 있다. 모으는 것을 바꾸면 방침도, 결말을 더하면 `src/admin/labels.js`와 `redsand-log`의 `END`도 고친다. 시험 `node tools/redsand/log/test.js`, `node tools/redsand/save/admin_test.js`
 - 저장(localStorage)은 주소마다 따로라, 로그인하지 않은 사람의 옛 주소 기록은 새 주소에 안 보인다
 - 시험 도구 6가지(test·gate·lg·g2·n5·tr)를 새 자리에서 돌려 오류 없음(2026-12-29). 이 저장소는 모듈 방식이라 `tools/redsand/package.json`(commonjs)이 있어야 도구가 돈다
 - `public/` 안의 것은 안드로이드 앱 묶음(dist)에도 들어간다

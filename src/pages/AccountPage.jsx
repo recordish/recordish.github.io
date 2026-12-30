@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import LanguageSelect from '../components/LanguageSelect'
 import { useAuth } from '../contexts/AuthContext'
 import { checkAdmin } from '../services/adminService'
@@ -8,6 +8,7 @@ import { defaultName, NAME_MAX, updateName, validateName } from '../services/pro
 import { flushQueue } from '../services/memoService'
 import { loadQueue } from '../services/offlineMemos'
 import { getBlocked, unblockUser } from '../services/safetyService'
+import { loadMyServices, SERVICES } from '../services/ssoService'
 import { fullDateTime } from '../utils/relativeTime'
 import { legalUrl, t } from '../i18n'
 
@@ -29,6 +30,17 @@ export default function AccountPage() {
     getBlocked(user)
       .then(setBlocked)
       .catch(() => setBlocked([]))
+  }, [user])
+
+  // 통합 계정으로 써 본 서비스의 마지막 이용 시각 (불러오지 못하면 비워 둠)
+  const [uses, setUses] = useState([])
+  useEffect(() => {
+    if (!user?.getIdToken) return
+    let alive = true
+    loadMyServices(user).then((list) => alive && setUses(list), () => {})
+    return () => {
+      alive = false
+    }
   }, [user])
 
   // 운영자 계정이면 관리자 페이지 링크를 보여줍니다
@@ -91,7 +103,7 @@ export default function AccountPage() {
   }
 
   const handleDelete = async () => {
-    const ok = confirm(t('정말 계정을 삭제할까요?\n\n공개·비공개 메모를 포함한 모든 데이터가 바로 삭제되며 되돌릴 수 없습니다.'))
+    const ok = confirm(t('정말 계정을 삭제할까요?\n\n메모와 게임 저장 기록을 포함해 모든 서비스의 데이터가 바로 삭제되며 되돌릴 수 없습니다.'))
     if (!ok) return
     setDeleting(true)
     try {
@@ -116,6 +128,22 @@ export default function AccountPage() {
           <dt>{t('로그인 방법')}</dt>
           <dd>{isEmailUser(user) ? t('이메일 (초대 코드 가입)') : 'Google'}</dd>
         </dl>
+      </section>
+
+      <section className="card">
+        <h3>{t('함께 쓰는 서비스')}</h3>
+        <p className="hint">{t('이 계정 하나로 아래 서비스를 모두 쓸 수 있어요. 한 곳에서 로그인하거나 로그아웃하면 모두 함께 바뀝니다.')}</p>
+        <ul className="service-list">
+          {SERVICES.map((s) => {
+            const last = uses.find((u) => u.svc === s.id)?.last
+            return (
+              <li key={s.id}>
+                <a href={s.url}>{s.name}</a>
+                <span className="hint">{last ? t('마지막 이용 {0}', formatDate(last)) : ''}</span>
+              </li>
+            )
+          })}
+        </ul>
       </section>
 
       <section className="card">
@@ -193,7 +221,7 @@ export default function AccountPage() {
         )}
       </section>
 
-      {admin && <Link to="/admin">관리자 페이지 (가입자 현황)</Link>}
+      {admin && <a href="https://recordish.com/admin/">관리자 페이지 (모든 서비스)</a>}
 
       <button type="button" onClick={handleLogout}>{t('로그아웃')}</button>
 

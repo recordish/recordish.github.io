@@ -10,7 +10,7 @@ const PORT=+process.env.PORT||8146,LOC=process.env.LOC?process.env.LOC.split(','
 (async()=>{const s=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(root+p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':p.endsWith('html')?'text/html':'image/webp'});r.end(b)}catch(e){r.writeHead(404);r.end()}}).listen(PORT);
 const b=await chromium.launch();
 for(const[locale,want]of[['nl-NL','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','ja'],['es-MX','es'],['pt-PT','pt'],['id-ID','id'],['de-DE','de'],['it-IT','it'],['th-TH','th'],['sv-SE','sv'],['fr-FR','fr'],['vi-VN','vi']]){if(LOC&&!LOC.includes(want))continue;
- const c=await b.newContext({locale,viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message.slice(0,200)));await c.route('**/gsi/**',r=>r.abort());
+ const c=await b.newContext({locale,viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message.slice(0,200)));await c.route('https://recordish.com/**',r=>r.abort());
  await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
  ok(locale+' → '+want,await p.evaluate(()=>G.LANG)===want&&await p.evaluate(()=>document.documentElement.lang)===want);
  if(locale==='nl-NL'){await c.close();continue}
@@ -73,7 +73,7 @@ for(const[locale,want]of[['nl-NL','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  await p.tap('#gear');await p.tap('#bLang');await p.tap('.language-list button[data-v=""]');await p.waitForTimeout(200);ok(want+' 기기 언어 따르기로 돌아옴',await p.evaluate(()=>G.LANG)===want&&await p.isVisible('#mStart'));
  ok(want+' 오류 없음',err.length===0,err);await c.close()}
 // 가로 화면·마우스: 설정 전체 화면, Esc로 닫기
-if(!LOC||LOC.includes('wide')){const c=await b.newContext({locale:'es-ES',viewport:{width:844,height:390}});const p=await c.newPage();await c.route('**/gsi/**',r=>r.abort());await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
+if(!LOC||LOC.includes('wide')){const c=await b.newContext({locale:'es-ES',viewport:{width:844,height:390}});const p=await c.newPage();await c.route('https://recordish.com/**',r=>r.abort());await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
  await p.screenshot({path:O+'tr_wide_1start.png',timeout:40000});await p.click('#bNew');await p.waitForTimeout(900);await p.evaluate(()=>{const it=G.IT[0];G.P.in=false;G.P.x=it.x;G.P.z=it.z+2.2;G.P.yaw=0;G.S.dust=[.5,.5,.5]});await p.waitForTimeout(600);await p.screenshot({path:O+'tr_wide_2game.png',timeout:40000});
  await p.click('#gear2');await p.waitForTimeout(300);await p.screenshot({path:O+'tr_wide_3set.png',timeout:40000});await p.click('#bLang');await p.click('.language-list button[data-v="en"]');ok('마우스로 언어 고르기',await p.evaluate(()=>G.LANG)==='en');
  await p.keyboard.press('Escape');await p.waitForTimeout(300);ok('Esc로 설정 닫힘',!await p.isVisible('#mSet')&&await p.isVisible('#gear2'));await c.close()}
