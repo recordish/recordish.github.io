@@ -1015,7 +1015,8 @@ async function gLogin(r){const had=!!ls('redsand_tok');
   ls('redsand_tok',a.tok);ls('redsand_who',id);ls('redsand_acc',t.id);merge(a.data,!(had&&was===id));menu();gShow();return true}
  catch(e){gShow('로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.');return false}}
 async function gInit(){if(!GURL)return;gShow();const b=$('#bCont'),had=!!ls('redsand_tok');if(had){b.disabled=true;b.textContent=tr('불러오는 중')}
- let r=null,m={user:null,off:true};try{r=await Promise.race([RID(),new Promise((f,no)=>setTimeout(no,4000))]);m=await Promise.race([r.ready,new Promise(f=>setTimeout(()=>f(m),4000))])}catch(e){}
+ let r=null,m={user:null,off:true},slow=true;const all=RID().then(async x=>{const o=await x.ready;slow=false;r=x;m=o});await Promise.race([all.catch(()=>{slow=false}),new Promise(f=>setTimeout(f,5000))]);
+ if(slow)all.then(()=>{if(!playing)gInit()},()=>{}) // 늦게 온 답도 첫 화면이면 반영한다
  if(m.out&&ls('redsand_acc')){ls('redsand_tok',null);ls('redsand_acc',null);gShow()} // 다른 서비스에서 로그아웃했다
  let done=false;if(m.user&&(!ls('redsand_tok')||ls('redsand_acc')!==m.user.id))done=await gLogin(r);
  if(!done&&ls('redsand_tok'))try{merge((await api('/save','GET')).data)}catch(e){if(ls('redsand_tok'))gShow('저장 서버에 닿지 못했습니다. 이 기기 기록으로 이어 합니다.')}
