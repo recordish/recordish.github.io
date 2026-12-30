@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { chooseLanguage, chosenLanguage, lang, LANGUAGES, t } from '../i18n'
 import { logActivity } from '../services/activityService'
 
@@ -83,7 +84,8 @@ export default function LanguageSelect({ plain = false }) {
         <span>{label}</span>
         <span className="language-arrow" aria-hidden="true">▾</span>
       </button>
-      {open && <LanguageLayer options={options} current={current.value} onClose={close} />}
+      {/* 창은 body에 붙입니다. 게임 로그인 화면의 흰 글자색을 물려받으면 흰 바탕에서 안 보입니다 */}
+      {open && createPortal(<LanguageLayer options={options} current={current.value} onClose={close} />, document.body)}
     </>
   )
 }
