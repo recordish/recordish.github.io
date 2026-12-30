@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.8', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -17,11 +17,11 @@ ko: { go: '참전국 고르기', lang: 'English', son: '소리 켜짐', soff: '�
   F: '사격', A: '조준', R: '장전', C: '숙이기', G: '수류탄', hp: '체력', gren: '수류탄', squad: '분대', pause: '일시정지', resume: '계속하기', restart: '처음부터', sens: '시야 속도',
   dead: '쓰러졌습니다', again: '이어서 다시', cover: '엄폐 중', exp: '노출됨', crouchtip: '숙이면 엄폐됩니다', reload: '장전 중', empty: '장전하세요', best: '최고 기록', re: '다시 고르기',
   deadI: '기관총이 쏠 때는 장애물 뒤에서 숙이고, 멈췄을 때 달리세요. 총구를 쏘면 잠시 조용해집니다.', deadD: '모래주머니 뒤에서 숙이면 총알이 막힙니다. 쏠 때만 일어나고, 맞으면 숙여서 회복하세요.',
-  o: { 0: '상륙정이 해안에 닿을 때까지 대기', 1: '해변을 건너 방파제까지 가기', 2: '방파제 뒤에서 폭약통 챙기기', 3: '폭약통을 철조망에 설치하기', 4: '물러서기! 곧 터집니다', 5: '모래언덕의 기관총 진지 두 곳 제압하기', 6: '마을 안길로 들어가 신호탄 쏘기', 7: '바닷가 길의 전차에 지원 요청하기', 8: '전차와 함께 카지노 진지로 가기', 9: '무너진 카지노를 확보하고 신호탄 쏘기', 11: '방어선을 끝까지 지키기', 21: '자갈 해변을 건너 절벽 밑까지 가기', 22: '밧줄을 타고 절벽 오르기', 23: '절벽 위 포대 확인하기', 24: '안쪽에 숨긴 대포 두 문 파괴하기', 25: '포대로 돌아와 신호탄 쏘기' },
-  s: { 0: '', 1: '기관총이 멈출 때 장애물에서 장애물로 달리세요', 2: '방파제 뒤는 안전합니다', 3: '설치하는 동안 분대가 엄호합니다', 4: '7미터 넘게 떨어지세요', 5: '수류탄을 던지거나 뒷문으로 들어가세요', 6: '집 사이 가운데 길로 가세요', 7: '카지노 벽은 소총과 수류탄으로 못 뚫습니다', 8: '전차 뒤에 붙으면 총알이 막힙니다. 멀어지면 전차가 멈춥니다', 9: '남은 적을 조심하세요', 11: '다섯 명이 참호를 지나가면 집니다. 가까운 병사부터 막으세요', 21: '바위와 구덩이 뒤에 숨으며 달리세요', 22: '밧줄을 잡은 뒤 앞으로 밀면 올라갑니다', 23: '구덩이가 많습니다. 숙이면 숨을 수 있습니다', 24: '나무 울타리 사이를 찾아보세요', 25: '남은 적을 조심하세요' },
-  a: { tube: '폭약통 챙기기', set: '누르고 있기: 설치', nest: '누르고 있기: 제압', flare: '누르고 있기: 신호탄', tank: '누르고 있기: 지원 요청', rope: '밧줄 잡기', therm: '누르고 있기: 대포 파괴' },
-  y: { b1: '30초 전! 장비 확인해!', b2: '문이 열리면 멈추지 말고 달려!', b3: '행운을 빈다. 해변에서 보자!', f1: '드디어 집으로 돌아간다. 준비해!', f3: '프랑스 땅이다. 우리가 먼저 간다!', ramp: '문 열렸다! 나가! 나가!', mg: '기관총이다! 장애물 뒤로!', go: '쏘는 게 멈췄다! 지금 뛰어!', sup: '기관총이 조용해졌다! 전진!', wall: '방파제다! 여기 붙어!', tube: '폭약통 확보! 철조망으로!', fuse: '터진다! 엎드려!', gap: '길이 열렸다! 모래언덕으로!', n1: '진지 하나 제압! 하나 남았다!', n2: '기관총 전부 제압! 마을로!', man: '한 명 쓰러졌다!', fgap: '영국군이 철조망을 뚫었다! 전차를 찾아!', tk1: '전차가 움직인다! 뒤에 붙어!', tk2: '카지노가 보인다! 쏴!', cas: '카지노가 무너졌다! 전진!', u1: '저 절벽이 우리 목표다! 밧줄 준비해!', u3: '레인저가 길을 연다! 준비!', base: '절벽 밑이다! 밧줄 걸렸다, 올라가!', top: '올라왔다! 포대로!', empty: '대포가 없다! 전신주뿐이야! 안쪽을 찾아!', g1: '대포 하나 파괴! 하나 더 있다!', g2: '대포 두 문 다 부쉈다! 포대로 돌아가!', mg1: '기관총 진지 제압!', d1: '상륙정이다! 자리를 지켜!', d2: '철조망이 뚫렸다! 올라온다!', d3: '멈췄다! 방어선을 지켰다!', d4: '참호를 지나갔다! 막아!' },
-  win: { US: '포대를 침묵시켰습니다', GB: '해변이 열렸습니다', FR: '카지노를 되찾았습니다', DE: '방어선을 지켰습니다' }, lose: '방어선이 뚫렸습니다', thru: '뚫림',
+  o: { 0: '상륙정이 해안에 닿을 때까지 대기', 1: '해변을 건너 방파제까지 가기', 2: '방파제 뒤에서 폭약통 챙기기', 3: '폭약통을 철조망에 설치하기', 4: '물러서기! 곧 터집니다', 5: '모래언덕의 기관총 진지 두 곳 제압하기', 6: '마을 안길로 들어가 신호탄 쏘기', 7: '바닷가 길의 전차에 지원 요청하기', 8: '전차와 함께 카지노 진지로 가기', 9: '무너진 카지노를 확보하고 신호탄 쏘기', 11: '방어선을 끝까지 지키기', 21: '자갈 해변을 건너 절벽 밑까지 가기', 22: '갈고리를 쏘아 절벽 오르기', 23: '절벽 위 포대 확인하기', 24: '안쪽에 숨긴 대포 두 문 파괴하기', 25: '포대로 돌아와 신호탄 쏘기' },
+  s: { 0: '', 1: '기관총이 멈출 때 장애물에서 장애물로 달리세요', 2: '방파제 뒤는 안전합니다', 3: '설치하는 동안 분대가 엄호합니다', 4: '7미터 넘게 떨어지세요', 5: '수류탄을 던지거나 뒷문으로 들어가세요', 6: '집 사이 가운데 길로 가세요', 7: '카지노 벽은 소총과 수류탄으로 못 뚫습니다', 8: '전차 뒤에 붙으면 총알이 막힙니다. 멀어지면 전차가 멈춥니다', 9: '남은 적을 조심하세요', 11: '한 명이라도 남아 지키면 됩니다. 모두 쓰러지면 집니다', 21: '바위와 구덩이 뒤에 숨으며 달리세요', 22: '가운데는 가깝지만 적이 많고, 오른쪽 끝은 멀지만 조용합니다. 갈고리를 쏜 뒤 앞으로 밀어 오르세요', 23: '구덩이가 많습니다. 숙이면 숨을 수 있습니다', 24: '나무 울타리 사이를 찾아보세요', 25: '남은 적을 조심하세요' },
+  a: { hook: '갈고리 쏘기', tube: '폭약통 챙기기', set: '누르고 있기: 설치', nest: '누르고 있기: 제압', flare: '누르고 있기: 신호탄', tank: '누르고 있기: 지원 요청', rope: '밧줄 잡기', therm: '누르고 있기: 대포 파괴' },
+  y: { b1: '30초 전! 장비 확인해!', b2: '문이 열리면 멈추지 말고 달려!', b3: '행운을 빈다. 해변에서 보자!', f1: '드디어 집으로 돌아간다. 준비해!', f3: '프랑스 땅이다. 우리가 먼저 간다!', ramp: '문 열렸다! 나가! 나가!', mg: '기관총이다! 장애물 뒤로!', go: '쏘는 게 멈췄다! 지금 뛰어!', sup: '기관총이 조용해졌다! 전진!', wall: '방파제다! 여기 붙어!', tube: '폭약통 확보! 철조망으로!', fuse: '터진다! 엎드려!', gap: '길이 열렸다! 모래언덕으로!', n1: '진지 하나 제압! 하나 남았다!', n2: '기관총 전부 제압! 마을로!', man: '한 명 쓰러졌다!', fgap: '영국군이 철조망을 뚫었다! 전차를 찾아!', tk1: '전차가 움직인다! 뒤에 붙어!', tk2: '카지노가 보인다! 쏴!', cas: '카지노가 무너졌다! 전진!', u1: '저 절벽이 우리 목표다! 밧줄 준비해!', u3: '레인저가 길을 연다! 준비!', base: '절벽 밑이다! 밧줄 걸렸다, 올라가!', top: '올라왔다! 포대로!', empty: '대포가 없다! 전신주뿐이야! 안쪽을 찾아!', g1: '대포 하나 파괴! 하나 더 있다!', g2: '대포 두 문 다 부쉈다! 포대로 돌아가!', mg1: '기관총 진지 제압!', d1: '상륙정이다! 자리를 지켜!', d2: '철조망이 뚫렸다! 올라온다!', d3: '멈췄다! 방어선을 지켰다!', d4: '참호 안까지 들어왔다!', sm: '연막이다! 지금 건너!', br: '브렌, 엄호 사격! 지금 움직여!', hook: '갈고리가 걸렸다! 올라가!', rush: '적이 몰려온다! 남은 대포로 서둘러!', side: '포대 뒤쪽이 비었다!' },
+  win: { US: '포대를 침묵시켰습니다', GB: '해변이 열렸습니다', FR: '카지노를 되찾았습니다', DE: '방어선을 지켰습니다' }, lose: '분대가 모두 쓰러졌습니다', loseD: '방어선이 무너졌습니다', left: n => `남은 동료 ${n}명 가운데 한 사람이 이어서 싸웁니다.`, S: '연막', B: '엄호', smk: '연막',
   n: { US: ['미국', '제2레인저대대 · 절벽 상륙', '밧줄로 절벽을 올라 숨긴 대포 파괴'], GB: ['영국', '제3보병사단 · 07:25 상륙', '철조망을 폭파하고 해안 진지 제압'], FR: ['프랑스', '키페르 코만도 · 07:31 상륙', '전차를 불러 위스트르앙 카지노 탈환'], DE: ['독일', '제716사단 · 해안 방어', '상륙군을 막아 방어선 지키기'] },
   res: (t, a, n, d) => `걸린 시간 ${t} · 분대 생존 ${a}/${n} · 다시 일어선 횟수 ${d}`, resD: (t, k, d) => `걸린 시간 ${t} · 멈춰 세운 병사 ${k} · 다시 일어선 횟수 ${d}`,
   hd: { US: '실제 푸앵트 뒤 오크에서는 레인저 225명이 약 30미터 절벽을 밧줄로 올랐습니다. 포대에는 대포 대신 전신주가 놓여 있었고, 진짜 대포는 안쪽에서 찾아 부쉈습니다. 이틀 뒤 싸울 수 있는 사람은 약 90명이었습니다. 이 게임은 여러 해변을 한 해안으로 이어 붙였고, 지형과 분대는 지어낸 것입니다.', GB: '실제 소드 해변에는 이날 약 29,000명이 상륙했고, 사상자는 약 630명으로 전해집니다. 해변은 열렸지만 그날 목표였던 캉에는 닿지 못했습니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', FR: '필리프 키페르가 이끈 프랑스인 코만도 177명은 이날 소드 해변에 내려 위스트르앙의 카지노 진지를 빼앗았습니다. 약 40명이 죽거나 다친 것으로 전해집니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', DE: '이 게임의 결말은 실제와 다를 수 있습니다. 실제로는 나치 독일이 점령한 해안이 이날 뚫렸고, 프랑스 해방이 시작됐습니다. 오후에 제21기갑사단이 바다까지 반격했지만 해변을 되찾지 못했습니다. 이 게임의 지형과 인물은 지어낸 것입니다.' } },
@@ -31,16 +31,16 @@ en: { go: 'Choose your country', lang: '한국어', son: 'Sound on', soff: 'Soun
   F: 'Fire', A: 'Aim', R: 'Reload', C: 'Crouch', G: 'Grenade', hp: 'Health', gren: 'Grenades', squad: 'Squad', pause: 'Paused', resume: 'Resume', restart: 'Start over', sens: 'Look speed',
   dead: 'You are down', again: 'Try again from here', cover: 'In cover', exp: 'Exposed', crouchtip: 'Crouch to take cover', reload: 'Reloading', empty: 'Reload', best: 'Best time', re: 'Choose again',
   deadI: 'Crouch behind obstacles while the guns fire and run when they stop. Shooting at a muzzle keeps it quiet for a moment.', deadD: 'Crouching behind sandbags stops bullets. Stand only to fire, and duck to recover when hit.',
-  o: { 0: 'Wait until the craft reaches the shore', 1: 'Cross the beach to the seawall', 2: 'Pick up the bangalore behind the seawall', 3: 'Set the bangalore under the wire', 4: 'Get back! It is about to blow', 5: 'Silence both machine gun nests on the dunes', 6: 'Enter the village lane and fire a flare', 7: 'Ask the tank on the beach road for support', 8: 'Advance on the casino with the tank', 9: 'Secure the ruined casino and fire a flare', 11: 'Hold the line to the end', 21: 'Cross the shingle to the foot of the cliff', 22: 'Climb the cliff by rope', 23: 'Check the gun battery on the cliff', 24: 'Destroy the two guns hidden inland', 25: 'Return to the battery and fire a flare' },
-  s: { 0: '', 1: 'Run from obstacle to obstacle when the guns pause', 2: 'You are safe behind the wall', 3: 'Your squad will cover you', 4: 'Stay more than 7 metres away', 5: 'Throw a grenade, or go in by the back door', 6: 'Take the lane between the houses', 7: 'Rifles and grenades cannot break the casino walls', 8: 'Stay behind the tank for cover. It stops if you fall back', 9: 'Watch for anyone left', 11: 'You lose if five get past the trench. Stop the nearest first', 21: 'Run between the rocks and craters', 22: 'Take the rope, then push forward to climb', 23: 'Craters are everywhere. Crouch in one to hide', 24: 'Look among the hedgerow trees', 25: 'Watch for anyone left' },
-  a: { tube: 'Pick up bangalore', set: 'Hold: set charge', nest: 'Hold: clear nest', flare: 'Hold: fire flare', tank: 'Hold: ask for support', rope: 'Take the rope', therm: 'Hold: destroy gun' },
-  y: { b1: 'Thirty seconds! Check your gear!', b2: 'When the ramp drops, keep moving!', b3: 'Good luck. See you on the beach!', f1: 'We are going home. Get ready!', f3: 'That is France. We go first!', ramp: 'Ramp down! Go! Go!', mg: 'Machine gun! Get behind something!', go: 'They stopped firing! Run!', sup: 'That gun is quiet! Move up!', wall: 'Seawall! Get tight against it!', tube: 'Got the bangalore! To the wire!', fuse: 'Fire in the hole!', gap: 'We have a gap! Up the dunes!', n1: 'One nest down! One to go!', n2: 'Both guns are out! Into the village!', man: 'Man down!', fgap: 'The British cut the wire! Find that tank!', tk1: 'Tank is moving! Get behind it!', tk2: 'There is the casino! Fire!', cas: 'The casino is down! Forward!', u1: 'That cliff is ours! Get the ropes ready!', u3: 'Rangers lead the way! Stand by!', base: 'We are at the cliff! Ropes are up, climb!', top: 'We are up! To the battery!', empty: 'No guns here! Just telephone poles! Search inland!', g1: 'One gun gone! There is another!', g2: 'Both guns destroyed! Back to the battery!', mg1: 'Machine gun nest is out!', d1: 'Landing craft! Hold your position!', d2: 'They are through the wire!', d3: 'They have stopped! The line held!', d4: 'One got past! Stop them!' },
-  win: { US: 'The battery is silent', GB: 'The beach is open', FR: 'The casino is taken back', DE: 'The line held' }, lose: 'The line was broken', thru: 'Past',
-  n: { US: ['United States', '2nd Ranger Battalion · Cliff assault', 'Climb by rope, destroy the hidden guns'], GB: ['United Kingdom', '3rd Infantry Division · 07:25', 'Blow the wire, silence the strongpoint'], FR: ['France', 'Kieffer commando · 07:31', 'Bring a tank to the Ouistreham casino'], DE: ['Germany', '716th Division · Coastal defence', 'Stop the landing and hold the line'] },
+  o: { 0: 'Wait until the craft reaches the shore', 1: 'Cross the beach to the seawall', 2: 'Pick up the bangalore behind the seawall', 3: 'Set the bangalore under the wire', 4: 'Get back! It is about to blow', 5: 'Silence both machine gun nests on the dunes', 6: 'Enter the village lane and fire a flare', 7: 'Ask the tank on the beach road for support', 8: 'Advance on the casino with the tank', 9: 'Secure the ruined casino and fire a flare', 11: 'Hold the line to the end', 21: 'Cross the shingle to the foot of the cliff', 22: 'Fire a grapnel and climb the cliff', 23: 'Check the gun battery on the cliff', 24: 'Destroy the two guns hidden inland', 25: 'Return to the battery and fire a flare' },
+  s: { 0: '', 1: 'Run from obstacle to obstacle when the guns pause', 2: 'You are safe behind the wall', 3: 'Your squad will cover you', 4: 'Stay more than 7 metres away', 5: 'Throw a grenade, or go in by the back door', 6: 'Take the lane between the houses', 7: 'Rifles and grenades cannot break the casino walls', 8: 'Stay behind the tank for cover. It stops if you fall back', 9: 'Watch for anyone left', 11: 'One man left standing is enough. You lose if everyone falls', 21: 'Run between the rocks and craters', 22: 'The middle is close but guarded, the far right is quiet. Fire the hook, then push forward to climb', 23: 'Craters are everywhere. Crouch in one to hide', 24: 'Look among the hedgerow trees', 25: 'Watch for anyone left' },
+  a: { hook: 'Fire grapnel', tube: 'Pick up bangalore', set: 'Hold: set charge', nest: 'Hold: clear nest', flare: 'Hold: fire flare', tank: 'Hold: ask for support', rope: 'Take the rope', therm: 'Hold: destroy gun' },
+  y: { b1: 'Thirty seconds! Check your gear!', b2: 'When the ramp drops, keep moving!', b3: 'Good luck. See you on the beach!', f1: 'We are going home. Get ready!', f3: 'That is France. We go first!', ramp: 'Ramp down! Go! Go!', mg: 'Machine gun! Get behind something!', go: 'They stopped firing! Run!', sup: 'That gun is quiet! Move up!', wall: 'Seawall! Get tight against it!', tube: 'Got the bangalore! To the wire!', fuse: 'Fire in the hole!', gap: 'We have a gap! Up the dunes!', n1: 'One nest down! One to go!', n2: 'Both guns are out! Into the village!', man: 'Man down!', fgap: 'The British cut the wire! Find that tank!', tk1: 'Tank is moving! Get behind it!', tk2: 'There is the casino! Fire!', cas: 'The casino is down! Forward!', u1: 'That cliff is ours! Get the ropes ready!', u3: 'Rangers lead the way! Stand by!', base: 'We are at the cliff! Ropes are up, climb!', top: 'We are up! To the battery!', empty: 'No guns here! Just telephone poles! Search inland!', g1: 'One gun gone! There is another!', g2: 'Both guns destroyed! Back to the battery!', mg1: 'Machine gun nest is out!', d1: 'Landing craft! Hold your position!', d2: 'They are through the wire!', d3: 'They have stopped! The line held!', d4: 'They are in the trench!', sm: 'Smoke is out! Cross now!', br: 'Bren, covering fire! Move!', hook: 'The hook holds! Climb!', rush: 'They are coming! Get to the last gun!', side: 'The far side is clear!' },
+  win: { US: 'The battery is silent', GB: 'The beach is open', FR: 'The casino is taken back', DE: 'The line held' }, lose: 'The whole squad is down', loseD: 'The line has fallen', left: n => `One of the ${n} still standing fights on.`, S: 'Smoke', B: 'Cover', smk: 'Smoke',
+  n: { US: ['United States', '2nd Ranger Battalion · Cliff assault', 'Climb by rope, destroy the hidden guns', 'US'], GB: ['United Kingdom', '3rd Infantry Division · 07:25', 'Blow the wire, silence the strongpoint', 'UK'], FR: ['France', 'Kieffer commando · 07:31', 'Bring a tank to the Ouistreham casino'], DE: ['Germany', '716th Division · Coastal defence', 'Stop the landing and hold the line'] },
   res: (t, a, n, d) => `Time ${t} · Squad alive ${a}/${n} · Got back up ${d}`, resD: (t, k, d) => `Time ${t} · Soldiers stopped ${k} · Got back up ${d}`,
   hd: { US: 'At the real Pointe du Hoc, 225 Rangers climbed cliffs of about 100 feet by rope. The battery held telephone poles instead of guns; the real guns were found and destroyed inland. Two days later about 90 men could still fight. This game joins several beaches into one coast, and its terrain and squad are invented.', GB: 'About 29,000 men landed on the real Sword Beach that day, with roughly 630 casualties. The beach was opened, but Caen, the goal for the day, was not reached. The terrain and squad here are simplified and invented.', FR: 'The 177 French commandos led by Philippe Kieffer landed on Sword Beach that day and took the casino strongpoint in Ouistreham. About 40 are reported killed or wounded. The terrain and squad here are simplified and invented.', DE: 'The ending here can differ from history. In reality, the coast occupied by Nazi Germany was broken open that day and the liberation of France began. The 21st Panzer Division counterattacked as far as the sea that afternoon but could not retake the beaches. The terrain and people here are invented.' } } }
 // 나라: 총(탄창·연사 간격). DE는 참호에서 버티는 다른 임무
-const NA = { US: { mag: 8, cd: .2, gun: 'M1 Garand' }, GB: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, FR: { mag: 10, cd: .82, bolt: 1, gun: 'Lee-Enfield No.4' }, DE: { mag: 5, cd: .95, bolt: 1, gun: 'Kar98k' } }
+const NA = { US: { mag: 8, cd: .2, gun: 'M1 Garand' }, GB: { mag: 10, cd: .82, bolt: 1, one: 1, sp: .5, gun: 'Lee-Enfield No.4' }, FR: { mag: 10, cd: .82, bolt: 1, one: 1, sp: .5, gun: 'Lee-Enfield No.4' }, DE: { mag: 5, cd: .95, bolt: 1, gun: 'Kar98k' } }
 let NC = NA[store.get('nation')] ? store.get('nation') : 'GB', DE = NC === 'DE', FR = NC === 'FR', US = NC === 'US', NG = NA[NC]
 let L = store.get('lang') || (/^ko/i.test(navigator.language) ? 'ko' : 'en'), X = TX[L] || TX.en
 const TOUCH = matchMedia('(pointer:coarse)').matches || /[?&]touch/.test(location.search)
@@ -222,12 +222,12 @@ const craft = (b, ramp, uk) => {
   if (ramp) { b.box(3, .12, 2.3, '#666b62', 0, -.3, -5.5, -.35) } return b }
 const rampB = (b, uk) => { if (uk) { b.box(2.75, 1.75, .1, '#6b737b', 0, .9, 0); for (let i = 0; i < 6; i++) b.box(2.6, .05, .05, '#4b525a', 0, .25 + i * .27, .07); return b.box(.07, 1.7, .08, '#4b525a', -1.3, .9, .05).box(.07, 1.7, .08, '#4b525a', 1.3, .9, .05) }
   b.box(3.1, 1.5, .12, '#666b62', 0, .75, 0).box(3.1, .16, .12, '#666b62', 0, 2.12, 0); for (const x of [-1.47, 0, 1.47]) b.box(.16, .6, .12, '#666b62', x, 1.77, 0); for (let i = 0; i < 6; i++) b.box(2.7, .05, .05, '#50554c', 0, .2 + i * .24, .08); for (const x of [-1.4, -.5, .5, 1.4]) b.box(.08, 1.5, .08, '#50554c', x, .75, .08); for (let i = 0; i < 9; i++) b.box(.025, .55, .03, '#3a3b3a', -1.25 + i * .3125, 1.77, 0); return b } // 위쪽은 앞이 보이는 창살
-for (const [x, z, r] of [[-26, 100, .08], [-47, 97, -.1], [21, 98, -.06], [43, 101, .12], [-90, 100, 0], [66, 103, .1], [150, 60, 0], [178, 66, -.1]]) { W.at(x, -.35, z, r); const k0 = seed; craft(W, 1, x < 60); seed = k0; for (let i = 0; i < 19; i++) sr(); // 배 모양이 바뀌어도 뒤에 놓는 것들의 자리는 그대로
+for (const [x, z, r] of [[-26, 100, .08], [-47, 97, -.1], [21, 98, -.06], [43, 101, .12], [-90, 100, 0], [66, 103, .1], [150, 60, 0], [178, 66, -.1]]) { W.at(x, -.35, z, r); const k0 = seed; craft(W, 1, x < 60); seed = k0; for (let i = 0; i < 19; i++) sr() // 배 모양이 바뀌어도 뒤에 놓는 것들의 자리는 그대로
   COV.push([x, z, 2, 1.8]); OB.push([x, z, 3]) }
 // 진지: 0·1은 모래언덕(바다 쪽), 2는 카지노(안길 끝, 서쪽을 봄). r은 방향
 const NEST = [[-24, -14, 0], [25, -14, 0], [-46, -51, PI / 2], [81, -1.6, 0]].map(([x, z, r], i) => { const y = i === 2 ? H(x, z) - .1 : i === 3 ? H(x, z - 1) - .1 : H(x, z + 2) - .5, k = i === 2 ? .1 : 0; W.at(x, y, z, r); W.box(5.6, 2.4, .6, '#8b897e', 0, -.5, 2).box(5.6, .5, 4.6, '#7d7b70', 0, 2, 0).box(2, 1, .7, '#8b897e', -1.8, 1.2, 2).box(2, 1, .7, '#8b897e', 1.8, 1.2, 2).box(.6, 3.4, 4.4, '#87857a', -2.6, .4, 0).box(.6, 3.4, 4.4, '#87857a', 2.6, .4, 0).box(1.7, 3, .5, '#87857a', -1.7, .4, -2.1).box(1.7, 3, .5, '#87857a', 1.7, .4, -2.1).box(2.2, .9, .3, '#1b1c1a', 0, 1.2, 1.4).box(5.8, .2, 4.8, i === 2 ? '#77756b' : '#8f8a5c', 0, 2.33, 0); for (let q = 0; q < 9; q++) W.box(.75, .24, .4, '#8d8260', -3 + q * .75, .62 + (q % 2) * .05, 2.5, 0, sr(-.2, .2)); OB.push([x, z, 3.1]); COV.push([x, z, 2.4, y + 2.2]); return { i, x, z, y, gun: V(x + sin(r) * 2.75, y + 1.15 + k, z + cos(r) * 2.75), t: 1, on: false, sup: 0, dead: false, n: 0 } })
 const PIT = [[-11, -16], [10, -16], [-16, -24], [17, -25], [7, -48], [-19, -54], [-30, -48]].map(([x, z]) => { const y = H(x, z); W.at(x, y, z); for (let k = 0; k < 14; k++) { const a = -.4 + k % 7 * .6; W.box(.75, .25, .42, k % 2 ? '#8d8260' : '#7c7356', cos(a) * 1.3, .15 + floor(k / 7) * .24, sin(a) * 1.3, 0, -a + PI / 2) } COV.push([x, z + 1.1, .9, y + .55]); return { x, z, y } })
-const PITU = [[88, .4], [99, .6], [107, -.4], [85, -20], [101, -23], [80, -44], [107, -38], [93, -53]].map(([x, z]) => { const y = H(x, z); W.at(x, y, z); for (let k = 0; k < 14; k++) { const a = -.4 + k % 7 * .6; W.box(.75, .25, .42, k % 2 ? '#8d8260' : '#7c7356', cos(a) * 1.3, .15 + floor(k / 7) * .24, sin(a) * 1.3, 0, -a + PI / 2) } COV.push([x, z + 1.1, .9, y + .55]); return { x, z, y } })
+const PITU = [[88, .4], [99, .6], [94, -3.6], [85, -20], [101, -23], [80, -44], [107, -38], [93, -53]].map(([x, z]) => { const y = H(x, z); W.at(x, y, z); for (let k = 0; k < 14; k++) { const a = -.4 + k % 7 * .6; W.box(.75, .25, .42, k % 2 ? '#8d8260' : '#7c7356', cos(a) * 1.3, .15 + floor(k / 7) * .24, sin(a) * 1.3, 0, -a + PI / 2) } COV.push([x, z + 1.1, .9, y + .55]); return { x, z, y } })
 // 절벽: 떨어진 바위, 밧줄 셋, 빈 포대, 숨긴 대포 둘
 for (const [x, z, q] of [[86, 31, 1.3], [98, 29, 1.2], [91, 22, 1.5], [81, 21, 1.3], [103, 22, 1.4], [95, 13.5, 1.3], [85, 14, 1.2], [108, 15, 1.4]]) { const y = H(x, z); W.at(x, y + q * .4, z, sr(0, 6), sr(-.3, .3)); W.add(new T3.DodecahedronGeometry(q, 0), '#a39679').add(new T3.DodecahedronGeometry(q * .5, 0), '#93876d', q * .9, -q * .2, .5); COV.push([x, z, q * .95, y + q * 1.05]); OB.push([x, z, q * .9]) }
 for (let i = 0; i < 120; i++) { const x = sr(74, 122), z = sr(6.6, 9.4), y = H(x, z); W.at(x, y, z, sr(0, 6), sr(0, 3)); W.add(new T3.DodecahedronGeometry(z > 6.5 ? sr(.15, .5) : sr(.4, 1), 0), sr() > .5 ? '#a99b7d' : '#968a70') }
@@ -330,7 +330,7 @@ let MANS = 0; const CW = V(0, 0, 0)
 class Body {
   constructor(n) { this.n = n; this.p = []; this.c = []; this.u = []; this.si = []; this.sw = []; this.ix = [] }
   loft(R, o = {}) {
-    const N = max(4, Math.round((o.n || 1) * this.n)), b0 = this.p.length / 3, D = V(0, 0, 0), A = V(0, 0, 0), E = V(0, 0, 0), ref = o.ref || V(1, 0, 0), L = [...R]; let len = 0
+    if (this.n < 5) { if (o.lo) return this; if (R.length > 4) R = R.filter((q, i) => i % 2 === 0 || i === R.length - 1) } const N = max(4, Math.round((o.n || 1) * this.n)), b0 = this.p.length / 3, D = V(0, 0, 0), A = V(0, 0, 0), E = V(0, 0, 0), ref = o.ref || V(1, 0, 0), L = [...R]; let len = 0
     const e0 = [...R[0]], e1 = [...R[R.length - 1]]; e0[3] = e0[4] = e1[3] = e1[4] = .0005; L.unshift(e0); L.push(e1)
     L.forEach((r, i) => {
       const a = L[max(i - 1, i < 2 ? 1 : 0)], b = L[min(i + 1, i > L.length - 3 ? L.length - 2 : L.length)] ; D.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (o.dir) D.copy(o.dir); D.normalize()
@@ -394,7 +394,7 @@ const soldier = (k, n) => {
   else H2([[1.655, .085, .106, .004, hd], [1.646, .112, .136, .004, hd], [1.65, .115, .139, .004], [1.672, .107, .128], [1.705, .105, .125], [1.74, .092, .11], [1.77, .06, .074], [1.782, .022, .028]], (t, r) => [1 + (r[1] < 1.66 && sin(t) > .6 ? .06 : 0)])
   // 멜빵·주머니·배낭
   for (const x of [-1, 1]) {
-    b.loft([[x * .075, 1.03, -.125, .02, .006, web, 0, 1, .5], [x * .08, 1.15, -.136, .02, .006, web, 1], [x * .085, 1.28, -.14, .02, .006, web, 1], [x * .088, 1.37, -.112, .02, .006, web, 1], [x * .085, 1.425, -.03, .02, .006, web, 1], [x * .08, 1.42, .06, .02, .006, web, 1], [x * .075, 1.36, .118, .02, .006, web, 1]], { n: .4, flat: 1, sq: .5 })
+    b.loft([[x * .075, 1.03, -.125, .02, .006, web, 0, 1, .5], [x * .08, 1.15, -.136, .02, .006, web, 1], [x * .085, 1.28, -.14, .02, .006, web, 1], [x * .088, 1.37, -.112, .02, .006, web, 1], [x * .085, 1.425, -.03, .02, .006, web, 1], [x * .08, 1.42, .06, .02, .006, web, 1], [x * .075, 1.36, .118, .02, .006, web, 1]], { n: .4, flat: 1, sq: .5, lo: 1 })
     if (hi) for (const [px, w] of en ? [[.065, .03], [.125, .028]] : [[.085, .042]]) b.loft([[x * px, .955, -.135 + px * .18, w * .92, .02, dk(web, .75), 0], [x * px, .962, -.14 + px * .18, w, .026, web, 0], [x * px, 1.04, -.142 + px * .18, w, .027, web, 0], [x * px, 1.045, -.142 + px * .18, w * 1.04, .029, dk(web, 1.1), 0], [x * px, 1.07, -.14 + px * .18, w * 1.02, .024, dk(web, 1.1), 0]], { dir: V(0, 1, 0), sq: .45, flat: 1, n: .8 })
   }
   const pk = en ? '#6b6549' : '#75704e'; if (en) { b.loft([[.06, .985, .165, .052, .052, '#4b5248', 0], [.06, .99, .165, .055, .055, '#4b5248', 0], [.06, .84, .17, .055, .055, '#4b5248', 0]].sort((a, b) => a[1] - b[1]), { dir: V(0, 1, 0), flat: 1 }); b.loft([[-.07, .84, .16, .07, .03, dk(pk, .7), 0], [-.07, .85, .16, .075, .035, pk, 0], [-.07, 1.0, .155, .072, .032, pk, 0]], { dir: V(0, 1, 0), sq: .5, flat: 1 }) }
@@ -409,16 +409,16 @@ const soldier = (k, n) => {
   }
   return b.geo()
 }
-const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 3)])
+const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 4)])
 const man = k => {
-  const g = new T3.Group(), [u, v, v2] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
+  const g = new T3.Group(), [u, v, far] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
   JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.97 + (i * 37 % 7) * .01 + i * 1e-4)
-  return { g, m, J, u, v, v2, wr: 0, wc: 0, wa: 0, id: i }
+  return { g, m, J, u, v, far, wr: 0, wc: 0, wa: 0, id: i }
 }
-const suit = (o, k) => { [o.u, o.v, o.v2] = gear(k); o.m.geometry = o.u }
+const suit = (o, k) => { [o.u, o.v, o.far] = gear(k); o.m.geometry = o.u }
 // 자세: 달리기(엉덩이·무릎·발목, 어깨 반대로 돌기), 무릎쏴, 서기, 쓰러짐. 디딘 발이 땅에 닿게 골반 높이를 맞춘다
 const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
-  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < 17 ? o.u : far < 38 ? o.v : o.v2; o.m.castShadow = far < 46
+  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < 14 ? o.u : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
   o.ph = (o.ph ?? o.id * 1.7) + dt * (10.4 + o.id % 5 * .3) * (run || 0) + dt * .9 * (run ? 0 : 1) * 0; o.br = (o.br || o.id) + dt * 1.6; o.wr += ((run && !fall ? 1 : 0) - o.wr) * k; o.wc += ((crouch && !fall ? 1 : 0) - o.wc) * k; o.wa += ((crouch || aim ? 1 : 0) - o.wa) * k
   const r = o.wr, c = o.wc, s = max(0, 1 - r - c), p = o.ph; let up = -9
   for (const [i, a, q] of [[4, 0, 0], [7, PI, 1]]) {
@@ -434,14 +434,15 @@ const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
 }
 
 const at = H
+const rope = x => { const w = new B(); let a = V(x, H(x, 9) + .1, 8.2); for (let z = 7.6; z >= -1.4; z -= .3) { const b = V(x, H(x, z) + .35, z + .35), m = a.clone().add(b).multiplyScalar(.5), l = a.distanceTo(b); w.o.compose(m, new T3.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()), V(1, 1, 1)); w.cyl(.04, .04, l * 1.03, '#d8c89c', 0, 0, 0, 0, 0, 0, 5); a = b } return w.mesh() }
 // ── 상태 ──
 const P = { x: 0, y: 0, z: 0, yaw: 0, pit: 0, vx: 0, vz: 0, eye: 1.65, hp: 100, cr: false, aim: false, mag: NG.mag, gr: 4, rl: 0, cd: 0, hurtT: 9, bob: 0, st: 0, safe: false }
 let G = {}, shake = 0, kick = 0, mode = 'title', hold = 0, fireHeld = false, acting = false
 const SQ = [], EN = [], NADE = [], SHELL = []
-for (let i = 0; i < 11; i++) SQ.push(Object.assign(man('GB'), { i }))
-for (const p of PITU) EN.push(Object.assign(man('DE'), p))
-const BOAT = new T3.Group(), RAMP = new T3.Group(), HULL = [0, 1].map(k => [craft(new B(), 0, k).mesh(MT, BOAT), rampB(new B(), k).mesh(MT, RAMP)]); S.add(BOAT); RAMP.position.set(0, .1, -4.5); BOAT.add(RAMP)
-const hull = () => HULL.forEach((h, k) => h.forEach(m => { m.visible = !!k === !US })) // 미국은 LCVP, 나머지는 LCA
+for (let i = 0; i < 29; i++) SQ.push(Object.assign(man('GB'), { i }))
+for (let i = 0; i < 19; i++) EN.push(man('DE'))
+const BOAT = new T3.Group(), RAMP = new T3.Group(), HULL = [0, 1].map(k => [craft(new B(), 0, k).mesh(MT, BOAT), rampB(new B(), k).mesh(MT, RAMP)]); S.add(BOAT); RAMP.position.set(0, .1, -4.5); BOAT.add(RAMP); const SIDE = [-10, 10].map(x => { const b = BOAT.clone(); b.userData.x = x; S.add(b); return b })
+const hull = () => { for (const b of [BOAT, ...SIDE]) for (const q of [b, b.children[2]]) for (const k of [0, 1]) q.children[k].visible = !!k === !US } // 미국은 LCVP, 나머지는 LCA
 const TANK = new T3.Group(); tankB(new B()).mesh(MT, TANK); S.add(TANK); const TC = [999, 999, 2.1, 9], TO = [999, 999, 2.4], TW = [[0, -30], [0, -48], [-6, -51], [-16, -51]]; COV.push(TC); OB.push(TO)
 const tankAt = (x, z, r) => { TC[0] = TO[0] = x; TC[1] = TO[1] = z; const y = H(x, z); TC[3] = y + 2.5; TANK.position.set(x, y - .05, z); TANK.rotation.y = r }
 const TUBE = new B().cyl(.05, .05, 1.7, '#5e6340', 0, .06, -.14, 0, 0, PI / 2).cyl(.05, .05, 1.7, '#5e6340', 0, .06, 0, 0, 0, PI / 2).cyl(.05, .05, 1.7, '#5e6340', 0, .16, -.07, 0, 0, PI / 2).mesh(); const TP = [6.5, 3.2]
@@ -492,14 +493,16 @@ function blocked(a, b, skip) {
 }
 const pv = V(0, 0, 0), chest = () => pv.set(P.x, P.y + P.eye - .22, P.z)
 
+const HK = [], SMOKE = [], DPOS = [[-12.2, -16.6], [-9.8, -16.4], [8.8, -16.4], [11.3, -16.6], [-6, -15.4], [-3, -15.2], [3.2, -15.3], [6, -15.6], [-16.4, -15.8], [15.6, -15.8], [-19.5, -16.4], [19, -16.3], [-15.5, -23], [-17, -24.4], [16.5, -24], [-7, -21.5], [7.5, -21.8], [-2.5, -22.5], [2.8, -23]].map(([x, z]) => ({ x, z, y: at(x, z) }))
 function reset() {
   const b0 = US ? 130 : 190, b1 = US ? 45 : 104, bx = US ? 92 : 0
   G = { b0, b1, bx, climb: false, guns: [0, 0], stage: 0, t: 0, bt: 0, boat: b0, said: 0, blown: false, fuse: 0, deaths: 0, downs: 0, over: false, cp: null, clock: 0 }
   Object.assign(P, { x: bx + .6, z: b0 + 3, yaw: 0, pit: 0, vx: 0, vz: 0, hp: 100, cr: false, aim: false, mag: NG.mag, gr: 4, rl: 0, cd: 0, hurtT: 9 })
   NEST.forEach((n, i) => Object.assign(n, { t: 3 + i * 2.2, on: false, sup: 0, dead: false, n: 0 })); SHELL.length = 0; for (const n of NADE) S.remove(n.m); NADE.length = 0
-  SQ.forEach((s, i) => Object.assign(s, { bx: bx + [-1, 0, 1][i % 3], bz: -3.4 + floor(i / 3) * 1.5, dead: false, x: 0, z: 0, tx: 0, tz: 0, w: .25 + i * .22, run: 0, out: false, fall: 0 }))
+  SQ.forEach((s, i) => { const b = i < 11 ? 0 : i < 20 ? 1 : 2, q = b ? (i - 11) % 9 : i, o = [0, -10, 10][b]; Object.assign(s, { bx: bx + o + [-1, 0, 1][q % 3], bz: -3.4 + floor(q / 3) * 1.5, dead: false, gone: false, x: 0, z: 0, tx: 0, tz: 0, w: US ? .05 + floor(q / 3) * .16 : NC === 'GB' ? .2 + q * .42 : .25 + q * .22, run: 0, out: false, fall: 0 }); s.g.visible = true }) // 미국은 한꺼번에, 영국은 줄지어 내린다
   SQ[10].bx = bx - 1; SQ[9].bx = bx - .3; SQ[9].bz = 1.4; SQ[10].bz = 1.6
-  EN.forEach((e, i) => { const q = (US ? PITU : PIT)[i]; if (!q) { e.dead = true; e.fall = 1; e.y = -90; e.g.visible = false; return } Object.assign(e, q); e.dead = false; e.fall = 0; e.up = random() < .5; e.t = rr(1, 3); e.sh = rr(1, 4); e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.set(0, PI, 0); e.g.visible = true })
+  EN.forEach((e, i) => { const q = (DE ? DPOS : US ? PITU : PIT)[i]; Object.assign(e, { rush: false, gone: false, w: 0 }); if (!q) { e.dead = true; e.fall = 1; e.y = -90; e.g.visible = false; return } Object.assign(e, q); e.dead = false; e.fall = 0; e.up = random() < .5; e.t = rr(1, 3); e.sh = rr(1, 4); e.g.position.set(e.x, DE ? e.y : e.y - .1, e.z); e.g.rotation.set(0, PI, 0); e.g.visible = true })
+  for (const h of HK) S.remove(h); HK.length = 0; SMOKE.length = 0; G.sm = 2; G.bc = 0; G.hk = null
   GAPW.visible = true; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]); RAMP.rotation.x = 0; P.y = at(P.x, P.z)
   NEST[0].dead = NEST[1].dead = US; NEST[2].dead = !FR; NEST[3].dead = !US; if (US) TUBE.visible = false; G.fire = false; G.ph = 3; G.tk = 0; if (FR) tankAt(6, -25, PI / 2); else { TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50 } FIRES.length = 6
   hull(); SQ.forEach(s => suit(s, DE ? 'GB' : NC))
@@ -509,21 +512,22 @@ function reset() {
 const spawn = s => { s.x = s.tx = rr(-32, 32); s.z = rr(90, 98); s.tz = rr(76, 86); s.dead = false; s.fall = s.w = 0; s.out = true; s.g.rotation.set(0, 0, 0) }
 const say = (k, d = 2.8) => { const e = $('#say'); e.textContent = X.y[k] || k; e.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { e.style.opacity = 0 }, d * 1000) }
 const stage = n => { G.stage = n; if (n === 1 || n === 2 || n >= 5 && n < 10 || n > 20) G.cp = { stage: n, x: P.x, z: n === 1 || n === 21 ? G.b1 - 7 : P.z }; hud() }
-const alive = () => SQ.filter(s => !s.dead).length
+const pool = () => DE ? EN : SQ, alive = () => pool().filter(s => !s.dead).length, TOT = () => DE ? 20 : 30
+const canS = () => NC === 'GB' && G.sm > 0 && G.stage > 0 && G.stage < 6, canB = () => NC === 'GB' && G.stage > 0 && G.stage < 6 && G.clock > (G.bc || 0) && NEST.some(n => n.i < 2 && !n.dead) && alive() > 0
 let hs = ''; const DN = () => NEST.filter(n => n.i < 2 && n.dead).length, ceilL = () => G.stage === 11 ? Math.ceil(G.left) : 0
 function hud() {
-  const k = [NC, G.guns.join(), ceilL(), G.br, G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), L, DN()].join(); if (k === hs) return; hs = k
-  const o = $('#obj'); o.textContent = DE ? X.o[G.stage] + (G.stage === 11 ? ` (${mmss(ceilL())} · ${X.thru} ${G.br}/5)` : '') : X.o[G.stage] + (G.stage === 5 ? ` (${DN()}/2)` : G.stage === 24 ? ` (${G.guns[0] + G.guns[1]}/2)` : ''); const s = document.createElement('small'); s.textContent = X.s[G.stage]; o.append(s)
-  const a = $('#ammo'); a.textContent = P.rl > 0 ? '…' : P.mag; const m = document.createElement('small'); m.textContent = `${P.rl > 0 ? X.reload : P.mag ? NG.gun : X.empty} · ${X.gren} ${P.gr}`; a.append(m)
-  $('#life span').textContent = X.hp + (DE ? '' : ` · ${X.squad} ${alive()}/${SQ.length}`)
+  const k = [NC, G.guns.join(), ceilL(), G.br, G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), L, DN(), canS(), canB(), G.sm].join(); if (k === hs) return; hs = k
+  const o = $('#obj'); o.textContent = DE ? X.o[G.stage] + (G.stage === 11 ? ` (${mmss(ceilL())})` : '') : X.o[G.stage] + (G.stage === 5 ? ` (${DN()}/2)` : G.stage === 24 ? ` (${G.guns[0] + G.guns[1]}/2)` : ''); const s = document.createElement('small'); s.textContent = X.s[G.stage]; o.append(s)
+  const a = $('#ammo'); a.textContent = P.rl > 0 && !NG.one ? '…' : P.mag; const m = document.createElement('small'); m.textContent = `${P.rl > 0 ? X.reload : P.mag ? NG.gun : X.empty} · ${X.gren} ${P.gr}` + (NC === 'GB' ? ` · ${X.smk} ${G.sm}` : '') + (TOUCH || NC !== 'GB' ? '' : (canS() ? ` [F] ${X.S}` : '') + (canB() ? ` [Q] ${X.B}` : '')); a.append(m); $('#bS').classList.toggle('off', !canS()); $('#bB').classList.toggle('off', !canB())
+  $('#life span').textContent = X.hp + ` · ${X.squad} ${alive() + 1}/${TOT()}`
 }
 // ── 쏘기·던지기 ──
 const dir = V(0, 0, 0), eye = V(0, 0, 0), tv = V(0, 0, 0)
 function fire() {
-  if (P.cd > 0 || P.rl > 0 || G.stage < 1 || G.climb) return
+  if (NG.one && P.mag) P.rl = 0; if (P.cd > 0 || P.rl > 0 || G.stage < 1 || G.climb) return
   if (!P.mag) { sfx.click(); P.cd = .3; reload(); return }
   P.mag--; P.cd = NG.cd; sfx.shot(); if (NG.bolt) sfx.bolt(); else if (!P.mag) sfx.ping()
-  const sp = P.aim ? .002 : .016 + hypot(P.vx, P.vz) * .003; C.getWorldDirection(dir); dir.x += rr(-sp, sp); dir.y += rr(-sp, sp); dir.z += rr(-sp, sp); dir.normalize(); C.getWorldPosition(eye)
+  const sp = (P.aim ? .002 : .016 + hypot(P.vx, P.vz) * .003) * (NG.sp || 1); C.getWorldDirection(dir); dir.x += rr(-sp, sp); dir.y += rr(-sp, sp); dir.z += rr(-sp, sp); dir.normalize(); C.getWorldPosition(eye)
   kick = 1; P.pit += P.aim ? .009 : .016; fl.visible = true; fl.rotation.z = rr(0, 6); fl.t = .045; fL.intensity = 2.2
   let best = 260, hit = null
   for (let d = 1; d < best; d += .5) if (at(eye.x + dir.x * d, eye.z + dir.z * d) > eye.y + dir.y * d) { best = d; break }
@@ -537,29 +541,29 @@ function fire() {
   if (hit && DE) hit.w = 0; if (hit && hit.gun) { if (hit.sup <= 0 && G.stage < 5) say('sup', 1.8); hit.sup = max(hit.sup, 4.5); hit.on = false; mark() } else if (hit) { hit.dead = true; G.downs++; mark() }
 }
 const mark = () => { $('#x').style.filter = 'invert(1) sepia(1) saturate(9) hue-rotate(-40deg)'; setTimeout(() => { $('#x').style.filter = '' }, 130) }
-const reload = () => { if (P.rl > 0 || P.mag === NG.mag || G.stage < 1) return; P.rl = 1.7; P.aim = false; sfx.clip(); btns() }
+const reload = () => { if (P.rl > 0 || P.mag === NG.mag || G.stage < 1) return; P.rl = NG.one ? .34 : 1.7; P.aim = false; sfx.clip(); btns() }
 function toss() {
   if (P.gr < 1 || P.cd > 0 || G.stage < 1 || G.climb) return; P.gr--; P.cd = .6; C.getWorldDirection(dir); C.getWorldPosition(eye)
   const m = new T3.Mesh(nadeG, MT); m.castShadow = true; S.add(m); NADE.push({ m, p: eye.clone().addScaledVector(dir, .5), v: dir.clone().multiplyScalar(15).add(V(P.vx * .5, 4.2, P.vz * .5)), t: 2.3 }); sfx.clip()
 }
 function killNest(n) { if (n.dead || n.i === 2) return; if (n.i === 3) { n.dead = true; n.on = false; boom(n.x, n.z, 1.2, n.y + 1); FIRES[7] = [n.x, n.z, 1.6, n.y + 2]; say('mg1'); return } n.dead = true; n.on = false; boom(n.x, n.z + 1, 1.2, n.y + 1); FIRES[6 + n.i] = [n.x, n.z, 1.6, n.y + 2]; const k = DN(); say(k > 1 ? 'n2' : 'n1'); if (k > 1 && G.stage === 5) stage(6); else hud() }
 function hurt(d) { if (mode !== 'play' || G.god || G.clock < (G.calm || 0)) return; P.hp -= d; P.hurtT = 0; sfx.hurt(); shake = max(shake, .5); if (navigator.vibrate) navigator.vibrate(40); if (P.hp <= 0) die() }
-function die() { G.deaths++; mode = 'dead'; release(); show('#mD') }
-function revive() { G.climb = false; G.calm = G.clock + 3.5; const c = G.cp || { stage: 1, x: 0, z: 97 }; Object.assign(P, { x: c.x, z: c.z, hp: 100, vx: 0, vz: 0, mag: NG.mag, gr: max(P.gr, 2), rl: 0, cr: c.stage > 1, hurtT: 9, pit: 0, yaw: DE && c.stage === 11 ? PI : 0 }); if (G.stage < 5 && G.stage > c.stage) { G.stage = c.stage; G.fuse = 0; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]) } NEST.forEach((n, i) => { n.on = false; n.t = .3 }); G.fire = false; G.ph = 3; play() }
+function die() { G.deaths++; if (!alive()) { win(true); return } mode = 'dead'; $('#dI').textContent = X.left(alive()) + ' ' + (DE ? X.deadD : X.deadI); release(); show('#mD') }
+function revive() { const m = pool().filter(q => !q.dead).sort((a, b) => hypot(b.x - P.x, b.z - P.z) - hypot(a.x - P.x, a.z - P.z)).pop(); if (m) { m.dead = m.gone = true; m.g.visible = false } G.climb = false; G.calm = G.clock + 3.5; const c = G.cp || { stage: 1, x: 0, z: 97 }; Object.assign(P, { x: c.x, z: c.z, hp: 100, vx: 0, vz: 0, mag: NG.mag, gr: max(P.gr, 2), rl: 0, cr: c.stage > 1, hurtT: 9, pit: 0, yaw: DE && c.stage === 11 ? PI : 0 }); if (G.stage < 5 && G.stage > c.stage) { G.stage = c.stage; G.fuse = 0; TUBE.visible = true; TUBE.position.set(TP[0], at(...TP), TP[1]) } NEST.forEach((n, i) => { n.on = false; n.t = .3 }); G.fire = false; G.ph = 3; play() }
 
 // ── 화면 넘기기 ──
-const show = id => { document.querySelectorAll('.m').forEach(m => m.classList.toggle('on', '#' + m.id === id)); document.body.classList.toggle('play', !id); if (id) release() }
+const show = id => { document.querySelectorAll('.m,#mT').forEach(m => m.classList.toggle('on', '#' + m.id === id)); document.body.classList.toggle('play', !id); if (id) release() }
 const release = () => { if (document.pointerLockElement) document.exitPointerLock(); K.clear(); jx = jy = 0; jid = lid = null; fireHeld = acting = false; $('#joy b').style.transform = '' }
 const lock = () => { if (!TOUCH && document.body.requestPointerLock) { const p = document.body.requestPointerLock(); if (p && p.catch) p.catch(() => {}) } }
 const play = () => { mode = 'play'; show(null); lock(); btns(); hs = ''; hud() }
 const pause = () => { if (mode === 'play') { mode = 'pause'; show('#mP') } }
 const begin = () => { sfx.init(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(US ? 'u1' : FR ? 'f1' : 'b1', 4) }, 600) }
 const mmss = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`
-function win(lost) { mode = 'end'; G.lost = !!lost; const bk = 'best_' + NC, b = min(+store.get(bk) || 1e9, G.clock); if (!DE) store.set(bk, b); $('#eT').textContent = lost ? X.lose : X.win[NC]; $('#eH').textContent = X.hd[NC]; $('#eI').textContent = DE ? X.resD(mmss(G.clock), G.downs, G.deaths) : X.res(mmss(G.clock), alive(), SQ.length, G.deaths) + ` · ${X.best} ${mmss(b)}`; setTimeout(() => show('#mE'), 3200); document.body.classList.remove('play'); release() }
+function win(lost) { mode = 'end'; G.lost = !!lost; const bk = 'best_' + NC, b = min(+store.get(bk) || 1e9, G.clock); if (!DE && !lost) store.set(bk, b); $('#eT').textContent = lost ? DE ? X.loseD : X.lose : X.win[NC]; $('#eH').textContent = X.hd[NC]; $('#eI').textContent = DE ? X.resD(mmss(G.clock), G.downs, G.deaths) : X.res(mmss(G.clock), lost ? 0 : alive() + 1, TOT(), G.deaths) + ` · ${X.best} ${mmss(b)}`; setTimeout(() => show('#mE'), 3200); document.body.classList.remove('play'); release() }
 function paint() {
   X = TX[L] || TX.en; document.documentElement.lang = L
-  for (const [q, v] of Object.entries({ '#tI': X.intro, '#go': X.go, '#lg': X.lang, '#sd': sound ? X.son : X.soff, '#tH': (TOUCH ? X.tch : X.keys) + ' · ' + VER + ' · Studio Safehouse', '#pT': X.pause, '#pH': TOUCH ? X.tch : X.keys, '#pS': X.sens, '#pG': X.resume, '#pR': X.restart, '#dT': X.dead, '#dI': DE ? X.deadD : X.deadI, '#nT': X.pick, '#nB': X.back, '#dG': X.again, '#eG': X.re, '#bF': X.F, '#bA': X.A, '#bR': X.R, '#bC': X.C, '#bG': X.G })) $(q).textContent = v
-  for (const k in NA) { const b = $('#n' + k); b.children[1].textContent = X.n[k][0]; b.children[2].textContent = X.n[k][1]; b.children[3].textContent = X.n[k][2]; b.setAttribute('aria-pressed', k === NC) }
+  for (const [q, v] of Object.entries({ '#lg': X.lang, '#sd': sound ? X.son : X.soff, '#pV': VER + ' · Studio Safehouse', '#pT': X.pause, '#pH': TOUCH ? X.tch : X.keys, '#pS': X.sens, '#pG': X.resume, '#pR': X.restart, '#dT': X.dead, '#dI': DE ? X.deadD : X.deadI, '#dG': X.again, '#eG': X.re, '#bF': X.F, '#bA': X.A, '#bR': X.R, '#bC': X.C, '#bG': X.G, '#bS': X.S, '#bB': X.B })) $(q).textContent = v
+  for (const k in NA) { const b = $('#n' + k); b.children[1].textContent = X.n[k][3] || X.n[k][0]; b.setAttribute('aria-label', X.n[k].slice(0, 3).join('. ')) }
   $('#sens').value = sens; hs = ''
 }
 const btns = () => { $('#bA').classList.toggle('on', P.aim); $('#bC').classList.toggle('on', P.cr) }
@@ -568,7 +572,7 @@ const btns = () => { $('#bA').classList.toggle('on', P.aim); $('#bC').classList.
 const K = new Set(); let jx = 0, jy = 0, jid = null, lid = null, lx = 0, ly = 0, j0 = [0, 0]
 const look = (dx, dy, k) => { const s = k * sens * (P.aim ? .5 : 1); P.yaw -= dx * s; P.pit = clamp(P.pit - dy * s, -1.35, 1.35) }
 const tog = k => { P[k] = !P[k]; if (k === 'aim' && P.rl > 0) P.aim = false; btns() }
-addEventListener('keydown', e => { if (mode !== 'play') return; if (e.repeat) return; K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause(); if (/Space|Arrow/.test(e.code)) e.preventDefault() })
+addEventListener('keydown', e => { if (mode !== 'play') return; if (e.repeat) return; K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyF') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause(); if (/Space|Arrow/.test(e.code)) e.preventDefault() })
 addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'KeyE') acting = false })
 document.addEventListener('mousemove', e => { if (document.pointerLockElement && mode === 'play') look(e.movementX, e.movementY, .0022) })
 document.addEventListener('mousedown', e => { if (TOUCH || mode !== 'play' || e.target.id === 'pau') return; if (!document.pointerLockElement) { lock(); return } if (e.button === 0) fireHeld = true; if (e.button === 2) { P.aim = P.rl <= 0; btns() } })
@@ -583,10 +587,10 @@ const mv = e => { if (e.pointerId === jid) stick(e); else if (e.pointerId === li
 const up = e => { if (e.pointerId === jid) { jid = null; jx = jy = 0; $('#joy b').style.transform = '' } if (e.pointerId === lid) lid = null }
 TE.addEventListener('pointermove', mv); TE.addEventListener('pointerup', up); TE.addEventListener('pointercancel', up)
 const press = (id, a, b) => { const e = $(id); let q = null, x = 0, y = 0; e.addEventListener('pointerdown', v => { v.preventDefault(); e.setPointerCapture(v.pointerId); q = v.pointerId; x = v.clientX; y = v.clientY; a() }); e.addEventListener('pointermove', v => { if (v.pointerId === q && TOUCH) { look(v.clientX - x, v.clientY - y, .0052); x = v.clientX; y = v.clientY } }); const z = () => { q = null; if (b) b() }; e.addEventListener('pointerup', z); e.addEventListener('pointercancel', z) }
-press('#bF', () => { fireHeld = true }, () => { fireHeld = false }); press('#bA', () => tog('aim')); press('#bC', () => tog('cr')); press('#bR', reload); press('#bG', toss); press('#act', () => { acting = true }, () => { acting = false })
+press('#bF', () => { fireHeld = true }, () => { fireHeld = false }); press('#bA', () => tog('aim')); press('#bC', () => tog('cr')); press('#bR', reload); press('#bG', toss); press('#bS', () => smoke()); press('#bB', () => cover()); press('#act', () => { acting = true }, () => { acting = false })
 const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; US = k === 'US'; NG = NA[k]; store.set('nation', k); setGun(); paint() }
-const toPick = () => { mode = 'title'; show('#mN') }
-$('#go').onclick = toPick; $('#eG').onclick = toPick; $('#nB').onclick = () => show('#mT'); for (const k in NA) $('#n' + k).onclick = () => { nation(k); begin() }
+const toPick = () => { mode = 'title'; show('#mT') }
+$('#eG').onclick = toPick; for (const k in NA) $('#n' + k).onclick = () => { nation(k); begin() }
  $('#pR').onclick = begin; $('#pG').onclick = () => { sfx.init(); play() }; $('#dG').onclick = revive; $('#pau').onclick = pause
 $('#lg').onclick = () => { L = L === 'ko' ? 'en' : 'ko'; store.set('lang', L); paint() }; $('#sd').onclick = () => { sound = !sound; store.set('sound', sound ? 1 : 0); sfx.vol(); paint() }; $('#sens').oninput = e => { sens = +e.target.value; store.set('sens', sens) }
 
@@ -623,30 +627,38 @@ function guns(dt) {
     const s = n.who, tgt = n.aimP ? pc : s && !s.dead ? tv.set(s.x, at(s.x, s.z) + (s.run ? 1.1 : .5), s.z) : tv.set(G.bx + rr(-20, 20), 0, US ? rr(12, 40) : rr(20, 80)), d = n.gun.distanceTo(tgt), sp = n.warm > 0 ? 3.4 : 1.3, end = V(tgt.x + rr(-sp, sp), 0, tgt.z + rr(-sp, sp))
     const shut = blocked(n.gun, tgt, n)
     if (n.aimP) {
-      if (!shut && n.warm <= 0) { const v = hypot(P.vx, P.vz), p = (US ? .4 : .2) * (v > 3 ? .62 : 1) * (P.cr ? .75 : 1) * clamp(55 / d, .5, 1.3); if (random() < p) { hurt(13); end.copy(pc) } else if (random() < .4) sfx.whiz() } else if (shut && random() < .22 && P.z > 6) { sfx.clang(); for (let k = 0; k < 3; k++) puff(P.x + rr(-.5, .5), P.y + rr(.7, 1.3), P.z - 1, rr(-2, 2), rr(0, 2), rr(0, 2), .18, .05, .05, FIRE, 1, 5) }
-    } else if (s && !s.dead && !shut && n.warm <= 0 && s.run && random() < .032 && (DE || alive() > 4)) { s.dead = true; hud(); if (!DE && random() < .6) say('man', 1.6) }
+      if (!shut && n.warm <= 0) { const v = hypot(P.vx, P.vz), p = (inSmoke(n.gun, pc) ? .12 : 1) * (US ? .4 : NC === 'GB' ? .22 : .2) * (v > 3 ? .62 : 1) * (P.cr ? .75 : 1) * clamp(55 / d, .5, 1.3); if (random() < p) { hurt(13); end.copy(pc) } else if (random() < .4) sfx.whiz() } else if (shut && random() < .22 && P.z > 6) { sfx.clang(); for (let k = 0; k < 3; k++) puff(P.x + rr(-.5, .5), P.y + rr(.7, 1.3), P.z - 1, rr(-2, 2), rr(0, 2), rr(0, 2), .18, .05, .05, FIRE, 1, 5) }
+    } else if (s && !s.dead && !shut && n.warm <= 0 && s.run && random() < (DE ? .013 : .05 * alive() / 29)) { s.dead = true; hud(); if (!DE && random() < .6) say('man', 1.6) }
     if (end.y === 0) { end.y = max(at(end.x, end.z), 0); dust(end.x, end.z, 3) } if (random() < .6) tracer(n.gun, end)
   })
 }
+const inSmoke = (a, b) => SMOKE.some(q => { const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hypot(a.x + dx * t - q.x, a.z + dz * t - q.z) < 3.6 })
+const smoke = () => { if (!canS() || P.cd > 0) return; G.sm--; P.cd = .6; C.getWorldDirection(dir); C.getWorldPosition(eye); const m = new T3.Mesh(nadeG, MT); S.add(m); NADE.push({ m, smoke: 1, p: eye.clone().addScaledVector(dir, .5), v: dir.clone().multiplyScalar(13).add(V(P.vx * .5, 4, P.vz * .5)), t: 1.5 }); sfx.clip(); hud() }
+const cover = () => { if (!canB()) return; G.bc = G.clock + 22; G.bt2 = 6; for (const n of NEST) if (n.i < 2 && !n.dead) { n.sup = 6; n.on = false } say('br', 2.4); hud() }
+function abilities(dt) { // 연막이 피어오르고 브렌이 쏜다
+  for (let i = SMOKE.length; i--;) { const q = SMOKE[i]; q.t -= dt; if (q.t <= 0) { SMOKE.splice(i, 1); continue } if (q.t > 2.5 && (q.e = (q.e || 0) - dt) <= 0) { q.e = .09; puff(q.x + rr(-1.6, 1.6), max(at(q.x, q.z), 0) + rr(.2, 1.4), q.z + rr(-1.2, 1.2), rr(-.7, .7), rr(.2, .8), rr(-.4, .4), rr(2.6, 4), 1.4, rr(5, 7), [.62, .63, .62], .62) } }
+  if (G.bt2 > 0) { G.bt2 -= dt; if ((G.be = (G.be || 0) - dt) <= 0) { G.be = .13; const s = SQ.filter(q => !q.dead && q.out).sort((a, b) => hypot(a.x - P.x, a.z - P.z) - hypot(b.x - P.x, b.z - P.z))[0], n = NEST.filter(n => n.i < 2 && !n.dead)[floor(random() * 2)] || NEST.find(n => n.i < 2 && !n.dead); if (s && n) { tv.set(s.x, at(s.x, s.z) + .8, s.z); const a = tv.clone(); sfx.mg(a); tracer(a, V(n.gun.x + rr(-1, 1), n.gun.y + rr(-.4, .6), n.gun.z)) } } }
+}
 // ── 분대 ──
+const foe = s => { let b = P, d = hypot(P.x - s.x, P.z - s.z); for (const e of EN) if (!e.dead) { const q = hypot(e.x - s.x, e.z - s.z); if (q < d) { d = q; b = e } } return b }
 function squad(dt) {
   const quiet = NEST.every(n => !n.on)
   for (const s of SQ) {
-    if (s.dead) { s.fall = min(1, s.fall + dt * 2.2); s.g.rotation.x = -s.fall * 1.5; s.g.position.y = max(at(s.x, s.z), -.35) + .16 * s.fall; pose(s, 0, 0, dt, s.fall); if (DE && G.stage === 11 && (s.w += dt) > 4) spawn(s); continue }
+    if (s.dead) { if (s.gone && !DE) continue; s.fall = min(1, s.fall + dt * 2.2); s.g.rotation.x = -s.fall * 1.5; s.g.position.y = max(at(s.x, s.z), -.35) + .16 * s.fall; pose(s, 0, 0, dt, s.fall); if (DE && G.stage === 11 && (s.w += dt) > 4) spawn(s); continue }
     if (!s.out) {
-      s.x = s.bx; const z = G.boat + s.bz; if (G.stage > 0) { s.w -= dt; if (s.w < 0) { s.out = true; s.z = z; s.tx = G.bx + (s.bx - G.bx) * 3 + rr(-9, 9); s.tz = US ? rr(24, 31) : rr(76, 84); s.w = 0 } }
+      s.x = s.bx; const z = G.boat + s.bz; if (G.stage > 0) { s.w -= dt; if (s.w < 0) { s.out = true; s.z = z; s.tx = US ? clamp(s.bx + rr(-4, 4), 78, 110) : clamp(G.bx + (s.bx - G.bx) * 2.4 + rr(-9, 9), -40, 40); s.tz = US ? rr(24, 31) : rr(76, 84); s.w = 0 } }
       if (!s.out) { s.g.position.set(s.bx, BOAT.position.y + .2, z); s.g.rotation.set(0, sin(s.i * 3) * .2, 0); pose(s, 0, G.stage === 0 && G.bt > 7 && random() < .98, dt); continue }
     }
     const dx = s.tx - s.x, dz = s.tz - s.z, d = hypot(dx, dz)
     if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : US && s.z < 6.6 && s.z > 1 ? .75 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; s.g.rotation.y = Math.atan2(-vx, -vz); if (wet && random() < .15) dust(s.x, s.z, 1)
       for (const o of OB) { const q = hypot(s.x - o[0], s.z - o[1]); if (q < o[2] + .2 && q > .01 && s.z < G.boat - 5) { s.x += (s.x - o[0]) / q * .1; s.z += (s.z - o[1]) / q * .1 } } } else {
-      if (DE && random() < dt * .3 && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), c = chest().clone(), d = a.distanceTo(c), h = !blocked(a, c) && random() < clamp(9 / d, .1, .5); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (h) { hurt(12); if (mode !== 'play') return } else if (random() < .5) sfx.whiz() }
+      if (DE && random() < dt * (s.z < -7 ? 1 : .3) && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), f = random() < .35 ? P : foe(s), me = f === P, c = me ? chest().clone() : V(f.x, f.y + (f.up ? 1.2 : .7), f.z), d = a.distanceTo(c), h = !blocked(a, c) && random() < (me ? clamp(9 / d, .1, .5) : clamp(6 / d, .05, .6)); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (h && !me) { f.dead = true; hud(); if (random() < .5) say('man', 1.4) } else if (h) { hurt(12); if (mode !== 'play') return } else if (me && random() < .5) sfx.whiz() }
       if (s.run) { s.run = 0; s.w = rr(1.2, 5) } s.w -= dt * (quiet ? 2.6 : .5); s.g.rotation.y = lerp(s.g.rotation.y, 0, .1)
       if (random() < dt * .28 && s.z < 60) { const e = EN.find(q => !q.dead && q.up && random() < .4); tv.set(s.x, at(s.x, s.z) + 1, s.z); sfx.far(tv, .8); if (e) tracer(tv, V(e.x + rr(-1, 1), e.y + 1, e.z)) ; if (random() < .12) { const n = NEST[US ? 3 : floor(random() * 2)]; if (!n.dead && s.z < 45) { n.sup = max(n.sup, 1.4); n.on = false } } }
       if (s.w <= 0) {
-        if (US && s.z < 11) { const T = G.stage; if (T < 23) { s.w = 1.5; if (s.z > 8.4) { s.tz = rr(7.4, 8.2); s.tx = clamp(s.x, 82, 104) } } else if (s.z > 7) { const x = ROPE[s.i % 3]; if (abs(s.x - x) > .5) { s.tx = x; s.tz = 7.4 } else { s.tx = x; s.tz = -2.5 } s.w = rr(0, 1.5) } else { const lim = T === 24 ? -54 : -19; if (s.z > lim) { const e = s.x < 92 ? 80 : 104; s.tz = max(lim - rr(0, 3), s.z - rr(6, 11)); s.tx = e + rr(-3, 3) } else s.w = 2 } }
+        if (US && s.z < 11) { const T = G.stage, team = s.i < 6; if (team ? T < 22 || T === 22 && !G.climb : T < 24) { s.w = 1.5; if (s.z > 8.4) { s.tz = rr(7.4, 8.2); s.tx = clamp(s.x, 82, 104) } } else if (s.z > 7) { const x = team && G.hk !== null ? G.hk : ROPE[s.i % 3]; if (abs(s.x - x) > .5) { s.tx = x; s.tz = 7.4 } else { s.tx = x; s.tz = -2.5 } s.w = rr(0, 1.5) } else { const lim = T === 24 ? -54 : -19; if (s.z > lim) { const e = s.x < 92 ? 80 : 104; s.tz = max(lim - rr(0, 3), s.z - rr(6, 11)); s.tx = e + rr(-3, 3) } else s.w = 2 } }
         else if (s.z > 6) { const z = s.z - rr(8, 15); if (US && z < 11) { s.tz = rr(7.5, 9); s.tx = clamp(s.x + rr(-3, 3), 82, 104) } else if (z < 7) { s.tz = rr(1.9, 3.6); s.tx = clamp(s.x + rr(-4, 4), -30, 30); if (abs(s.tx) < 4) s.tx = 4 + rr(0, 3) } else { let b = null, bd = 9; for (const c of COV) { const q = hypot(c[0] - s.x, (c[1] - z) * .8); if (q < bd && c[1] < s.z - 3 && !SQ.some(o => o !== s && !o.dead && hypot(o.tx - c[0], o.tz - c[1] - 1.2) < 1)) { bd = q; b = c } } s.tx = b ? b[0] + rr(-.3, .3) : s.x + rr(-5, 5); s.tz = b ? b[1] + (b[2] > 1.5 ? b[2] + 1.6 : b[2] + .5) : z } }
-        else if (G.blown && G.stage >= 5) { if (s.z > .5) { if (abs(s.x) > 2.5) { s.tx = rr(-2, 2); s.tz = 2.4 } else { s.tx = rr(-2, 2); s.tz = -7 } s.w = 0 } else if (DE) { if (s.z > -8) { s.tz = rr(-8, -10); s.tx = clamp(s.x + rr(-9, 9), -15, 15) } else if (s.z > -26) { s.tz = -27; s.tx = clamp(s.x + rr(-3, 3), -17, 17) } else { spawn(s); G.br++; hud(); if (G.br > 4) { win(true); return } say('d4', 1.8) } } else if (G.stage === 5) { s.tz = rr(-8, -12); s.tx = clamp(s.x + rr(-9, 9), -16, 16) } else if (s.z > -20) { s.tx = rr(-4, 4); s.tz = rr(-22, -27) } else if (G.stage === 7) s.w = 2; else if (s.z > -44) { s.tx = rr(-3, 3); s.tz = -49 } else { const e = FR ? TC[0] + 7 : 0; s.tx = clamp(e + rr(-4, 8), -38, 12); s.tz = rr(-47.5, -54.5) } }
+        else if (G.blown && G.stage >= 5) { if (s.z > .5) { if (abs(s.x) > 2.5) { s.tx = rr(-2, 2); s.tz = 2.4 } else { s.tx = rr(-2, 2); s.tz = -7 } s.w = 0 } else if (DE) { if (s.z > -8) { s.tz = rr(-8, -10); s.tx = clamp(s.x + rr(-9, 9), -15, 15) } else { if (!G.inn) { G.inn = 1; say('d4', 2) } const f = foe(s), d = hypot(f.x - s.x, f.z - s.z); if (d > 5) { const k = (d - 3.5) / d; s.tx = s.x + (f.x - s.x) * k + rr(-4, 4); s.tz = max(-27, s.z + (f.z - s.z) * k); s.w = 0 } else s.w = rr(1, 2.5) } } else if (G.stage === 5) { s.tz = rr(-8, -12); s.tx = clamp(s.x + rr(-9, 9), -16, 16) } else if (s.z > -20) { s.tx = rr(-4, 4); s.tz = rr(-22, -27) } else if (G.stage === 7) s.w = 2; else if (s.z > -44) { s.tx = rr(-3, 3); s.tz = -49 } else { const e = FR ? TC[0] + 7 : 0; s.tx = clamp(e + rr(-4, 8), -38, 12); s.tz = rr(-47.5, -54.5) } }
         else s.w = 1
       }
     }
@@ -657,11 +669,21 @@ function squad(dt) {
 function rifles(dt) {
   const pc = chest().clone()
   for (const e of EN) {
+    if (DE) { // 참호의 동료: 쪼그렸다 일어나 가장 가까운 상륙군을 쏜다
+      if (e.gone) continue; if (e.dead) { e.fall = min(1, e.fall + dt * 2.2); e.g.rotation.x = -e.fall * 1.5; e.g.position.y = e.y + .16 * e.fall; pose(e, 0, 0, dt, e.fall); continue }
+      e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2, 3.6) : rr(1.5, 3) } let b = null, d = 75; for (const q of SQ) if (!q.dead) { const k = hypot(q.x - e.x, q.z - e.z); if (k < d) { d = k; b = q } }
+      if (b) { const w = Math.atan2(-(b.x - e.x), -(b.z - e.z)), k = w - e.g.rotation.y; e.g.rotation.y += Math.atan2(sin(k), cos(k)) * min(1, dt * 5) } pose(e, 0, !e.up, dt, 0, 1); if (!e.up || !b || (e.sh -= dt) > 0) continue
+      e.sh = rr(1.6, 2.8); const a = V(e.x, e.y + 1.25, e.z), c = V(b.x, at(b.x, b.z) + (b.run ? 1.1 : .6), b.z); sfx.far(a); tracer(a, c); if (random() < clamp(1.25 / d, .016, .17) && !blocked(a, c)) { b.dead = true; b.w = 0 } continue
+    }
+    if (e.rush && !e.dead) { // 몰려오는 증원
+      const dx = P.x - e.x, dz = P.z - e.z, d = hypot(dx, dz), go = d > e.stop; if (go) { e.x += dx / d * 4 * dt; e.z += dz / d * 4 * dt; for (const o of OB) { const q = hypot(e.x - o[0], e.z - o[1]); if (q < o[2] + .3 && q > .01) { e.x += (e.x - o[0]) / q * .12; e.z += (e.z - o[1]) / q * .12 } } } e.y = at(e.x, e.z) + .1; e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.y = Math.atan2(-dx, -dz); e.up = true; e.t = 9; pose(e, go ? 1 : 0, 0, dt, 0, go ? 0 : 1); if (go) { e.sh = max(e.sh, .7); continue }
+    }
     if (e.dead) { if (e.y < -50) continue; e.fall = min(1, e.fall + dt * 3); pose(e, 0, 0, dt, e.fall); e.g.position.y = e.y - .1 - e.fall * .9; e.g.rotation.x = e.fall * 1.2; if (e.fall >= 1) e.g.visible = false; continue }
     e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2.6, 4.2) : rr(1.2, 2.6); e.sh = rr(.9, 1.6) } e.g.position.y = lerp(e.g.position.y, e.y - (e.up ? .1 : 1.25), .15)
-    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48 && !G.climb; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z)); pose(e, 0, 0, dt, 0, 1)
+    const d = hypot(P.x - e.x, P.z - e.z), on = !DE && G.stage >= 5 && d < 48 && !G.climb; if (on) e.g.rotation.y = Math.atan2(-(P.x - e.x), -(P.z - e.z)); if (!e.rush) pose(e, 0, 0, dt, 0, 1)
     if (!e.up) continue; e.sh -= dt; if (e.sh > 0) continue; e.sh = US ? rr(1, 1.7) : rr(1.5, 2.4); const a = tv.set(e.x, e.y + 1.25, e.z).clone(); sfx.far(a)
-    if (on) { const s = blocked(a, pc), v = hypot(P.vx, P.vz), h = !s && random() < (G.stage === 21 ? .22 : US ? .3 : .27) * (v > 3 ? .5 : 1) * (P.cr ? .7 : 1); tracer(a, h ? pc : V(pc.x + rr(-1.5, 1.5), pc.y + rr(-.6, .6), pc.z + rr(-1, 1))); if (h) hurt(US ? 13 : 12); else sfx.whiz() } else if (DE) { const q = SQ[floor(random() * SQ.length)]; if (!q.dead) { const b = V(q.x, at(q.x, q.z) + .9, q.z); if (random() < .1 && q.run && !blocked(a, b)) { q.dead = true; q.w = 0 } tracer(a, b) } } else tracer(a, V(G.bx + rr(-15, 15), 1, US ? rr(12, 40) : rr(10, 60)))
+    if (on) { const s = blocked(a, pc), v = hypot(P.vx, P.vz), h = !s && random() < (inSmoke(a, pc) ? .15 : 1) * (US && P.x > 104 && P.z > -12 ? .3 : 1) * (G.stage === 21 ? .22 : e.rush ? .3 : US ? .3 : .27) * (v > 3 ? .5 : 1) * (P.cr ? .7 : 1); tracer(a, h ? pc : V(pc.x + rr(-1.5, 1.5), pc.y + rr(-.6, .6), pc.z + rr(-1, 1))); if (h) hurt(US ? 13 : 12); else sfx.whiz() } else if (DE) { const q = SQ[floor(random() * SQ.length)]; if (!q.dead) { const b = V(q.x, at(q.x, q.z) + .9, q.z); if (random() < .1 && q.run && !blocked(a, b)) { q.dead = true; q.w = 0 } tracer(a, b) } } else tracer(a, V(G.bx + rr(-15, 15), 1, US ? rr(12, 40) : rr(10, 60)))
+    if (G.stage > 0 && random() < .035 * alive() / 29) { const q = SQ.filter(q => !q.dead && q.out && hypot(q.x - e.x, q.z - e.z) < 62), t = q[floor(random() * q.length)]; if (t && !inSmoke(a, V(t.x, 0, t.z))) { t.dead = true; tracer(a, V(t.x, at(t.x, t.z) + 1, t.z)); hud(); if (random() < .4) say('man', 1.4) } } // 동료도 쓰러진다
   }
 }
 // ── 목표 ──
@@ -673,9 +695,11 @@ function goal(dt) {
     if (t >= 1) { stage(US ? 21 : 1); if (US) { G.fire = false; G.ph = 1.2 } G.cp.x = G.bx; say('ramp', 3); sfx.boom(14); shake = .7 }
   } else RAMP.rotation.x = max(RAMP.rotation.x - dt * 3.4 * (RAMP.rotation.x > -.3 ? .6 : 1), -1.78)
   BOAT.position.set(G.bx, G.stage ? -.16 : sin(G.t * 1.7) * .14 + .2, G.boat); BOAT.rotation.set(G.stage ? 0 : sin(G.t * 1.3) * .025, 0, G.stage ? 0 : sin(G.t) * .02)
-  if (G.stage === 11) { G.left -= dt; if (!G.said) { G.said = 1; say('d1', 3.4) } if (!G.blown && G.left < 72 && SQ.some(q => !q.dead && q.z < 5)) { G.blown = true; GAPW.visible = false; boom(0, -5, 1.6); say('d2') } if (G.left <= 0) { say('d3', 3.4); win(); return } }
+  if (G.stage === 11) { G.left -= dt; if (!G.said) { G.said = 1; say('d1', 3.4) } if (!G.blown && G.left < 88 && SQ.some(q => !q.dead && q.z < 5)) { G.blown = true; GAPW.visible = false; boom(0, -5, 1.6); say('d2') } if (G.left <= 0) { say('d3', 3.4); win(); return } }
   if (G.stage === 21) { mk = [92, 8]; if (P.z < 9.6) { P.gr = 4; stage(22); say('base', 3.2) } }
-  if (G.stage === 22 && !G.climb) { const x = ROPE.reduce((a, b) => abs(b - P.x) < abs(a - P.x) ? b : a); mk = [x, 7.6]; if (dist(x, 7.6) < 1.7) { act = 'rope'; G.rx = x } }
+  if (G.stage === 22 && !G.climb) { if (G.hk === null) { mk = P.x > 101 ? [109, 7.8] : [92, 7.8]; if (P.z < 10) { act = 'hook'; need = .5 } } else { mk = [G.hk, 7.6]; if (dist(G.hk, 7.6) < 1.7) { act = 'rope'; G.rx = G.hk } } }
+  if (G.climb && P.x < 104 && random() < dt * .3) { const e = EN.find(e => !e.dead && e.z > -6 && abs(e.x - P.x) < 12); if (e) { const a = V(e.x, e.y + 1.2, e.z), h = random() < .5; sfx.far(a); tracer(a, h ? chest().clone() : V(P.x + rr(-1, 1), P.y + 1, P.z + 1)); if (h) { hurt(11); if (mode !== 'play') return } } }
+  if (G.stage === 24 && G.guns[0] + G.guns[1] === 1 && (G.rs = (G.rs ?? 0) - dt) <= 0) { const n = G.rs0 ? 1 : 5; if (!G.rs0) { G.rs0 = 1; say('rush', 3.4) } G.rs = 13; let k = 0; for (const e of EN) if (k < n && e.dead && (e.y < -50 || !e.g.visible)) { const x = (k++ % 2 ? 111 : 77) + rr(-2, 2), z = rr(-75, -71); Object.assign(e, { x, z, y: at(x, z), dead: false, rush: true, fall: 0, sh: rr(.8, 2), stop: rr(11, 20) }); e.g.rotation.set(0, 0, 0); e.g.visible = true } }
   if (G.climb) mk = [P.x, -.5, at(P.x, 0) + 1.4]
   if (G.stage === 23) { mk = [92, -26.5]; if (abs(P.x - 92) < 4.6 && P.z < -26 && P.z > -36) { stage(24); say('empty', 4) } }
   if (G.stage === 24) { const k = HG.map((q, i) => i).filter(i => !G.guns[i]).sort((a, b) => dist(HG[a].x, HG[a].z) - dist(HG[b].x, HG[b].z))[0], q = HG[k]; mk = [q.x, q.z, q.y + 2.8]; if (dist(q.x, q.z) < 3.4) { act = 'therm'; need = 2; G.q = k } }
@@ -694,29 +718,39 @@ function goal(dt) {
     else if ((G.ts -= dt) <= 0) { G.ts = 2.4; G.sh = (G.sh || 0) + 1; const m = V(TC[0] - 3.4, TC[3] - .1, TC[1]); for (let i = 0; i < 8; i++) puff(m.x, m.y, m.z, rr(-5, -1), rr(-.5, 1), rr(-1, 1), rr(.2, .9), .5, 2.2, i < 3 ? FIRE : SMK, .8); boom(-45, -51 + rr(-3, 3), 1.2, NEST[2].y + rr(.8, 2.4)); if (G.sh >= 3) { const n = NEST[2]; n.dead = true; n.on = false; for (let i = 0; i < 4; i++) boom(-50 + rr(-4, 4), -51 + rr(-5, 5), 1.4, n.y + rr(1, 4)); FIRES[6] = [-52, -51, 2.6, n.y + 3.6]; stage(9); say('cas') } } }
   if (G.stage === 9) { mk = [-40.5, -51]; if (dist(-40.5, -51) < 3.5) { act = 'flare'; need = 1.4 } }
   const b = $('#act'); b.style.display = act ? 'block' : 'none'; if (act) b.textContent = X.a[act] + (TOUCH ? '' : ' [E]')
-  if (act && acting) { hold += dt; if (hold >= need) { hold = 0; acting = false; if (act === 'tube') { TUBE.visible = false; stage(3); say('tube') } if (act === 'set') { TUBE.visible = true; TUBE.rotation.y = PI / 2; TUBE.position.set(0, at(0, -4.6), -4.6); G.fuse = 6; stage(4); say('fuse') } if (act === 'nest') killNest(G.q); if (act === 'rope') { G.climb = true; G.cy = 0; P.x = G.rx; P.yaw = 0; P.pit = .5; P.aim = P.cr = false; btns() } if (act === 'therm') { const q = HG[G.q]; G.guns[G.q] = 1; boom(q.x, q.z, .8, q.y + 1.4); FIRES[8 + G.q] = [q.x, q.z, 1.4, q.y + 1.6]; if (G.guns[0] && G.guns[1]) { stage(25); say('g2', 3.4) } else { say('g1'); hud() } } if (act === 'tank') { G.tk = 0; stage(8); say('tk1') } if (act === 'flare') { sfx.flare(); G.fl = { x: P.x, y: P.y + 2, z: P.z - 1, v: 30 }; win() } } } else hold = 0
+  if (act && acting) { hold += dt; if (hold >= need) { hold = 0; acting = false; if (act === 'tube') { TUBE.visible = false; stage(3); say('tube') } if (act === 'set') { TUBE.visible = true; TUBE.rotation.y = PI / 2; TUBE.position.set(0, at(0, -4.6), -4.6); G.fuse = 6; stage(4); say('fuse') } if (act === 'nest') killNest(G.q); if (act === 'hook') { G.hk = clamp(P.x, 84.5, 111); HK.push(rope(G.hk)); sfx.clang(); say(G.hk > 104 ? 'side' : 'hook', 2.6); P.yaw = 0 } if (act === 'rope') { G.climb = true; G.cy = 0; P.x = G.rx; P.yaw = 0; P.pit = .5; P.aim = P.cr = false; btns() } if (act === 'therm') { const q = HG[G.q]; G.guns[G.q] = 1; boom(q.x, q.z, .8, q.y + 1.4); FIRES[8 + G.q] = [q.x, q.z, 1.4, q.y + 1.6]; if (G.guns[0] && G.guns[1]) { stage(25); say('g2', 3.4) } else { G.rs = 2.5; hud() } } if (act === 'tank') { G.tk = 0; stage(8); say('tk1') } if (act === 'flare') { sfx.flare(); G.fl = { x: P.x, y: P.y + 2, z: P.z - 1, v: 30 }; win() } } } else hold = 0
   if (G.stage === 2) TUBE.rotation.y = 0
   $('#bar').style.display = act && hold > 0 ? 'block' : 'none'; if (need) $('#bar b').style.width = hold / need * 100 + '%'
   const e = $('#mk'); if (mk) { const p = tv.set(mk[0], mk[2] ?? at(mk[0], mk[1]) + 1.7, mk[1]), d = dist(mk[0], mk[1]); p.project(C); let x = p.x, y = p.y; if (p.z > 1) { x = -x * 9; y = -.6 } x = clamp(x, -.86, .86); y = clamp(y, -.35, .66); e.style.display = d < 1.5 ? 'none' : 'block'; e.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px) translate(-50%,-50%)`; e.lastChild.textContent = floor(d) + 'm' } else e.style.display = 'none'
 }
 
+// ── 먼 배경 병력 120명: 옆 해변에 오르내린다. 승패와 남은 인원에는 세지 않는다 ──
+const BGN = 120, BG = [], BK = {}; let bgT = 0, bgM = null, bgK = ''
+const bake = k => BK[k] || (BK[k] = [0, PI, -1].map(ph => { const o = man(k); o.g.scale.setScalar(1); o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0); for (let i = 0; i < 40; i++) pose(o, ph < 0 ? 0 : 1, ph < 0, .05); if (ph >= 0) { o.ph = ph + .9; pose(o, 1, 0, .0001) } o.m.geometry = o.far; o.g.updateMatrixWorld(true); const src = o.far, g = src.clone(), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { o.m.boneTransform(i, v); p.setXYZ(i, v.x, v.y, v.z) } g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals(); S.remove(o.g); return g }))
+for (let i = 0; i < BGN; i++) BG.push({ x: 0, z: 0, w: 0, run: 1, v: 0 })
+function crowd(dt) {
+  const k = DE ? 'GB' : NC; if (bgK !== k) { bgK = k; if (bgM) bgM.forEach(m => S.remove(m)); bgM = bake(k).map(g => { const m = new T3.InstancedMesh(g, MT, BGN); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); S.add(m); return m }); BG.forEach((b, i) => { b.x = US && i % 2 ? rr(-52, 52) : (i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62)); b.z = rr(12, 92); b.v = rr(3, 4.4); b.run = random() < .6; b.w = rr(.5, 4) }) }
+  bgT += dt; if (bgT < .083) return; const d = bgT; bgT = 0; const n = [0, 0, 0]
+  for (const [i, b] of BG.entries()) { b.w -= d; if (b.w < 0) { b.run = !b.run; b.w = b.run ? rr(1.5, 4) : rr(1.5, 6) } if (b.run) { b.z -= b.v * d; if (b.z < 8) { b.z = rr(88, 96); b.x = US && i % 2 ? rr(-52, 52) : (i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62)) } } const q = b.run ? floor(uT.value * 3.4 + i * .37) % 2 : 2; M4.compose(tv.set(b.x, max(at(b.x, b.z), -.75), b.z), Q.setFromAxisAngle(V(0, 1, 0), sin(i * 5) * .3), V(1, 1, 1)); bgM[q].setMatrixAt(n[q]++, M4) }
+  bgM.forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = true })
+}
 // ── 한 장면 ──
 let ct = 0, last = 0, slow = 0
 function world(dt) {
-  uT.value += dt; ft -= dt
+  uT.value += dt; ft -= dt; crowd(dt); for (const b of SIDE) { b.position.set(BOAT.position.x + b.userData.x, BOAT.position.y, BOAT.position.z); b.children[2].rotation.x = RAMP.rotation.x }
   if (ft < 0) { ft = .16; for (const f of FIRES) { if (f && random() < .5) puff(f[0] + rr(-.5, .5), (f[3] ?? max(at(f[0], f[1]), 0) + 1.8), f[1] + rr(-.5, .5), rr(.5, 1.3), rr(1.6, 3), rr(-.3, .3), rr(4, 7), f[2] * .6, f[2] * 3, SMK, .42); if (f && f[2] < 3 && random() < .5) puff(f[0] + rr(-.6, .6), (f[3] ?? max(at(f[0], f[1]), 0) + 1.6), f[1] + rr(-.6, .6), 0, rr(1, 2.4), 0, .4, .7, .2, FIRE, .7) } }
   for (let i = 0; i < PN; i++) { const p = PS[i]; if (p.l <= 0) { PZ[i] = 0; continue } p.l -= dt; p.vy -= p.g * dt; const k = 1 - dt * 1.1; p.vx *= k; p.vz *= k; if (!p.g) p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const t = 1 - max(p.l, 0) / p.m; PP[i * 3] = p.x; PP[i * 3 + 1] = p.y; PP[i * 3 + 2] = p.z; PZ[i] = lerp(p.s0, p.s1, Math.sqrt(t)); PC[i * 4 + 3] = p.a * min(1, t * 9) * (1 - t) }
   pg.attributes.position.needsUpdate = pg.attributes.q.needsUpdate = pg.attributes.z.needsUpdate = true
   for (let i = 0; i < TN; i++) { const t = TR[i]; if (t.l <= 0) continue; t.s += dt * 330; if (t.s > t.n) { t.l = 0; trM.setMatrixAt(i, Z0); continue } const n = min(5, t.n - t.s); M4.compose(tv.copy(t.a).addScaledVector(t.d, t.s), Q.setFromUnitVectors(V(0, 0, 1), t.d), V(1, 1, max(n, .1))); trM.setMatrixAt(i, M4) } trM.instanceMatrix.needsUpdate = true
   for (let i = NADE.length; i--;) { const n = NADE[i]; n.t -= dt; n.v.y -= 9.8 * dt; n.p.addScaledVector(n.v, dt); const g = at(n.p.x, n.p.z) + .07; if (n.p.y < g) { n.p.y = g; n.v.y *= -.3; n.v.x *= .55; n.v.z *= .55 } for (const q of NEST) if (hypot(n.p.x - q.x, n.p.z - q.z) < 2.7 && n.p.y < q.y + 2.3) { n.v.x *= .1; n.v.z *= .1 } n.m.position.copy(n.p); n.m.rotation.x += dt * 9
-    if (n.t <= 0) { S.remove(n.m); NADE.splice(i, 1); boom(n.p.x, n.p.z, .8, n.p.y); if (DE) { for (const e of SQ) if (!e.dead && hypot(n.p.x - e.x, n.p.z - e.z) < 5) { e.dead = true; G.downs++ } } else for (const q of NEST) if (hypot(n.p.x - q.x, n.p.z - q.z) < 5) killNest(q); for (const e of EN) if (!DE && !e.dead && hypot(n.p.x - e.x, n.p.z - e.z) < 4.5) e.dead = true; const d = hypot(n.p.x - P.x, n.p.z - P.z); if (d < 4.5) hurt((4.5 - d) * 22) } }
+    if (n.t <= 0 && n.smoke) { S.remove(n.m); NADE.splice(i, 1); SMOKE.push({ x: n.p.x, z: n.p.z, t: 17 }); say('sm', 2) } else if (n.t <= 0) { S.remove(n.m); NADE.splice(i, 1); boom(n.p.x, n.p.z, .8, n.p.y); if (DE) { for (const e of SQ) if (!e.dead && hypot(n.p.x - e.x, n.p.z - e.z) < 5) { e.dead = true; G.downs++ } } else for (const q of NEST) if (hypot(n.p.x - q.x, n.p.z - q.z) < 5) killNest(q); for (const e of EN) if (!DE && !e.dead && hypot(n.p.x - e.x, n.p.z - e.z) < 4.5) e.dead = true; const d = hypot(n.p.x - P.x, n.p.z - P.z); if (d < 4.5) hurt((4.5 - d) * 22) } }
   if (G.fl) { const f = G.fl; f.v -= 13 * dt; f.y += max(f.v, -1.2) * dt; for (let i = 0; i < 2; i++) puff(f.x + rr(-.2, .2), f.y, f.z, rr(-.3, .3), rr(-.5, .5), rr(-.3, .3), rr(1, 2.4), .5, 2.2, GRN, .8) }
 }
 function tick(dt) {
-  G.t += dt; G.clock += dt; P.cd -= dt; P.hurtT += dt; if (P.rl > 0) { P.rl -= dt; if (P.rl <= 0) { P.mag = NG.mag; hud() } }
+  G.t += dt; G.clock += dt; P.cd -= dt; P.hurtT += dt; if (P.rl > 0) { P.rl -= dt; if (P.rl <= 0) { if (NG.one) { P.mag++; if (P.mag < NG.mag) { P.rl = .34; sfx.click() } } else P.mag = NG.mag; hud() } }
   if (P.hurtT > 4) P.hp = min(100, P.hp + dt * 16); if (fireHeld && P.cd <= 0) { fire(); if (P.mag < 1) fireHeld = false }
-  move(dt); goal(dt); if (mode !== 'play') return; guns(dt); if (mode !== 'play') return; squad(dt); rifles(dt)
-  if (G.stage && random() < dt * (DE ? .15 : G.stage > 4 ? .12 : .3)) { const x = G.bx + (US ? rr(-17, 20) : rr(-45, 45)), z = US ? (G.stage > 22 ? rr(-70, -5) : rr(10, 42)) : rr(12, 95); if (hypot(x - P.x, z - P.z) > 11) SHELL.push([x, z, .1]) } while (SHELL.length) { const s = SHELL.pop(); boom(s[0], s[1], 1) }
+  move(dt); goal(dt); if (mode !== 'play') return; guns(dt); if (mode !== 'play') return; squad(dt); if (mode !== 'play') return; rifles(dt); abilities(dt)
+  if (G.stage && random() < dt * (DE ? .15 : G.stage > 4 ? .12 : .3)) { const x = G.bx + (US ? rr(-17, 20) : rr(-45, 45)), z = US ? (G.stage > 22 ? rr(-70, -5) : rr(10, 42)) : rr(12, 95); if (hypot(x - P.x, z - P.z) > 11) SHELL.push([x, z, .1]); if (!DE && hypot(x - P.x, z - P.z) > 11) for (const q of SQ) if (!q.dead && q.out && hypot(q.x - x, q.z - z) < 2.6) q.dead = true } while (SHELL.length) { const s = SHELL.pop(); boom(s[0], s[1], 1) }
   ct -= dt; if (ct < 0 && G.stage) { ct = .18; const c = chest(), g = NEST.filter(n => !n.dead && (n.i < 2 ? P.z > -12 : n.i === 3 ? P.z > 7 : P.z < -44)), un = y => g.every(n => blocked(n.gun, tv.set(c.x, P.y + y, c.z).clone(), n)); P.safe = un(P.eye - .22) || (US ? P.z < 10 : P.z > .4 && P.z < 5.5); if (DE) P.safe = blocked(V(P.x * .5, 3, 42), c.clone()); const e = $('#cov'); if (DE) { e.textContent = P.safe ? X.cover : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } else if (!g.length) e.textContent = ''; else { e.textContent = P.safe ? X.cover : !P.cr && un(.73) ? X.crouchtip : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } } if (!G.stage) $('#cov').textContent = ''
   hud()
 }
@@ -724,7 +758,7 @@ function camera(dt) {
   shake = max(0, shake - dt * 1.7); kick = max(0, kick - dt * 7)
   if (mode === 'title') { const t = uT.value * .045; C.position.set(sin(t) * 9 - 2, 3.2 + sin(t * 1.7) * .3, 77 - sin(t * .6) * 5); C.rotation.set(-.015, sin(t * .8) * .24 - .16, 0); GUN.visible = false }
   else { const v = hypot(P.vx, P.vz), b = min(v / 5, 1), s = shake * shake * .06; C.position.set(P.x + cos(P.yaw) * sin(P.bob) * .03 * b, P.y + P.eye + abs(cos(P.bob)) * .05 * b, P.z); C.rotation.set(P.pit + rr(-s, s), P.yaw + rr(-s, s), rr(-s, s) + (mode === 'dead' ? .5 : sin(P.bob) * .004 * b)); if (mode === 'dead') C.position.y = P.y + .45
-    GUN.visible = mode !== 'dead' && !G.climb; const a = GUN.a = lerp(GUN.a || 0, P.aim ? 1 : 0, 1 - exp(-dt * 14)), r = P.rl > 0 ? sin(clamp((1.7 - P.rl) / 1.7, 0, 1) * PI) : 0, low = G.stage ? 0 : 1, pt = C.aspect < 1 ? .55 : 1
+    GUN.visible = mode !== 'dead' && !G.climb; const a = GUN.a = lerp(GUN.a || 0, P.aim ? 1 : 0, 1 - exp(-dt * 14)), r = P.rl > 0 ? NG.one ? .5 + .2 * sin(P.rl / .34 * PI) : sin(clamp((1.7 - P.rl) / 1.7, 0, 1) * PI) : 0, low = G.stage ? 0 : 1, pt = C.aspect < 1 ? .55 : 1
     GUN.position.set(lerp(.15 * pt + sin(P.bob) * .012 * b, 0, a), lerp(-.15 + abs(cos(P.bob)) * .012 * b - r * .1 - low * .12, -.05, a), lerp(-.38, -.36, a) + kick * .045); GUN.rotation.set(kick * .05 + r * .5 - low * .25, lerp(.045, 0, a) + low * .3, lerp(.02, 0, a) - r * .5)
     const f = lerp(70, 40, a); if (abs(C.fov - f) > .05) { C.fov = f; C.updateProjectionMatrix() } $('#x').style.opacity = 1 - a }
   if (fl.t > 0) { fl.t -= dt; if (fl.t <= 0) fl.visible = false } fL.intensity *= .7
@@ -739,6 +773,6 @@ function loop(t) {
 }
 paint(); reset(); G.bx = 0; BOAT.position.set(0, -.16, 104); G.boat = 104; RAMP.rotation.x = -1.78
 SQ.forEach((s, i) => { s.g.position.set(-8 + i * 1.7 + sin(i * 9) * 2, 0, 66 - (i * 7) % 19); s.g.position.y = at(s.g.position.x, s.g.position.z); for (let k = 0; k < 30; k++) pose(s, i % 3 ? 1 : 0, !(i % 3), .02 + i * .003) })
-window.G = { blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
+window.G = { blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, smoke, cover, canS, canB, alive, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
 requestAnimationFrame(loop)
 })()
