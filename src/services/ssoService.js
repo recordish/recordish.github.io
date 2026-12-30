@@ -6,6 +6,10 @@ import { lang } from '../i18n'
 const API = 'https://id.recordish.com'
 const RED_SAND = 'https://redsand-save.avecvalse.workers.dev/login'
 const PENDING = 'recordish:sso-logout' // 인터넷이 끊겨 못 보낸 로그아웃
+const LOGIN_AT = 'recordish:sso-login-at' // 이 브라우저의 어느 탭에서든 마지막으로 직접 로그인한 시각
+const LOGIN_RECENT = 10 * 60 * 1000
+const RECHECKS = 2 // 로그인 직후의 로그아웃 표시는 이만큼 다시 확인합니다
+const RECHECK_MS = 2000
 
 // 새 서비스는 여기와 tools/id/worker.js 의 SVC 에 한 줄씩 더합니다
 export const SERVICES = [
@@ -63,8 +67,13 @@ let fresh = false // 방금 직접 로그인했는지 (다른 서비스에서 �
 let linking = { uid: null, promise: null }
 export const markFreshLogin = () => {
   fresh = true
+  flag(localStorage, LOGIN_AT, String(Date.now()))
   linking = { uid: null, promise: null }
 }
+
+// 다른 탭에서 방금 로그인했는지. 그 탭이 로그아웃 표시를 지우기 전에 이 탭이 먼저 물으면 { out: true } 가 오는데,
+// 그대로 믿으면 방금 한 로그인이 모든 탭에서 풀립니다
+const justLoggedIn = () => Math.abs(Date.now() - Number(flag(localStorage, LOGIN_AT))) < LOGIN_RECENT
 
 // 통합 계정에 연결합니다. 결과 { out: true } 는 다른 서비스에서 로그아웃했다는 뜻입니다
 export function linkAccount(user, force = false) {
@@ -82,7 +91,13 @@ export function linkAccount(user, force = false) {
       lang,
       ...device(),
     }
-    const result = await call('POST', '/link', { body })
+    if (body.fresh) flag(localStorage, LOGIN_AT, String(Date.now())) // 구글 창에 오래 머물렀을 수 있어 다시 적습니다
+    let result = await call('POST', '/link', { body })
+    for (let i = 0; i < RECHECKS && result.out && justLoggedIn(); i++) {
+      await new Promise((done) => setTimeout(done, RECHECK_MS))
+      if (linking.promise !== promise) return {} // 그사이 로그아웃했거나 다른 사람이 로그인했습니다
+      result = await call('POST', '/link', { body })
+    }
     if (!result.out) flag(sessionStorage, visitKey, '1')
     fresh = false
     return result
