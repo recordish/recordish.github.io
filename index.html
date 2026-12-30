@@ -87,7 +87,6 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 #mStart #bCont,#mStart #go.has #bNew{height:48px;margin-top:8px;border-radius:24px;background:#1b151266;color:#fff;font-size:16px}
 #mStart #go.has #bCont{order:-1;height:60px;margin:0;border-radius:30px;background:#cfe4f5;color:#15202c;font-size:21px}
 #mStart #go.has #bCont.g{height:68px;border-radius:34px;line-height:1.25}#bCont small{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:3px;font-size:13px;font-weight:600;color:#33485c}#bCont small svg{width:14px;height:14px}
-#mStart #tPriv{left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;text-align:center;font-size:12px;opacity:.9}
 #mStart #gear{right:16px;top:calc(16px + env(safe-area-inset-top));width:46px;height:46px;margin:0;padding:10px;border-radius:23px;background:#1b1512aa}
 #gear svg{display:block;width:26px;height:26px}
 /* 첫 화면 언어 단추(사용자 2026-12-30 "잘보이게 흰바탕 버튼으로 국기아이콘넣어서") */
@@ -147,7 +146,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 <div class="modal" id="mStart"><svg id="tt" viewBox="26 -14 1964 1690" role="img" aria-label="Red Sand"><path fill="#f3e4d2" d="M40 800V0H233Q345 0 395 45Q444 90 448 195Q449 223 449 244Q450 265 449 286Q449 307 448 335Q446 400 426 442Q406 483 365 505L459 800H300L224 530H190V800ZM190 398H233Q264 398 280 384Q296 369 298 343Q300 318 300 292Q300 265 300 238Q300 212 298 187Q296 160 280 146Q264 132 233 132H190ZM517 800V0H863V132H667V327H853V459H667V668H863V800ZM925 800V0H1128Q1240 0 1291 48Q1341 96 1343 205Q1344 274 1345 337Q1346 400 1345 462Q1344 524 1343 594Q1341 704 1291 752Q1240 800 1128 800ZM1075 668H1128Q1160 668 1176 654Q1192 639 1193 612Q1194 558 1195 506Q1196 452 1196 400Q1196 346 1195 293Q1194 240 1193 187Q1192 160 1176 146Q1160 132 1128 132H1075ZM238 1672Q128 1672 81 1626Q34 1579 30 1471Q29 1455 29 1436Q29 1416 30 1397Q31 1378 34 1362H174Q172 1398 172 1434Q172 1470 174 1499Q177 1524 192 1537Q208 1550 238 1550Q267 1550 281 1537Q294 1524 298 1499Q300 1482 300 1465Q301 1448 300 1432Q300 1415 298 1398Q296 1377 284 1360Q274 1343 250 1337L168 1316Q116 1302 85 1277Q54 1252 41 1214Q27 1177 26 1127Q25 1105 25 1088Q25 1070 26 1052Q28 980 50 936Q71 892 116 872Q162 852 238 852Q344 852 392 898Q440 944 444 1052Q446 1074 445 1104Q444 1136 442 1162H298Q300 1128 300 1093Q301 1058 300 1024Q299 1000 282 987Q266 974 238 974Q208 974 193 987Q178 1000 176 1024Q172 1050 172 1076Q172 1102 176 1127Q178 1147 190 1164Q201 1180 226 1186L298 1203Q354 1216 386 1243Q418 1269 432 1308Q446 1346 448 1398Q449 1410 449 1422Q449 1434 448 1447Q448 1460 448 1471Q443 1579 396 1626Q348 1672 238 1672ZM484 1662 595 862H831L942 1662H788L771 1495H655L638 1662ZM669 1363H757L739 1186L727 994H699L687 1186ZM992 1662V862H1209L1269 1117L1324 1530H1350L1322 1205L1310 862H1455V1662H1227L1167 1400L1126 993H1098L1124 1355L1137 1662ZM1535 1662V862H1738Q1850 862 1901 910Q1951 958 1953 1067Q1954 1136 1955 1199Q1956 1262 1955 1324Q1954 1386 1953 1456Q1951 1566 1901 1614Q1850 1662 1738 1662ZM1685 1530H1738Q1770 1530 1786 1516Q1802 1501 1803 1474Q1804 1420 1805 1368Q1806 1314 1806 1262Q1806 1208 1805 1155Q1804 1102 1803 1049Q1802 1022 1786 1008Q1770 994 1738 994H1685Z"/></svg>
  <div id="sub"><span id="sT"></span><span class="beta">BETA</span><p id="sN"></p></div>
  <div id="go"><button id="bNew"></button><button id="bCont" style="display:none"></button></div>
- <a id="tPriv"></a><button id="tLang" type="button" aria-haspopup="dialog"></button><button id="gear"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.3a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z"/></svg></button>
+ <button id="tLang" type="button" aria-haspopup="dialog"></button><button id="gear"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.3a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6z"/></svg></button>
 </div>
 <div class="modal" id="mSet"><div><h1></h1><button id="bSetX">✕</button>
  <div id="setIn">
@@ -1131,7 +1130,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.31';
+const VER='Red Sand BETA 0.32';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1162,11 +1161,11 @@ $('#bLang').onclick=$('#tLang').onclick=lOpen;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lLayer)lClose();else if($('#mSet').style.display==='flex')setX()});
 function setLang(v){try{v?localStorage.setItem('redsand_lang',v):localStorage.removeItem('redsand_lang')}catch(e){}LANG=lPick();paint()}
 // 화면에 박혀 있는 글: [찾는 곳, 한국어, 속성]. 언어를 바꾸면 다시 칠한다
-const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#tPriv','개인정보처리방침'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],['#gLab','계정 · 저장'],['#sPriv','개인정보처리방침'],['#sTerm','이용약관'],
+const PT=[['#gH','지금 할 일'],['#hN','기지'],['#sT','1인칭 화성 생존'],['#gear','설정','aria-label'],['#gear2','설정','aria-label'],['#mSet h1','설정'],['#bSetX','닫기','aria-label'],['#lLab','화면 언어'],['#gLab','계정 · 저장'],['#sPriv','개인정보처리방침'],['#sTerm','이용약관'],
  ['#bOut','로그아웃'],['#bDel','저장한 기록 지우기'],['#mLog h1','기지 기록'],['#bClose','닫기'],['#mRead h1','오래된 기록'],['#bRead','닫기'],['#bStay','떠나지 않고 남는다'],['#bAgain','다시 시작']];
 function paint(){document.documentElement.lang=LANG;PT.forEach(([q,k,a])=>a?$(q).setAttribute(a,tr(k)):$(q).textContent=tr(k));
  // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
- for(const[q,d]of[['#tPriv','privacy'],['#sPriv','privacy'],['#sTerm','terms']])$(q).href='https://recordish.com/'+d+(LANG==='ko'?'':'.'+LANG)+'.html?lang='+LANG+'&from=redsand#games';
+ for(const[q,d]of[['#sPriv','privacy'],['#sTerm','terms']])$(q).href='https://recordish.com/'+d+(LANG==='ko'?'':'.'+LANG)+'.html?lang='+LANG+'&from=redsand#games';
  const c=lSaved();$('#tLang').innerHTML=FLAG[LANG]+'<span>'+lName(LANG)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#tLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(LANG));$('#bLang').innerHTML=FLAG[LANG]+'<span>'+lName(c)+'</span><span class="language-arrow" aria-hidden="true">▾</span>';$('#bLang').setAttribute('aria-label',tr('화면 언어')+': '+lName(c));
  $('#ver').textContent=VER+' · '+tr('스튜디오 세이프하우스');actK='';fLab();menu();gShow(gLast);sync();}
 $('#bNew').onclick=()=>{if(mine().save&&!newT){$('#bNew').textContent=tr('한 번 더 누르면 지금 기록이 지워집니다');newT=setTimeout(menu,4000);return}clearTimeout(newT);newT=0;full();start(false)};$('#bCont').onclick=()=>{full();start(true)};$('#bDay').onclick=()=>{mClose();if(S.storm)toast('모래폭풍이 분다.')};
