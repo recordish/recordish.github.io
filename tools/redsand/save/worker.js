@@ -1,5 +1,5 @@
 // 붉은 모래 진행 저장. 구글 로그인 표를 확인하고 회원 번호(해시)로만 저장한다. 이메일·이름은 저장하지 않는다.
-const ORIGIN = ['https://redsand.recordish.com', 'https://cityarcade21.com', 'https://recordish.com'], DAYS = 90, MAX = 8192;
+const ORIGIN = ['https://redsand.recordish.com', 'https://cityarcade21.com', 'https://recordish.com', 'https://localhost'], DAYS = 90, MAX = 8192;
 const enc = new TextEncoder(), dec = new TextDecoder();
 const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -17,6 +17,13 @@ export async function google(jwt, aud) {
   if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb(p[2]), enc.encode(p[0] + '.' + p[1]))) return null;
   if (c.aud !== aud || !['https://accounts.google.com', 'accounts.google.com'].includes(c.iss) || !(c.exp > Date.now() / 1000) || !c.sub) return null;
   return c;
+}
+// 통합 계정(tools/id)이 준 짧은 확인표. aud 는 redsand(본인 기록) 또는 admin(관리자 집계)
+export async function sso(env, t, aud) {
+  const p = String(t || '').split('.'); if (p.length !== 2 || !env.SSO_KEY) return null;
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.SSO_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', k, unb(p[1]), enc.encode(p[0]))) return null;
+  const c = JSON.parse(dec.decode(unb(p[0]))); return c.a === aud && c.e > Date.now() / 1000 && c.s ? c : null;
 }
 async function ticket(env, id) { const b = id + '.' + (Math.floor(Date.now() / 1000) + DAYS * 86400); return b + '.' + b64(await crypto.subtle.sign('HMAC', await hkey(env), enc.encode(b))); }
 async function who(env, req) {
@@ -42,6 +49,7 @@ async function stats(env) {
   o.recent = o.recent.sort((a, b) => b.at - a.at).slice(0, 20); return o;
 }
 async function admin(env, req) {
+  const t = (req.headers.get('authorization') || '').replace(/^Bearer /, ''); if (t.split('.').length === 2) return await sso(env, t, 'admin') ? 200 : 401;
   const c = await google((req.headers.get('authorization') || '').replace(/^Bearer /, ''), env.CLIENT_ID); if (!c) return 401;
   const ok = String(env.ADMIN || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   return c.email_verified === true && ok.includes(String(c.email).toLowerCase()) ? 200 : 403;
@@ -54,8 +62,10 @@ export default {
     try {
       if (path === '/login' && req.method === 'POST') {
         const t = await req.text(); if (t.length > MAX) return out({ error: 'big' }, 413);
-        const c = await google(JSON.parse(t).credential, env.CLIENT_ID); if (!c) return out({ error: 'login' }, 401);
-        const id = b64(await crypto.subtle.sign('HMAC', await hkey(env), enc.encode('user:' + c.sub)));
+        // 통합 계정 확인표에도 같은 구글 회원 번호가 들어 있어, 예전에 구글로 바로 로그인해 저장한 기록이 그대로 이어진다
+        const d = JSON.parse(t), c = d.ticket ? await sso(env, d.ticket, 'redsand') : await google(d.credential, env.CLIENT_ID); if (!c) return out({ error: 'login' }, 401);
+        const id = b64(await crypto.subtle.sign('HMAC', await hkey(env), enc.encode('user:' + (d.ticket ? c.s : c.sub))));
+        if (d.forget) { await env.SAVE.delete(id); return out({ ok: true }); } // 레코디시에서 계정을 지울 때
         return out({ tok: await ticket(env, id), data: await env.SAVE.get(id, 'json') });
       }
       if (path === '/admin' && req.method === 'GET') { const k = await admin(env, req).catch(() => 401); return k === 200 ? out(await stats(env)) : out({ error: 'admin' }, k); }

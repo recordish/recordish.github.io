@@ -2,8 +2,9 @@
 const ORIGIN = 'https://redsand.recordish.com', KEEP = 365 * 864e5;
 const LANG = ['en', 'ko', 'ja', 'es'], DEV = ['phone', 'tablet', 'pc'], OS = ['android', 'ios', 'windows', 'mac', 'linux', 'other'], END = ['home', 'call', 'five', 'stay', 'o2', 'water', 'food'];
 const enc = new TextEncoder(), dec = new TextDecoder(), unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-const cors = { 'access-control-allow-origin': ORIGIN, 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400', 'cache-control': 'no-store', vary: 'Origin' };
+const HOME = 'https://recordish.com', cors = { 'access-control-allow-origin': ORIGIN, 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'authorization,content-type', 'access-control-max-age': '86400', 'cache-control': 'no-store', vary: 'Origin' };
 const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors } });
+const open = (req, r) => { if (req.headers.get('origin') === HOME) r.headers.set('access-control-allow-origin', HOME); return r; }; // 관리자 페이지는 recordish.com 에 있다
 const kst = t => new Date(t + 324e5).toISOString().slice(0, 10), pick = (v, a) => a.includes(v) ? v : '', int = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.floor(+v) || 0));
 
 export async function google(jwt, aud) {
@@ -17,7 +18,15 @@ export async function google(jwt, aud) {
   if (c.aud !== aud || !['https://accounts.google.com', 'accounts.google.com'].includes(c.iss) || !(c.exp > Date.now() / 1000) || !c.sub) return null;
   return c;
 }
+// 통합 관리자 페이지(recordish.com/admin/)가 가져오는 짧은 확인표. tools/id/worker.js 의 ticket()
+async function sso(env, t) {
+  const p = t.split('.'); if (!env.SSO_KEY) return false;
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.SSO_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', k, unb(p[1]), enc.encode(p[0]))) return false;
+  const c = JSON.parse(dec.decode(unb(p[0]))); return c.a === 'admin' && c.e > Date.now() / 1000;
+}
 async function admin(env, req) {
+  const t = (req.headers.get('authorization') || '').replace(/^Bearer /, ''); if (t.split('.').length === 2) return await sso(env, t) ? 200 : 401;
   const c = await google((req.headers.get('authorization') || '').replace(/^Bearer /, ''), env.CLIENT_ID); if (!c) return 401;
   const ok = String(env.ADMIN || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   return c.email_verified === true && ok.includes(String(c.email).toLowerCase()) ? 200 : 403;
@@ -41,7 +50,7 @@ async function report(env) {
   await env.DB.batch([env.DB.prepare('DELETE FROM players WHERE last<?').bind(now - KEEP), env.DB.prepare('DELETE FROM days WHERE day<?').bind(kst(now - KEEP))]);
   const [tot, days, country, lang, dev, os, quit, ends, list] = await Promise.all([
     all('SELECT COUNT(*) players,COALESCE(SUM(starts>0),0) started,COALESCE(SUM(sec),0) sec,COALESCE(SUM(visits),0) visits FROM players'),
-    all('SELECT day,COUNT(*) people,SUM(visits) visits,SUM(starts>0) started,SUM(sec) sec FROM days WHERE day>=? GROUP BY day ORDER BY day DESC', kst(now - 13 * 864e5)),
+    all('SELECT day,COUNT(*) people,SUM(visits) visits,SUM(starts>0) started,SUM(sec) sec FROM days WHERE day>=? GROUP BY day ORDER BY day DESC', kst(now - 89 * 864e5)),
     by('country'), by('lang'), by('dev'), by('os'),
     all('SELECT sol k,COUNT(*) n FROM players WHERE starts>0 AND sol>0 AND last<? GROUP BY sol ORDER BY sol', now - 3 * 864e5),
     all("SELECT ends k,COUNT(*) n FROM players WHERE ends<>'' GROUP BY ends"),
@@ -53,11 +62,11 @@ async function report(env) {
 }
 export default {
   async fetch(req, env) {
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (req.method === 'OPTIONS') return open(req, new Response(null, { status: 204, headers: cors }));
     const path = new URL(req.url).pathname;
     try {
       if (path === '/hit' && req.method === 'POST') return await hit(env, req);
-      if (path === '/admin' && req.method === 'GET') { const k = await admin(env, req).catch(() => 401); return k === 200 ? out(await report(env)) : out({ error: 'admin' }, k); }
+      if (path === '/admin' && req.method === 'GET') { const k = await admin(env, req).catch(() => 401); return open(req, k === 200 ? out(await report(env)) : out({ error: 'admin' }, k)); }
       return out({ error: 'none' }, 404);
     } catch (e) { return out({ error: 'bad' }, 400); }
   }

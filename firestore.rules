@@ -33,6 +33,7 @@ service cloud.firestore {
     // 본인은 제한됐는지만 확인할 수 있고, 아무도 만들거나 지울 수 없습니다(콘솔에서만).
     match /banned/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin(); // 관리자 페이지
     }
 
     // ---------- 내 설정: prefs/{uid} = { blocked: [{ uid, name }], termsAt } ----------
@@ -54,6 +55,7 @@ service cloud.firestore {
         return /databases/$(database)/documents/memos/$(id);
       }
       allow read, delete: if request.auth != null && resource.data.reporterUid == request.auth.uid;
+      allow read: if isAdmin(); // 관리자 페이지
       allow create: if isMember()
         && request.resource.data.keys().hasOnly(['memoId', 'memoUid', 'reporterUid', 'reason', 'createdAt'])
         && reportId == request.resource.data.memoId + '_' + request.auth.uid
@@ -71,6 +73,7 @@ service cloud.firestore {
     // 가입하는 순간 같은 batch로 members 문서를 만들면서 사용 횟수를 1만 올릴 수 있습니다.
     match /invites/{code} {
       allow get: if request.auth != null;
+      allow read: if isAdmin(); // 관리자 페이지
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
         && request.resource.data.uses == resource.data.uses + 1
@@ -98,8 +101,9 @@ service cloud.firestore {
     // chars: 오늘 쓴 글자 수 (1만 자 이하), pubs: 오늘 공개한 메모 수 (2개 이하)
     // 본인만 읽고 쓸 수 있고, 오늘 날짜로만 기록하며, 같은 날 안에서는 줄일 수 없습니다(0으로 되돌리는 꼼수 방지).
     match /usage/{uid} {
-      // 읽기와 삭제(회원 탈퇴)는 본인만
+      // 삭제(회원 탈퇴)는 본인만, 읽기는 본인과 운영자
       allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin(); // 관리자 페이지
       allow create, update: if request.auth != null && request.auth.uid == uid && isMember()
         && request.resource.data.keys().hasOnly(['day', 'chars', 'pubs'])
         && request.resource.data.day == today()

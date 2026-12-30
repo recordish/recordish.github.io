@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.8', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.8.1', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -21,6 +21,7 @@ ko: { go: '참전국 고르기', lang: 'English', son: '소리 켜짐', soff: '�
   a: { tube: '폭약통 챙기기', set: '누르고 있기: 설치', nest: '누르고 있기: 제압', flare: '누르고 있기: 신호탄', tank: '누르고 있기: 지원 요청', rope: '밧줄 잡기', therm: '누르고 있기: 대포 파괴' },
   y: { b1: '30초 전! 장비 확인해!', b2: '문이 열리면 멈추지 말고 달려!', b3: '행운을 빈다. 해변에서 보자!', f1: '드디어 집으로 돌아간다. 준비해!', f3: '프랑스 땅이다. 우리가 먼저 간다!', ramp: '문 열렸다! 나가! 나가!', mg: '기관총이다! 장애물 뒤로!', go: '쏘는 게 멈췄다! 지금 뛰어!', sup: '기관총이 조용해졌다! 전진!', wall: '방파제다! 여기 붙어!', tube: '폭약통 확보! 철조망으로!', fuse: '터진다! 엎드려!', gap: '길이 열렸다! 모래언덕으로!', n1: '진지 하나 제압! 하나 남았다!', n2: '기관총 전부 제압! 마을로!', man: '한 명 쓰러졌다!', fgap: '영국군이 철조망을 뚫었다! 전차를 찾아!', tk1: '전차가 움직인다! 뒤에 붙어!', tk2: '카지노가 보인다! 쏴!', cas: '카지노가 무너졌다! 전진!', u1: '저 절벽이 우리 목표다! 밧줄 준비해!', u3: '레인저가 길을 연다! 준비!', base: '절벽 밑이다! 밧줄 걸렸다, 올라가!', top: '올라왔다! 포대로!', empty: '대포가 없다! 전신주뿐이야! 안쪽을 찾아!', g1: '대포 하나 파괴! 하나 더 있다!', g2: '대포 두 문 다 부쉈다! 포대로 돌아가!', mg1: '기관총 진지 제압!', d1: '상륙정이다! 자리를 지켜!', d2: '철조망이 뚫렸다! 올라온다!', d3: '멈췄다! 방어선을 지켰다!', d4: '참호를 지나갔다! 막아!' },
   win: { US: '포대를 침묵시켰습니다', GB: '해변이 열렸습니다', FR: '카지노를 되찾았습니다', DE: '방어선을 지켰습니다' }, lose: '방어선이 뚫렸습니다', thru: '뚫림',
+  acc: { in: '구글로 로그인', out: '로그아웃', no: '로그인하면 최고 기록이 다른 기기에서도 이어집니다. Recordish의 모든 서비스에서 같은 계정을 씁니다.', yes: '로그인됨. 최고 기록이 저장됩니다.', app: '구글 로그인은 크롬이나 사파리에서 열면 쓸 수 있습니다.', bad: '계정 서버에 닿지 못했습니다. 잠시 뒤 다시 해 주세요.', pv: '개인정보처리방침' },
   n: { US: ['미국', '제2레인저대대 · 절벽 상륙', '밧줄로 절벽을 올라 숨긴 대포 파괴'], GB: ['영국', '제3보병사단 · 07:25 상륙', '철조망을 폭파하고 해안 진지 제압'], FR: ['프랑스', '키페르 코만도 · 07:31 상륙', '전차를 불러 위스트르앙 카지노 탈환'], DE: ['독일', '제716사단 · 해안 방어', '상륙군을 막아 방어선 지키기'] },
   res: (t, a, n, d) => `걸린 시간 ${t} · 분대 생존 ${a}/${n} · 다시 일어선 횟수 ${d}`, resD: (t, k, d) => `걸린 시간 ${t} · 멈춰 세운 병사 ${k} · 다시 일어선 횟수 ${d}`,
   hd: { US: '실제 푸앵트 뒤 오크에서는 레인저 225명이 약 30미터 절벽을 밧줄로 올랐습니다. 포대에는 대포 대신 전신주가 놓여 있었고, 진짜 대포는 안쪽에서 찾아 부쉈습니다. 이틀 뒤 싸울 수 있는 사람은 약 90명이었습니다. 이 게임은 여러 해변을 한 해안으로 이어 붙였고, 지형과 분대는 지어낸 것입니다.', GB: '실제 소드 해변에는 이날 약 29,000명이 상륙했고, 사상자는 약 630명으로 전해집니다. 해변은 열렸지만 그날 목표였던 캉에는 닿지 못했습니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', FR: '필리프 키페르가 이끈 프랑스인 코만도 177명은 이날 소드 해변에 내려 위스트르앙의 카지노 진지를 빼앗았습니다. 약 40명이 죽거나 다친 것으로 전해집니다. 이 게임의 지형과 분대는 단순하게 지어낸 것입니다.', DE: '이 게임의 결말은 실제와 다를 수 있습니다. 실제로는 나치 독일이 점령한 해안이 이날 뚫렸고, 프랑스 해방이 시작됐습니다. 오후에 제21기갑사단이 바다까지 반격했지만 해변을 되찾지 못했습니다. 이 게임의 지형과 인물은 지어낸 것입니다.' } },
@@ -35,6 +36,7 @@ en: { go: 'Choose your country', lang: '한국어', son: 'Sound on', soff: 'Soun
   a: { tube: 'Pick up bangalore', set: 'Hold: set charge', nest: 'Hold: clear nest', flare: 'Hold: fire flare', tank: 'Hold: ask for support', rope: 'Take the rope', therm: 'Hold: destroy gun' },
   y: { b1: 'Thirty seconds! Check your gear!', b2: 'When the ramp drops, keep moving!', b3: 'Good luck. See you on the beach!', f1: 'We are going home. Get ready!', f3: 'That is France. We go first!', ramp: 'Ramp down! Go! Go!', mg: 'Machine gun! Get behind something!', go: 'They stopped firing! Run!', sup: 'That gun is quiet! Move up!', wall: 'Seawall! Get tight against it!', tube: 'Got the bangalore! To the wire!', fuse: 'Fire in the hole!', gap: 'We have a gap! Up the dunes!', n1: 'One nest down! One to go!', n2: 'Both guns are out! Into the village!', man: 'Man down!', fgap: 'The British cut the wire! Find that tank!', tk1: 'Tank is moving! Get behind it!', tk2: 'There is the casino! Fire!', cas: 'The casino is down! Forward!', u1: 'That cliff is ours! Get the ropes ready!', u3: 'Rangers lead the way! Stand by!', base: 'We are at the cliff! Ropes are up, climb!', top: 'We are up! To the battery!', empty: 'No guns here! Just telephone poles! Search inland!', g1: 'One gun gone! There is another!', g2: 'Both guns destroyed! Back to the battery!', mg1: 'Machine gun nest is out!', d1: 'Landing craft! Hold your position!', d2: 'They are through the wire!', d3: 'They have stopped! The line held!', d4: 'One got past! Stop them!' },
   win: { US: 'The battery is silent', GB: 'The beach is open', FR: 'The casino is taken back', DE: 'The line held' }, lose: 'The line was broken', thru: 'Past',
+  acc: { in: 'Sign in with Google', out: 'Sign out', no: 'Sign in to keep your best times on every device. One account works across all Recordish services.', yes: 'Signed in. Your best times are saved.', app: 'To sign in with Google, open this page in Chrome or Safari.', bad: 'Could not reach the account server. Please try again shortly.', pv: 'Privacy Policy' },
   n: { US: ['United States', '2nd Ranger Battalion · Cliff assault', 'Climb by rope, destroy the hidden guns'], GB: ['United Kingdom', '3rd Infantry Division · 07:25', 'Blow the wire, silence the strongpoint'], FR: ['France', 'Kieffer commando · 07:31', 'Bring a tank to the Ouistreham casino'], DE: ['Germany', '716th Division · Coastal defence', 'Stop the landing and hold the line'] },
   res: (t, a, n, d) => `Time ${t} · Squad alive ${a}/${n} · Got back up ${d}`, resD: (t, k, d) => `Time ${t} · Soldiers stopped ${k} · Got back up ${d}`,
   hd: { US: 'At the real Pointe du Hoc, 225 Rangers climbed cliffs of about 100 feet by rope. The battery held telephone poles instead of guns; the real guns were found and destroyed inland. Two days later about 90 men could still fight. This game joins several beaches into one coast, and its terrain and squad are invented.', GB: 'About 29,000 men landed on the real Sword Beach that day, with roughly 630 casualties. The beach was opened, but Caen, the goal for the day, was not reached. The terrain and squad here are simplified and invented.', FR: 'The 177 French commandos led by Philippe Kieffer landed on Sword Beach that day and took the casino strongpoint in Ouistreham. About 40 are reported killed or wounded. The terrain and squad here are simplified and invented.', DE: 'The ending here can differ from history. In reality, the coast occupied by Nazi Germany was broken open that day and the liberation of France began. The 21st Panzer Division counterattacked as far as the sea that afternoon but could not retake the beaches. The terrain and people here are invented.' } } }
@@ -456,9 +458,9 @@ const release = () => { if (document.pointerLockElement) document.exitPointerLoc
 const lock = () => { if (!TOUCH && document.body.requestPointerLock) { const p = document.body.requestPointerLock(); if (p && p.catch) p.catch(() => {}) } }
 const play = () => { mode = 'play'; show(null); lock(); btns(); hs = ''; hud() }
 const pause = () => { if (mode === 'play') { mode = 'pause'; show('#mP') } }
-const begin = () => { sfx.init(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(US ? 'u1' : FR ? 'f1' : 'b1', 4) }, 600) }
+const begin = () => { sfx.init(); ACC.start(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(US ? 'u1' : FR ? 'f1' : 'b1', 4) }, 600) }
 const mmss = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`
-function win(lost) { mode = 'end'; G.lost = !!lost; const bk = 'best_' + NC, b = min(+store.get(bk) || 1e9, G.clock); if (!DE) store.set(bk, b); $('#eT').textContent = lost ? X.lose : X.win[NC]; $('#eH').textContent = X.hd[NC]; $('#eI').textContent = DE ? X.resD(mmss(G.clock), G.downs, G.deaths) : X.res(mmss(G.clock), alive(), SQ.length, G.deaths) + ` · ${X.best} ${mmss(b)}`; setTimeout(() => show('#mE'), 3200); document.body.classList.remove('play'); release() }
+function win(lost) { mode = 'end'; setTimeout(() => ACC.end(lost)); G.lost = !!lost; const bk = 'best_' + NC, b = min(+store.get(bk) || 1e9, G.clock); if (!DE) store.set(bk, b); $('#eT').textContent = lost ? X.lose : X.win[NC]; $('#eH').textContent = X.hd[NC]; $('#eI').textContent = DE ? X.resD(mmss(G.clock), G.downs, G.deaths) : X.res(mmss(G.clock), alive(), SQ.length, G.deaths) + ` · ${X.best} ${mmss(b)}`; setTimeout(() => show('#mE'), 3200); document.body.classList.remove('play'); release() }
 function paint() {
   X = TX[L] || TX.en; document.documentElement.lang = L
   for (const [q, v] of Object.entries({ '#tI': X.intro, '#go': X.go, '#lg': X.lang, '#sd': sound ? X.son : X.soff, '#tH': (TOUCH ? X.tch : X.keys) + ' · ' + VER + ' · Studio Safehouse', '#pT': X.pause, '#pH': TOUCH ? X.tch : X.keys, '#pS': X.sens, '#pG': X.resume, '#pR': X.restart, '#dT': X.dead, '#dI': DE ? X.deadD : X.deadI, '#nT': X.pick, '#nB': X.back, '#dG': X.again, '#eG': X.re, '#bF': X.F, '#bA': X.A, '#bR': X.R, '#bC': X.C, '#bG': X.G })) $(q).textContent = v
@@ -491,7 +493,7 @@ const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; US = k === 'US';
 const toPick = () => { mode = 'title'; show('#mN') }
 $('#go').onclick = toPick; $('#eG').onclick = toPick; $('#nB').onclick = () => show('#mT'); for (const k in NA) $('#n' + k).onclick = () => { nation(k); begin() }
  $('#pR').onclick = begin; $('#pG').onclick = () => { sfx.init(); play() }; $('#dG').onclick = revive; $('#pau').onclick = pause
-$('#lg').onclick = () => { L = L === 'ko' ? 'en' : 'ko'; store.set('lang', L); paint() }; $('#sd').onclick = () => { sound = !sound; store.set('sound', sound ? 1 : 0); sfx.vol(); paint() }; $('#sens').oninput = e => { sens = +e.target.value; store.set('sens', sens) }
+$('#lg').onclick = () => { L = L === 'ko' ? 'en' : 'ko'; store.set('lang', L); paint(); $('#tP').textContent = X.acc.pv; ACC.draw() }; $('#sd').onclick = () => { sound = !sound; store.set('sound', sound ? 1 : 0); sfx.vol(); paint() }; $('#sens').oninput = e => { sens = +e.target.value; store.set('sens', sens) }
 
 // ── 움직이기 ──
 function move(dt) {
@@ -640,6 +642,31 @@ function loop(t) {
   requestAnimationFrame(loop); if (man0) return; const raw = (t - last) / 1000; last = t; step(clamp(raw, .001, .05)); R.render(S, C)
   if (raw < .2) { slow = lerp(slow, raw, .03); if (slow > .027 && PR > .8) { PR *= .85; R.setPixelRatio(PR); size(); slow = .016 } } // 느리면 화면을 덜 촘촘하게
 }
+/* 통합 계정(docs/AccountHandoff.md): recordish.com/sso.js 가 불려 오면 시작한다. 못 불러와도 게임은 그대로 된다 */
+const ACC = (() => {
+  let R = null, sec = 0, bad = false
+  const bests = () => { const o = {}; for (const k in NA) { const v = +store.get('best_' + k); if (v > 0 && v < 1e6) o[k] = v } return o }
+  const draw = () => { if (!R) return; const on = !!R.user, A = X.acc; $('#ac').hidden = !on && R.inApp; $('#ac').textContent = on ? A.out : A.in; $('#tA').textContent = bad ? A.bad : on ? A.yes : R.inApp ? A.app : A.no }
+  // 서버와 이 기기의 최고 기록 가운데 빠른 쪽을 남긴다. 다른 사람이 쓰던 기기면 그 사람 기록은 섞지 않는다
+  const sync = async () => {
+    const was = store.get('who'), id = R.user.id; if (was && was !== id) for (const k in NA) store.set('best_' + k, '')
+    store.set('who', id)
+    const d = (await R.load()).data || {}, far = d.best || {}, near = bests(); let up = false
+    for (const k in NA) { const a = near[k] || 1e9, b = +far[k] || 1e9; if (b < a) store.set('best_' + k, b); else if (a < b) up = true }
+    if (up) await R.save({ best: bests() })
+  }
+  const boot = async () => {
+    if (R || !window.RecordishID) return; R = window.RecordishID; R.hit({ v: 1 }); draw()
+    await R.ready; draw(); if (R.user) await sync().catch(() => {})
+  }
+  addEventListener('recordish-id', boot); boot()
+  $('#ac').onclick = async () => { if (!R.user) return R.login(); bad = false; try { await R.logout() } catch { bad = true } draw() }
+  const flush = o => { if (!R || !(sec || o)) return; R.hit({ sec, ...o }); sec = 0 }
+  setInterval(() => { if (mode === 'play' && !document.hidden && ++sec >= 120) flush() }, 1000)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush() }); addEventListener('pagehide', () => flush())
+  return { draw, start: () => flush({ s: 1, k: NC }), end: lost => { flush({ r: lost ? 'lose' : 'win', k: NC }); if (R && R.user) sync().catch(() => {}) } }
+})()
+$('#tP').textContent = X.acc.pv
 paint(); reset(); G.bx = 0; BOAT.position.set(0, -.16, 104); G.boat = 104; RAMP.rotation.x = -1.78
 SQ.forEach((s, i) => { s.g.position.set(-8 + i * 1.7 + sin(i * 9) * 2, 0, 66 - (i * 7) % 19); s.g.position.y = at(s.g.position.x, s.g.position.z); for (let k = 0; k < 30; k++) pose(s, i % 3 ? 1 : 0, !(i % 3), .02 + i * .003) })
 window.G = { blocked, V, at, NEST, EN, HG, TC, BX, COV, nation, P, NEST, EN, SQ, K, get G() { return G }, get mode() { return mode }, begin, revive, step, stage, hurt, act: v => { acting = v }, fire, toss, H, blocked, draw: () => R.render(S, C), manual: v => { man0 = v }, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, PR }) }
