@@ -1,0 +1,6 @@
+// 장애물·집·진지 자리가 그대로인지: node tools/normandy/look/same.js <예전 게임 폴더> public/normandy
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path')
+;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist']});const out=[]
+await Promise.all(process.argv.slice(2).map(async(root,i)=>{const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';try{r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml'}[path.extname(f)]||'text/plain');r.end(fs.readFileSync(path.join(root,f)))}catch{r.end()}}).listen(0)
+const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log(root,e.message));await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction('window.G');out[i]=await p.evaluate(()=>{G.manual(true);const q=v=>JSON.stringify(v,(k,x)=>typeof x==='number'?+x.toFixed(5):x);return {cov:q(G.COV),bx:q(G.BX),nest:q(G.NEST.map(n=>[n.x,n.y,n.z])),lod:[G.SQ[0].u,G.SQ[0].v,G.SQ[0].v2].map(g=>g&&g.index.count/3)}})}))
+const [a,c]=out;console.log('장애물',a.cov===c.cov,'집',a.bx===c.bx,'진지',a.nest===c.nest,a.lod,c.lod);await b.close();process.exit()})()

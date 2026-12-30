@@ -1,0 +1,32 @@
+// 장면 사진: node tools/normandy/look/scene.js public/normandy <저장 폴더> pc,port,land [장면,장면] (UI=1이면 단추까지)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path')
+const [root, out, sizes = 'pc', only] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true })
+const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f === '/') f = '/index.html'; try { r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml' }[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(path.join(root, f))) } catch { r.end() } }).listen(0)
+const SZ = { pc: [1280, 720, 0], port: [390, 844, 1], land: [844, 390, 1] }
+// 이름: [나라, 단계, x, z, yaw, pit, 앞서 흘려보낼 초, 추가]
+const SC = {
+  title: [null],
+  boatUS: ['US', 0, 0, 0, 0, 0, 5], boatGB: ['GB', 0, 0, 0, .35, -.08, 5], boatFR: ['FR', 0, 0, 0, -.25, 0, 9],
+  boatout: ['GB', 1, 6, 92, -2.4, -.05, 4], beach: ['GB', 1, 2, 80, .15, 0, 8], sand: ['GB', 1, -4, 40, .3, -.35, 3], sea: ['GB', 1, 0, 60, 3.0, -.05, 3], wall: ['GB', 2, -6, 3, -1.2, -.05, 3],
+  cliff: ['US', 21, 92, 30, 0, .15, 6], cliffnear: ['US', 21, 90, 13, .3, .3, 3], clifftop: ['US', 23, 92, -3, 0, -.05, 3], battery: ['US', 24, 98, -48, 2.6, 0, 3], capeside: ['GB', 1, 40, 60, -.9, .03, 3],
+  dune: ['GB', 5, 0, -7, .5, 0, 3], village: ['GB', 6, 0, -24, 0, .05, 3], lane: ['FR', 7, 3, -51, 1.4, .02, 3], tank: ['FR', 7, 1, -17, -.5, -.1, 3],
+  fr0: ['FR', 0], fr1: ['FR', 0, 0, 0, 0, 0, 0, 'fr1'], fr2: ['FR', 0, 0, 0, 0, 0, 0, 'fr2'], aim: ['GB', 1, -4, 40, .3, -.02, 1, 'aim'], trench: ['DE', 11, 0, -17, Math.PI, -.03, 12], face: ['GB', 1, 0, 50, 0, 0, 1, 'face'], faceUS: ['US', 21, 94, 19, 0, 0, 1, 'face'], faceDE: ['DE', 11, 0, -17, Math.PI, 0, 1, 'faceDE'] }
+;(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }), names = only ? only.split(',') : Object.keys(SC)
+  const jobs = sizes.split(',').flatMap(s => names.map(n => [s, n])); const work = async () => { for (let j; j = jobs.shift();) { const [s, n] = j, [w, h, t] = SZ[s], c = SC[n]
+    const x = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!t, deviceScaleFactor: 1 }), p = await x.newPage(); p.on('pageerror', e => console.log('오류', n, e.message)); p.on('console', m => /error|THREE/i.test(m.text()) && console.log(n, m.text().slice(0, 600)))
+    await p.addInitScript(() => { let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; localStorage.normandy_lang = 'ko' })
+    await p.goto(`http://localhost:${srv.address().port}/${t ? '?touch' : ''}`); await p.waitForFunction('window.G')
+    if (c[0]) { await p.evaluate(k => { G.manual(true); G.nation(k); G.begin() }, c[0]); await p.waitForTimeout(1300) } else await p.evaluate(() => { G.manual(true) })
+    const i = await p.evaluate(([k, st, x, z, yaw, pit, sec, ex]) => {
+      const g = window.G, P = g.P, S = g.G; S.god = 1
+      if (!k) { for (let i = 0; i < 60; i++) g.step(1 / 30) } else {
+        if (st) { if (k !== 'DE') { S.boat = S.b1; for (const s of g.SQ) { s.out = true; s.w = .3; s.x = x + (g.SQ.indexOf(s) - 5) * 1.6; s.z = z - 5 - g.SQ.indexOf(s) % 4 * 3; s.tx = s.x; s.tz = s.z - 4 } } g.stage(st) }
+        const put = () => { if (st) { P.x = x; P.z = z; P.y = g.H(x, z); P.vx = P.vz = 0 } P.yaw = yaw; P.pit = pit }
+        for (let i = 0; i < sec * 30; i++) { put(); g.step(1 / 30) }
+        if (ex && ex.startsWith('fr')) { const [X, Z, yw] = ex === 'fr1' ? [-8, -84, 0.6] : [-44, -66, 0.9]; P.x = X; P.z = Z; P.yaw = Math.PI + yw; for (let i = 0; i < 60; i++) { P.x = X; P.z = Z; g.step(1 / 30) } } else if (ex === 'aim') { P.aim = true; for (let i = 0; i < 30; i++) g.step(1 / 30) } else if (ex) { const L = ex === 'face' ? g.SQ : g.EN, dz = Math.cos(yaw), y0 = L.slice(0, 4); y0.forEach((s, i) => { const X = x + (i - 1.5) * .8 * dz, Z = z - (1.7 + i % 2 * .5) * dz; s.g.visible = true; s.g.position.set(X, g.H(X, Z), Z); s.fall=0; s.g.rotation.set(0, (dz > 0 ? Math.PI : 0) + (i - 1.5) * .35, 0) }); put(); P.pit = -.03; P.y = g.H(x, z) }
+      }
+      if (ex) { g.SCENEGUN && 0 } g.draw(); return g.info() }, c)
+    if (!process.env.NOSHOT) await p.evaluate(() => { document.querySelectorAll('#say,#fade').forEach(e => e.style.visibility = 'hidden') })
+    const d = await p.evaluate(() => { G.draw(); return document.querySelector('#c').toDataURL('image/jpeg', .9) }); if (process.env.UI || n === 'title') await p.screenshot({ path: `${out}/${n}-${s}.jpg`, type: 'jpeg', quality: 88 }); else fs.writeFileSync(`${out}/${n}-${s}.jpg`, Buffer.from(d.split(',')[1], 'base64')); console.log(s, n, JSON.stringify(i)); await x.close() } }
+  await Promise.all([work(), work(), work(), work()]); await b.close(); srv.close(); process.exit() })()
