@@ -6,10 +6,12 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#efe3d0;color:#2a1d16;font:16px/1.75 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;overflow-wrap:break-word}
-main{max-width:640px;margin:0 auto;padding:22px 20px 56px}
+main{max-width:640px;margin:0 auto;padding:22px 20px 0}
 h1{font-size:26px;line-height:1.35}h2{font-size:17px;margin:20px 0 2px}
 ul{padding-left:20px}li{margin:4px 0}
-ul.t{margin-top:14px;font-weight:600}.e{margin:22px 0 6px}
+ul.t{margin-top:14px;font-weight:600}.e{margin:22px 0 18px}
+/* 돌아가는 단추는 스크롤과 상관없이 늘 화면 아래에 보인다 */
+.b{position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#efe3d000,#efe3d0 28%)}.b a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 18px;border-radius:27px;background:#a83f12;color:#fff;font-size:18px;font-weight:700;text-decoration:none;text-align:center}.b a:focus-visible{outline:3px solid #2a1d16;outline-offset:2px}
 .d{color:#7a5a48;font-size:14px;margin:6px 0 0}
 a{color:#a83f12}
 /* 네 언어가 한 파일에 있다. 게임과 같은 차례로 고른다: 게임에서 고른 언어 → 기기 언어 → 영어. 스크립트가 꺼져 있으면 영어 */
@@ -31,7 +33,7 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>Services we use</h2>
 <p><a href="https://policies.google.com/privacy?hl=en">Google</a> (sign-in), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (delivery and storage), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (game files). They may handle connection information such as your IP address, and may be outside your country.</p>
 <p class="e">Contact: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p><a href="./">Back to the game</a></p>
+<p class="b"><a href="./">Explore Red Sand again</a></p>
 </section>
 <section lang="ko">
 <h1>Red Sand 개인정보처리방침</h1>
@@ -46,7 +48,7 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>함께 쓰는 서비스</h2>
 <p><a href="https://policies.google.com/privacy?hl=ko">Google</a>(로그인), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>(화면 전달과 기록 보관), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>(게임 파일). 접속할 때 IP 주소 같은 접속 정보를 다룰 수 있고, 한국 밖에 있을 수 있습니다.</p>
 <p class="e">문의: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p><a href="./">게임으로 돌아가기</a></p>
+<p class="b"><a href="./">다시 Red Sand 탐험하기</a></p>
 </section>
 <section lang="ja">
 <h1>Red Sand プライバシーポリシー</h1>
@@ -61,7 +63,7 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>利用しているサービス</h2>
 <p><a href="https://policies.google.com/privacy?hl=ja">Google</a>(ログイン)、<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>(配信と記録の保管)、<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>(ゲームファイル)。接続の際に IP アドレスなどの接続情報を扱うことがあり、お住まいの国の外にある場合があります。</p>
 <p class="e">お問い合わせ: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p><a href="./">ゲームに戻る</a></p>
+<p class="b"><a href="./">もう一度 Red Sand を探検する</a></p>
 </section>
 <section lang="es">
 <h1>Política de privacidad de Red Sand</h1>
@@ -76,7 +78,7 @@ html[lang=en] section[lang=en],html[lang=ko] section[lang=ko],html[lang=ja] sect
 <h2>Servicios que utilizamos</h2>
 <p><a href="https://policies.google.com/privacy?hl=es">Google</a> (inicio de sesión), <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (entrega y almacenamiento), <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> (archivos del juego). Pueden tratar datos de conexión, como tu dirección IP, y estar fuera de tu país.</p>
 <p class="e">Contacto: <a href="mailto:crosslesson@gmail.com">crosslesson@gmail.com</a></p>
-<p><a href="./">Volver al juego</a></p>
+<p class="b"><a href="./">Volver a explorar Red Sand</a></p>
 </section>
 </main>
 <script>
