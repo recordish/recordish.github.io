@@ -9,11 +9,11 @@ for(const l of src.split('\n'))if(/^const EV=|^ (leak|short|meteor|find|devil):|
 const PORT=+process.env.PORT||8146,LOC=process.env.LOC?process.env.LOC.split(','):null;let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x===undefined?'':x)};
 (async()=>{const s=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(root+p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':p.endsWith('html')?'text/html':'image/webp'});r.end(b)}catch(e){r.writeHead(404);r.end()}}).listen(PORT);
 const b=await chromium.launch();
-for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','ja'],['es-MX','es'],['pt-PT','pt'],['id-ID','id'],['de-DE','de'],['it-IT','it'],['th-TH','th'],['sv-SE','sv']]){if(LOC&&!LOC.includes(want))continue;
+for(const[locale,want]of[['nl-NL','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','ja'],['es-MX','es'],['pt-PT','pt'],['id-ID','id'],['de-DE','de'],['it-IT','it'],['th-TH','th'],['sv-SE','sv'],['fr-FR','fr'],['vi-VN','vi']]){if(LOC&&!LOC.includes(want))continue;
  const c=await b.newContext({locale,viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message.slice(0,200)));await c.route('**/gsi/**',r=>r.abort());
  await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
  ok(locale+' → '+want,await p.evaluate(()=>G.LANG)===want&&await p.evaluate(()=>document.documentElement.lang)===want);
- if(locale==='fr-FR'){await c.close();continue}
+ if(locale==='nl-NL'){await c.close();continue}
  await p.screenshot({path:O+'tr_'+want+'_1start.png',timeout:40000});
  const res=await p.evaluate(lit=>{const T=G.tr,S=()=>G.S,acts=new Set(),han=[];lit.forEach(T);
   const sweep=()=>{G.IT.forEach(o=>{const l=o.look();if(l){T(l[0]);if(l[1]){T(l[1]);acts.add(l[1])}}});const g=G.goal();g&&T(g[0])};
@@ -55,7 +55,7 @@ for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  ok(want+' 맨 아래 줄',/^Red Sand BETA 0\.\d+ · (Studio Safehouse|스튜디오 세이프하우스)$/.test(await p.textContent('#ver')),await p.textContent('#ver'));
  await p.screenshot({path:O+'tr_'+want+'_3set.png',timeout:40000});
  await p.tap('#bLang');await p.waitForTimeout(300);const rows=await p.$$eval('.language-list button',l=>l.map(b=>b.innerText.replace(/\s+/g,' ').trim()));
- ok(want+' 언어 창 열한 줄·지금 것 ✓',rows.length===11&&rows[0].includes('✓')&&/English.*한국어.*日本語.*Español.*Português.*Bahasa Indonesia.*Deutsch.*Italiano.*ไทย.*Svenska/.test(rows.join(' ')),rows.join(' / '));await p.screenshot({path:O+'tr_'+want+'_4lang.png',timeout:40000});
+ ok(want+' 언어 창 열세 줄·지금 것 ✓',rows.length===13&&rows[0].includes('✓')&&/English.*Español.*Français.*Português.*Bahasa Indonesia.*Deutsch.*日本語.*Tiếng Việt.*한국어.*ไทย.*Italiano.*Svenska/.test(rows.join(' ')),rows.join(' / '));await p.screenshot({path:O+'tr_'+want+'_4lang.png',timeout:40000});
  await p.keyboard.press('Escape');ok(want+' Esc로 언어 창만 닫힘',!await p.$('.dialog-backdrop')&&await p.isVisible('#mSet'));
  await p.tap('#bLang');await p.touchscreen.tap(20,20);await p.waitForTimeout(200);ok(want+' 바깥을 눌러 닫힘',!await p.$('.dialog-backdrop'));
  await p.tap('#bLang');await p.tap('.dialog-actions button');ok(want+' 취소로 닫힘',!await p.$('.dialog-backdrop'));

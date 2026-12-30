@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #fff}
 @media (orientation:portrait){.touch #act{bottom:calc(286px + var(--sb))}.touch #say{bottom:auto;top:24%}}
 #fade{position:fixed;inset:0;background:#0b0c0b;opacity:0;pointer-events:none;transition:opacity .6s}
 @media (max-height:480px){.m{gap:9px;padding-bottom:calc(14px + var(--sb))}.m h1{font-size:58px}#say{bottom:22%}#bC{bottom:calc(172px + var(--sb))}#bR{bottom:calc(138px + var(--sb))}#act{bottom:10%}}
+#pL a{color:inherit;display:inline-block;padding:6px 0;text-underline-offset:3px}
 /* 언어 고르는 창 */
 #lg{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
 .language-flag{width:27px;height:18px;flex:none;border-radius:2px;box-shadow:0 0 0 1px #e9e4d455}.language-flag.globe{height:22px;box-shadow:none}
@@ -89,7 +90,7 @@ button:focus-visible{outline:3px solid #fff}
 <button class="t" id="bF"></button><button class="t" id="bA"></button><button class="t" id="bR"></button><button class="t" id="bC"></button><button class="t" id="bG"></button><button class="t off" id="bS"></button><button class="t off" id="bB"></button>
 <button id="act"></button><button id="pau" aria-label="pause">II</button>
 <div class="on" id="mT"><h1>Normandy<span>D-Day</span></h1><div id="nl"><button id="nUS"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M7 24C7 11 14 4 24 4s17 7 17 20q-17 4-34 0z"/></svg><b></b></button><button id="nGB"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M12 20Q14 8 24 8t12 12l10 5q-22 5-44 0z"/></svg><b></b></button><button id="nFR"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 21Q4 12 18 8q18-4 26 4 2 6-6 9z"/><path fill="currentColor" d="M10 21h27v4H10z"/></svg><b></b></button><button id="nDE"><svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M10 17Q11 4 24 4t14 13l6 10H33l-3-5H18l-3 5H4z"/></svg><b></b></button></div><div id="tl"><button id="lg"></button><button id="sd"></button></div></div>
-<div class="m" id="mP"><h2 class="st" id="pT"></h2><p id="pH"></p><label><span id="pS"></span><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></label><button id="pG"></button><button class="s" id="pR"></button><p class="dim" id="pV"></p></div>
+<div class="m" id="mP"><h2 class="st" id="pT"></h2><p id="pH"></p><label><span id="pS"></span><input type="range" id="sens" min="0.4" max="2.2" step="0.1"></label><button id="pG"></button><button class="s" id="pR"></button><p class="dim" id="pL"><a></a> · <a></a></p><p class="dim" id="pV"></p></div>
 <div class="m" id="mD"><h2 class="st" id="dT"></h2><p id="dI"></p><button id="dG"></button></div>
 <div class="m" id="mE"><h2 class="st" id="eT"></h2><p id="eI"></p><p class="dim" id="eH"></p><button id="eG"></button></div>
 <div id="fade"></div>
