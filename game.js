@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.8', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.9', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -855,9 +855,8 @@ function revive() { const m = pool().filter(q => !q.dead).sort((a, b) => hypot(b
 
 // ── 화면 넘기기 ──
 const show = id => { document.querySelectorAll('.m,#mT').forEach(m => m.classList.toggle('on', '#' + m.id === id)); document.body.classList.toggle('play', !id); if (id) release() }
-const release = () => { if (document.pointerLockElement) document.exitPointerLock(); K.clear(); jx = jy = 0; jid = lid = null; fireHeld = acting = false; $('#joy b').style.transform = '' }
-const lock = () => { if (!TOUCH && document.body.requestPointerLock) { const p = document.body.requestPointerLock(); if (p && p.catch) p.catch(() => {}) } }
-const play = () => { mode = 'play'; show(null); lock(); btns(); hs = ''; hud() }
+const release = () => { K.clear(); jx = jy = 0; jid = lid = null; fireHeld = acting = false; $('#joy b').style.transform = '' }
+const play = () => { mode = 'play'; show(null); btns(); hs = ''; hud() }
 const pause = () => { if (mode === 'play') { mode = 'pause'; show('#mP') } }
 const begin = () => { sfx.init(); ACC.start(); if (TOUCH && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); $('#fade').style.opacity = 1; setTimeout(() => { reset(); play(); $('#fade').style.opacity = 0; if (!DE) say(US ? 'u1' : FR ? 'f1' : 'b1', 4) }, 600) }
 const mmss = t => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`
@@ -872,7 +871,7 @@ const lOpen = () => {
   d.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== d) return; const v = b && b.dataset.v; lClose(); if (v !== undefined && v !== cur) { store.set('lang', v); L = lPick(); paint(); ACC.draw() } }
   document.body.append(d); d.querySelector('[aria-pressed=true]').focus()
 }
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (lLayer) lClose(); else if ($('#mK').classList.contains('on')) kClose(); else if ($('#mS').classList.contains('on')) oClose() })
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (lLayer) lClose(); else if ($('#mK').classList.contains('on')) kClose(); else if ($('#mS').classList.contains('on')) oClose(); else if (mode === 'play') pause() })
 function paint() {
   X = mix(TX.en, TX[L]); document.documentElement.lang = L; $('#lg').innerHTML = lIcon(L) + '<span>' + LANGS[L][0] + '</span><i aria-hidden="true">▾</i>'; $('#lg').setAttribute('aria-label', LANGS[L][1] + ': ' + LANGS[L][0])
   for (const [q, v] of Object.entries({ '#sd': sound ? X.son : X.soff, '#pV': VER + ' · Studio Safehouse', '#pT': X.pause, '#pH': TOUCH ? X.tch : '', '#pS': X.sens, '#pG': X.resume, '#pR': X.restart, '#dT': X.dead, '#dI': DE ? X.deadD : FR ? X.deadF : X.deadI, '#dG': X.again, '#eG': X.re, '#tP': X.acc.pv, '#kB': X.hk[0], '#kT': X.hk[0], '#pO': X.acc.set, '#oT': X.acc.set, '#oL': X.acc.lang, '#oA': X.acc.box, '#oG': X.acc.game, '#bOut': X.acc.gout, '#bDel': X.acc.del, '#bF': X.F, '#bA': X.A, '#bR': X.R, '#bC': X.C, '#bG': X.G, '#bS': X.S, '#bB': X.B })) $(q).textContent = v
@@ -893,11 +892,7 @@ const look = (dx, dy, k) => { const s = k * sens * (P.aim ? .5 : 1); P.yaw -= dx
 const tog = k => { P[k] = !P[k]; if (k === 'aim' && P.rl > 0) P.aim = false; btns() }
 addEventListener('keydown', e => { if (mode !== 'play') return; if (/Space|Arrow/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.key === 'Shift') fireHeld = true; if (e.code === 'KeyV') tog('aim'); K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyF') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause() })
 addEventListener('keyup', e => { K.delete(e.code); if (e.key === 'Shift') fireHeld = false; if (e.code === 'KeyE') acting = false })
-document.addEventListener('mousemove', e => { if (document.pointerLockElement && mode === 'play') look(e.movementX, e.movementY, .0022) })
-document.addEventListener('mousedown', e => { if (TOUCH || mode !== 'play' || e.target.id === 'pau') return; if (!document.pointerLockElement) { lock(); return } if (e.button === 0) fireHeld = true; if (e.button === 2) { P.aim = P.rl <= 0; btns() } })
-document.addEventListener('mouseup', e => { if (TOUCH) return; if (e.button === 0) fireHeld = false; if (e.button === 2) { P.aim = false; btns() } })
 document.addEventListener('contextmenu', e => e.preventDefault())
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !TOUCH) pause() })
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (AC) AC.suspend() } else if (AC) AC.resume() })
 const TE = $('#touch')
 TE.addEventListener('pointerdown', e => { if (!TOUCH || mode !== 'play') return; TE.setPointerCapture(e.pointerId); const r = $('#joy').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; if (jid === null && hypot(e.clientX - cx, e.clientY - cy) < r.width * .8) { jid = e.pointerId; j0 = [cx, cy]; stick(e) } else if (lid === null) { lid = e.pointerId; lx = e.clientX; ly = e.clientY } })
@@ -905,7 +900,7 @@ const stick = e => { let x = (e.clientX - j0[0]) / 46, y = (e.clientY - j0[1]) /
 const mv = e => { if (e.pointerId === jid) stick(e); else if (e.pointerId === lid) { look(e.clientX - lx, e.clientY - ly, .0052); lx = e.clientX; ly = e.clientY } }
 const up = e => { if (e.pointerId === jid) { jid = null; jx = jy = 0; $('#joy b').style.transform = '' } if (e.pointerId === lid) lid = null }
 TE.addEventListener('pointermove', mv); TE.addEventListener('pointerup', up); TE.addEventListener('pointercancel', up)
-const press = (id, a, b) => { const e = $(id); let q = null, x = 0, y = 0; e.addEventListener('pointerdown', v => { v.preventDefault(); e.setPointerCapture(v.pointerId); q = v.pointerId; x = v.clientX; y = v.clientY; a() }); e.addEventListener('pointermove', v => { if (v.pointerId === q && TOUCH) { look(v.clientX - x, v.clientY - y, .0052); x = v.clientX; y = v.clientY } }); const z = () => { q = null; if (b) b() }; e.addEventListener('pointerup', z); e.addEventListener('pointercancel', z) }
+const press = (id, a, b) => { const e = $(id); let q = null, x = 0, y = 0; e.addEventListener('pointerdown', v => { v.preventDefault(); if (!TOUCH) return; e.setPointerCapture(v.pointerId); q = v.pointerId; x = v.clientX; y = v.clientY; a() }); e.addEventListener('pointermove', v => { if (v.pointerId === q && TOUCH) { look(v.clientX - x, v.clientY - y, .0052); x = v.clientX; y = v.clientY } }); const z = () => { q = null; if (b) b() }; e.addEventListener('pointerup', z); e.addEventListener('pointercancel', z) }
 press('#bF', () => { fireHeld = true }, () => { fireHeld = false }); press('#bA', () => tog('aim')); press('#bC', () => tog('cr')); press('#bR', reload); press('#bG', toss); press('#bS', () => smoke()); press('#bB', () => cover()); press('#act', () => { acting = true }, () => { acting = false })
 const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; US = k === 'US'; NG = NA[k]; store.set('nation', k); setGun(); paint() }
 const toPick = () => { mode = 'title'; show('#mT') }
