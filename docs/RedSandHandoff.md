@@ -28,7 +28,7 @@
   - 기지 둘레 `SAFE()`(낮 23m, 밤 16m) 안에는 안 들어온다. 가까이 가면 쫓아와 우주복 산소를 깎고(큰 것이 더 세다), 탐사차 안은 안전하다. 작은 것은 탐사차에 치이고 큰 것에는 막힌다
   - 맞는 횟수는 크기에 따라 1~14번(`aHurt`·`aKill`), 쓰러지면 38초 뒤 멀리서 다시 나타난다. 잡은 수는 `S.kills`(아직 화면에 안 보임)
   - 시안 12개 `tools/redsand/alien_mock.js`·`alien_shot.js`, 시험 `node tools/redsand/check/alien.js`(`G.aliens`를 정해진 시간만큼 돌린다)
-- 광선총 모양 시안 12개(사용자 "광선총 시안12개 어벤저스 참고해서"): `tools/redsand/gun_mock.js`·`gun_shot.js`. 영화 속 물건을 그대로 베끼지 않는다. 고르면 `GN_`의 총 몸만 바꾼다(장갑·팔·총구 끝 `tip` 자리는 그대로)
+- 광선총 세 가지(사용자 "457 3종으로", "기지에 떨어져있고 주워서 쓸수있음", BETA 0.28): 시안 4 번개 갈래 총(보통)·5 고리 가속기(느리고 센 한 발)·7 회전 포신(빠른 연사, 조금 퍼짐). 값은 `GW` 표, 모양은 `GN_`(총마다 `gs[i]`, 장갑·팔은 함께 씀). 기지 바닥 `GF` 자리에 떨어져 있고 주우면 `S.guns[i]=1`, 고른 총은 `S.gw`. 바꾸기는 단추 `#gsw`(둘 넘게 주웠을 때만 보임)·자판 Q·1 2 3. 시안 12개는 `tools/redsand/gun_mock.js`·`gun_shot.js`(영화 속 물건을 그대로 베끼지 않는다)
 - 관리자 페이지는 https://recordish.com/admin/#redsand 로 합침(2026-12-30, 코드 `src/admin/`, 옛 주소는 저절로 넘어감). 자료는 두 곳에서 받는다
   - 익명 집계: Worker `redsand-log`(코드 `tools/redsand/log/worker.js`, 표 `schema.sql`, D1 `redsand-log`). 게임의 `LOG`가 방문·시작·2분마다·화면을 떠날 때·결말에 보낸다. 무작위 번호(localStorage `redsand_pid`), 나라·언어·기기·플레이 시간·SOL·결말만. 이름·이메일·IP는 넣지 않는다. 추적 거부(GPC·DNT)나 자동 시험(webdriver)은 안 보내고, 1년 방문이 없으면 지운다. 손으로 시험할 때는 주소에 `?logtest`(받기만 하고 쌓지 않음)
   - 로그인한 사람의 저장 기록 합계: Worker `redsand-save`의 `/admin`
