@@ -58,7 +58,7 @@ function LanguageLayer({ options, current, onClose }) {
 }
 
 // 화면 언어 고르기 (마이페이지, 로그인 화면): 누르면 국기와 언어 이름이 있는 창이 뜹니다
-// plain: 테두리와 국기 없이 지금 쓰는 언어 이름만 (로그인 화면의 그림 위)
+// plain: 테두리 없이 지금 쓰는 언어의 국기와 이름 (로그인 화면의 그림 위)
 export default function LanguageSelect({ plain = false }) {
   const [open, setOpen] = useState(false)
   const buttonRef = useRef(null)
@@ -80,7 +80,7 @@ export default function LanguageSelect({ plain = false }) {
         aria-label={`${t('화면 언어')}: ${label}`}
         onClick={() => setOpen(true)}
       >
-        {!plain && <Icon code={current.value} />}
+        <Icon code={plain ? lang : current.value} />
         <span>{label}</span>
         <span className="language-arrow" aria-hidden="true">▾</span>
       </button>

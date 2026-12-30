@@ -215,7 +215,7 @@ button.danger { color: var(--danger); }
 .login a:focus-visible, .login button:focus-visible { outline: 3px solid #1a73e8; outline-offset: 3px; border-radius: 4px; }
 .login-wait { margin: 0; padding: 12px 0 28px; font-size: 18px; }
 .login-error { margin: 14px 0; line-height: 1.5; color: var(--danger); }
-.language-select.plain { gap: 6px; padding: 11px 0; border: 0; background: none; color: inherit; font-size: 15px; }
+.language-select.plain { gap: 8px; padding: 11px 0; border: 0; background: none; color: inherit; font-size: 15px; }
 .language-select.plain .language-arrow { color: inherit; }
 
 .login-game { --ink: #fff; --text: #fff; --danger: #ffb4a8; }
