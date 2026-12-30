@@ -28,6 +28,7 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
   - 메모를 쓰면 그 메모가 모이는 화면으로 이동합니다: 비공개 → **나만보기**, 공개 → **내가 쓴 공개메모**
 - 모든 메모 카드 오른쪽 위에 **복사 버튼**(네모 두 개 아이콘)이 있어 메모 전체 내용을 복사합니다. 내가 쓴 메모에만 ⋮(수정/삭제) 메뉴가 붙습니다. 전체 화면에는 작성자 이름이, 비공개 메모에는 자물쇠가 보입니다
 - 전체 화면의 공개 메모는 20개씩 **더 보기**로 이어서 불러옵니다
+- 나만보기와 내가 쓴 공개메모는 20개씩, 끝까지 내리면 저절로 이어서 불러옵니다
 - **나만보기는 처음에 목록을 숨기고 "더보기" 버튼만** 보여줍니다 (옆 사람이 볼 수 있어서). 누르면 내 비공개 메모가 나오고, 화면에 다시 들어오면 다시 숨김
 - 3줄이 넘는 긴 메모는 3번째 줄이 글자 바로 뒤 **… 더보기** 로 끝나도록 글자 단위로 잘라 보여주고(펼치기), 마지막 줄 끝의 **접기** 로 접습니다
 
@@ -251,7 +252,8 @@ recordish.github.io/
 | `members/{uid}` | `{ code, joinedAt }` — 초대 코드로 가입한 기록 |
 | `profiles/{uid}` | `{ name, visitCount, lastVisitAt, prevVisitAt, joinedAt }` — 이름(null이면 기본값), 접속 횟수, 이번·이전 접속 시각, 가입 시각 |
 
-- **나만보기 / 공개메모**: `uid == 내 uid` && `isPublic == false / true`로 전부 불러와 브라우저에서 최신순으로 정렬합니다 (`getMyMemos`)
+- **나만보기 / 공개메모**: `uid == 내 uid` && `isPublic == false / true`를 `createdAt` 내림차순으로 20개씩 불러옵니다 (`getMyMemos`)
+  → 복합 색인(`uid` + `isPublic` 오름차순 + `createdAt` 내림차순)이 필요합니다. 색인이 없으면 오류 없이 예전처럼 전부 불러옵니다
 - **정렬**: 모든 목록은 **작성 시각(`createdAt`) 최신순**입니다. 수정해도 순서가 바뀌지 않고, 시간도 작성 시각으로 보여줍니다(수정한 메모에는 "· 수정됨")
 - **공개 메모**: `isPublic == true`, `createdAt` 내림차순, 21개씩 읽어서 20개를 보여주고 다음 페이지가 있는지 판단합니다
   → 복합 색인(`isPublic` 오름차순 + `createdAt` 내림차순)이 필요합니다 (`firestore.indexes.json`)
@@ -291,6 +293,10 @@ Firebase 프로젝트: `recordish`. 설정값은 `.env.production`에 있습니�
 공개 메모를 최신순으로 20개씩 불러오려면 복합 색인이 필요합니다. 아래 링크를 열고 **색인 만들기**를 누르면 됩니다 (만드는 데 몇 분 걸림).
 
 https://console.firebase.google.com/v1/r/project/recordish/firestore/indexes?create_composite=Ckdwcm9qZWN0cy9yZWNvcmRpc2gvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21lbW9zL2luZGV4ZXMvXxABGgwKCGlzUHVibGljEAEaDQoJdXBkYXRlZEF0EAIaDAoIX19uYW1lX18QAg
+
+내 메모(나만보기, 내가 쓴 공개메모)를 20개씩 불러오는 색인:
+
+https://console.firebase.google.com/v1/r/project/recordish/firestore/indexes?create_composite=Ckdwcm9qZWN0cy9yZWNvcmRpc2gvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21lbW9zL2luZGV4ZXMvXxABGgcKA3VpZBABGgwKCGlzUHVibGljEAEaDQoJY3JlYXRlZEF0EAIaDAoIX19uYW1lX18QAg
 
 또는 Firebase CLI로 `npx firebase-tools deploy --only firestore:indexes --project recordish`
 

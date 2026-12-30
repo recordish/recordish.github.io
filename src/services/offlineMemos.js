@@ -28,6 +28,19 @@ export function saveCopy(uid, memos, savedAt = Date.now(), list = '') {
   }
 }
 
+// 서버에서 받은 한 페이지를 사본에 합칩니다. 아직 안 읽은 메모는 사본에 있던 것을 그대로 둡니다 (오프라인에서 전부 보이도록)
+// newest: 앞 페이지 마지막 메모의 작성 시각 (첫 페이지는 없음), oldest: 이 페이지 마지막 메모의 작성 시각 (더 없으면 없음)
+// 그 사이에 있는데 이번에 안 온 메모는 다른 기기에서 지웠거나 공개로 바꾼 것이라 뺍니다
+export function saveCopyPage(uid, page, { newest = null, oldest = null }) {
+  const ids = new Set(page.map((m) => m.id))
+  const rest = (loadCopy(uid)?.memos ?? []).filter(
+    (m) =>
+      !ids.has(m.id) &&
+      ((newest !== null && m.createdAt >= newest) || (oldest !== null && (m.createdAt === undefined || m.createdAt <= oldest))),
+  )
+  saveCopy(uid, [...page, ...rest])
+}
+
 // 메모를 쓰고 고치고 지운 직후 사본에도 반영합니다 (바로 다음에 인터넷이 끊겨도 맞게 보이도록)
 // memo 가 null 이면 사본에서 뺍니다 (삭제, 비공개→공개)
 export function patchCopy(uid, id, memo) {
