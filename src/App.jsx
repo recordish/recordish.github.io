@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
@@ -23,13 +23,23 @@ function ToAdmin() {
   return null
 }
 
+// 로그인 화면은 위쪽 메뉴 없이 화면 전체를 씁니다 (LoginPage)
+function Layout({ children }) {
+  if (useLocation().pathname === '/login') return <main>{children}</main>
+  return (
+    <>
+      <Header />
+      <main className="container">{children}</main>
+    </>
+  )
+}
+
 // GitHub Pages는 SPA 라우팅(새로고침 시 404)을 지원하지 않아서 HashRouter를 씁니다.
 export default function App() {
   return (
     <AuthProvider>
       <HashRouter>
-        <Header />
-        <main className="container">
+        <Layout>
           <Routes>
             {/* 나만보기: 내 비공개 (로그인 필요) / 공개메모 전체: 나와 다른 사람의 공개 / 내가 쓴 공개메모 (로그인 필요) */}
             <Route path="/" element={<Home />} />
@@ -44,7 +54,7 @@ export default function App() {
             <Route path="/invite" element={<InvitePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
-        </main>
+        </Layout>
       </HashRouter>
     </AuthProvider>
   )

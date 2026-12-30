@@ -191,7 +191,58 @@ button.danger { color: var(--danger); }
 .memo .editor { padding: 0; border: none; }
 
 .empty { text-align: center; color: var(--muted); margin-top: 32px; }
-.login { text-align: center; margin-top: 48px; }
+
+/* 로그인 화면: 위(넓은 화면은 왼쪽)는 온 곳의 그림, 아래(오른쪽)는 로그인 */
+@font-face { font-family: 'Normandy Title'; font-style: italic; font-display: swap; src: url('./assets/login/normandy.woff2') format('woff2'); }
+.login { --panel: var(--card); --soft: var(--muted); --ink: #000;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; margin-bottom: calc(-1 * var(--inset-bottom));
+  background: var(--panel); overflow-wrap: break-word; }
+.login:lang(ko) { word-break: keep-all; }
+.login-art { flex: 1 0 auto; min-height: 44vh; padding: calc(10px + var(--inset-top)) 24px 24px; color: var(--ink);
+  background: var(--primary) center / cover no-repeat; }
+.login-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; }
+.login-logo { font-size: 28px; font-weight: 800; line-height: 1; color: inherit; padding: 10px 14px 10px 0; }
+.login-name { margin: 11vh 0 0; font-size: clamp(44px, 16vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.login-panel { padding: 26px 24px calc(14px + var(--inset-bottom)); background: var(--panel); color: var(--text); }
+.login-panel h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+.login-text { margin: 8px 0 20px; line-height: 1.5; text-wrap: pretty; }
+.login .google-btn, .login-retry { width: 100%; min-height: 54px; height: auto; justify-content: center; border-radius: 8px; font-size: 16px; }
+.login-legal { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
+.login-back { margin: 4px 0 0; }
+.login-back a { display: inline-block; padding: 11px 0; font-size: 15px; }
+.login-panel a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.login a:focus-visible, .login button:focus-visible { outline: 3px solid #1a73e8; outline-offset: 3px; border-radius: 4px; }
+.login-wait { margin: 0; padding: 12px 0 28px; font-size: 18px; }
+.login-error { margin: 14px 0; line-height: 1.5; color: var(--danger); }
+.language-select.plain { gap: 6px; padding: 11px 0; border: 0; background: none; color: inherit; font-size: 15px; }
+.language-select.plain .language-arrow { color: inherit; }
+
+.login-game { --ink: #fff; --text: #fff; --danger: #ffb4a8; }
+.login-game .google-btn { background: #fff; color: #1f1f1f; border-color: #747775; }
+.login-game .login-retry { background: #fff; color: #1f1f1f; }
+.login-redsand { --panel: #33120a; --soft: #dcc0b4; }
+.login-redsand .login-art { background-color: #7a3520; background-image: url('/redsand/title_tall.webp'); background-position: 50% 44%; }
+.login-redsand .login-name { font-weight: 300; letter-spacing: -0.02em; }
+.login-normandy { --panel: #15212a; --soft: #b6c1c8; }
+.login-normandy .login-art { --ink: #14202a; background-color: #bdb8ab; background-image: url('./assets/login/normandy-tall.webp'); background-position: 50% 45%; }
+.login-normandy .login-name { font-family: 'Normandy Title', 'Times New Roman', serif; font-style: italic; font-weight: 400; font-size: clamp(44px, 17.5vw, 76px); letter-spacing: 0; white-space: nowrap; }
+.login-normandy .login-name span { display: block; font-size: 0.46em; margin-top: 4px; }
+
+@media (max-height: 640px) and (orientation: portrait) {
+  .login-name { margin-top: 1vh; }
+}
+@media (min-width: 640px) and (orientation: landscape), (min-width: 900px) {
+  .login { flex-direction: row; }
+  .login-art { flex: 1 1 0; min-width: 0; min-height: 0; padding-left: clamp(24px, 4vw, 56px); padding-right: clamp(24px, 4vw, 56px); }
+  .login-name, .login-normandy .login-name { margin-top: 8vh; font-size: clamp(44px, 8vw, 116px); }
+  .login-panel { flex: 0 0 clamp(310px, 34vw, 480px); padding: 24px clamp(24px, 4vw, 56px) calc(24px + var(--inset-bottom)); display: flex; flex-direction: column; justify-content: center; }
+  .login-redsand .login-art { background-image: url('/redsand/title_wide.webp'); background-position: 60% 50%; }
+  .login-normandy .login-art { background-image: url('./assets/login/normandy-wide.webp'); background-position: 50% 40%; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .login-panel h1 { font-size: 34px; }
+  .login-text { font-size: 18px; margin-bottom: 28px; }
+}
 
 /* Google 로그인 버튼 (Google 브랜드 가이드: 흰 바탕 + 회색 테두리, 다크 모드는 어두운 바탕) */
 .google-btn {

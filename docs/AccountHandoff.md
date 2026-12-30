@@ -18,6 +18,7 @@
 2. 서비스 화면에 `<script src="https://recordish.com/sso.js"></script>`를 넣고 `RecordishID`를 쓴다. 저장은 `load`·`save`(8KB까지), 플레이 기록은 `hit`
 3. `src/services/ssoService.js`의 `SERVICES`와 `src/admin/labels.js`에 이름과 색, `src/admin/AdminApp.jsx`의 `MENU`에 메뉴를 넣는다. 게임이면 `servicePages.jsx`의 Normandy 화면을 본뜬다
 4. 개인정보처리방침 12개 언어 9항(`#games`)에 이름을 넣는다. 모으는 것이 늘면 그것도 적는다
+5. 로그인 화면은 온 곳의 그림으로 바뀐다. `src/pages/LoginPage.jsx`의 `LOOK`과 `src/index.css`의 `.login-{id}`에 이름·색·그림(세로, 가로)을 더한다. 빠뜨리면 레코디시 모양에 서비스 이름이 나온다. Red Sand 그림은 `public/redsand/title_*.webp`, 노르망디 그림은 `src/assets/login/`(게임 첫 화면을 찍은 것)
 
 ## 서버
 
