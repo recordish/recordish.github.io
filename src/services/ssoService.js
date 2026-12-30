@@ -14,12 +14,13 @@ export const SERVICES = [
   { id: 'normandy', name: 'Normandy D-Day', url: 'https://normandy.recordish.com/' },
 ]
 // 배포된 사이트와 안드로이드 앱에서만 (앱은 쿠키 없이 가입 기록만 남김. 개발·에뮬레이터에서는 실제 계정 서버를 건드리지 않음)
-const enabled = typeof location !== 'undefined' && (location.hostname === 'recordish.com' || Capacitor.isNativePlatform())
+export const enabled = typeof location !== 'undefined' && (location.hostname === 'recordish.com' || Capacitor.isNativePlatform())
 
-async function call(method, path, { body, token } = {}) {
+export async function call(method, path, { body, token, keepalive } = {}) {
   const res = await fetch(API + path, {
     method,
     credentials: 'include',
+    keepalive,
     signal: AbortSignal.timeout(8000),
     headers: { ...(body ? { 'content-type': 'text/plain' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: body ? JSON.stringify(body) : undefined,
@@ -40,7 +41,7 @@ export function returnTarget(search = location.hash.split('?')[1] ?? '') {
   }
 }
 
-function device() {
+export function device() {
   const ua = navigator.userAgent
   const tablet = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
   const os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || tablet ? 'ios' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|CrOS/.test(ua) ? 'linux' : 'other'
@@ -128,3 +129,4 @@ export async function deleteEverywhere(user) {
 
 export const adminOverview = async (user) => call('GET', '/admin/overview', { token: await user.getIdToken() })
 export const adminGame = async (user, svc) => call('GET', `/admin/game?svc=${svc}`, { token: await user.getIdToken() })
+export const adminEvents = async (user, params) => call('GET', `/admin/events?${new URLSearchParams(params)}`, { token: await user.getIdToken() })

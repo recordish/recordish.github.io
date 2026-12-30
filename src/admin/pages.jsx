@@ -42,7 +42,7 @@ export function Dashboard({ data, people }) {
         ['로그인된 브라우저', ok ? hub.sessions.n : '-'],
         ['개인메모 작성', sum('privateMemos')],
         ['공개메모 작성', sum('publicMemos')],
-        ['접수된 신고', data.reports.error ? '-' : data.reports.length],
+        ['처리할 신고', data.reports.error ? '-' : data.reports.filter((r) => !r.handledAt).length],
         ['Red Sand 오늘 방문', todayOf(data.redsandLog), '로그인하지 않은 사람 포함'],
         ['Normandy 오늘 방문', todayOf(data.normandy), '로그인하지 않은 사람 포함'],
       ]} />

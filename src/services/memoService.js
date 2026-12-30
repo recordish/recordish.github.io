@@ -30,6 +30,7 @@ import {
 } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
 import { loadCopy, loadList, loadQueue, patchCopy, putOp, removeOp, saveCopy, saveList, withPending } from './offlineMemos'
+import { logActivity } from './activityService'
 import { getAuthorName, profileRef, recordMemoCount } from './profileService'
 import { deleteMySafetyData } from './safetyService'
 import { charCount, DAILY_CHAR_LIMIT, DAILY_PUBLIC_LIMIT } from '../utils/text'
@@ -99,9 +100,11 @@ async function chargeUsage(user, addedChars, addedPubs) {
   if (chars === 0 && addedPubs === 0) return null
   const used = await getUsedToday(user)
   if (used.pubs + addedPubs > DAILY_PUBLIC_LIMIT) {
+    logActivity('limit', { k: 'pubs' })
     throw new DailyLimitError(t('공개메모는 하루에 {0}개까지만 작성가능합니다', DAILY_PUBLIC_LIMIT))
   }
   if (used.chars + chars > DAILY_CHAR_LIMIT) {
+    logActivity('limit', { k: 'chars' })
     // 하루 글자 한도는 사용자에게 숫자나 존재를 밝히지 않습니다 (남용 방지용 내부 제한)
     throw new DailyLimitError(t('지금은 이 메모를 저장할 수 없어요. 나중에 다시 시도해 주세요.'))
   }
@@ -148,6 +151,7 @@ async function commitNewMemo(user, id, { content, isPublic, createdAt }) {
   if (usage) batch.set(usageRef(user.uid), usage)
   await batch.commit()
   if (!isPublic) patchCopy(user.uid, id, memo)
+  logActivity('memo_add', { pub: isPublic, n: charCount(content), id: isPublic ? id : undefined })
   recordMemoCount(user, isPublic) // 기다리지 않음: 실패해도 메모는 이미 저장됨
 }
 
@@ -178,7 +182,10 @@ async function sendOp(user, op) {
   if (op.type === 'edit') return sendEdit(user, op)
   // 오프라인에서 지운 뒤 다른 기기에서 고친 메모는 지우지 않고 남깁니다
   const memo = await getServerMemo(op.id)
-  if (memo && memo.updatedAt === op.updatedAt) await deleteDoc(doc(memosCol(), op.id))
+  if (memo && memo.updatedAt === op.updatedAt) {
+    await deleteDoc(doc(memosCol(), op.id))
+    logActivity('memo_del', { pub: false })
+  }
   if (!memo || memo.updatedAt === op.updatedAt) patchCopy(user.uid, op.id, null)
 }
 
@@ -202,6 +209,8 @@ async function commitEdit(user, id, before, { content, isPublic, updatedAt }) {
   if (usage) batch.set(usageRef(user.uid), usage)
   await batch.commit()
   patchCopy(user.uid, id, isPublic ? null : { ...before, ...changes })
+  const kind = isPublic === (before?.isPublic === true) ? 'memo_edit' : isPublic ? 'memo_pub' : 'memo_priv'
+  logActivity(kind, { pub: isPublic, n: charCount(content), was: charCount(before?.content), id: isPublic ? id : undefined })
 }
 
 async function runQueue(user) {
@@ -358,6 +367,7 @@ export async function deleteMemo(user, id) {
     try {
       await inTime(deleteDoc(doc(memosCol(), id)))
       patchCopy(user.uid, id, null)
+      logActivity('memo_del', { pub: !copied, id: copied ? undefined : id })
     } catch (e) {
       if (!op || !isNetworkError(e)) throw e
       putOp(user.uid, op)

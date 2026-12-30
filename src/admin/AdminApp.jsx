@@ -1,10 +1,11 @@
-// 통합 관리자 페이지 (https://recordish.com/admin/): 모든 서비스를 한곳에서 봅니다. 보기 전용이고 한국어만 있습니다.
+// 통합 관리자 페이지 (https://recordish.com/admin/): 모든 서비스를 한곳에서 봅니다. 한국어만 있습니다. 바꿀 수 있는 것은 신고 처리와 이용 제한뿐입니다.
 // 볼 수 있는 계정: Firestore admins/{uid} 문서가 있는 계정 (firestore.rules 와 tools/id/worker.js 가 확인)
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import { useAuth } from '../contexts/AuthContext'
 import { checkAdmin } from '../services/adminService'
 import { loginWithGoogle, logout } from '../services/authService'
+import { Activity } from './activity'
 import { loadAll, mergePeople } from './data'
 import { dateTime } from './labels'
 import { Dashboard, Logins, Members, Services, System } from './pages'
@@ -12,6 +13,7 @@ import { NormandyPage, RecordishPage, RedSandPage, Reports } from './servicePage
 
 const MENU = [
   ['dashboard', '대시보드', Dashboard],
+  ['activity', '활동 기록', Activity],
   ['members', '회원', Members],
   ['services', '서비스 비교', Services],
   ['recordish', 'Recordish', RecordishPage],
@@ -94,7 +96,7 @@ export default function AdminApp() {
   }
   const { data } = state
   const [, title, Page] = MENU.find(([id]) => id === menu)
-  const reports = data.reports.error ? 0 : data.reports.length
+  const reports = data.reports.error ? 0 : data.reports.filter((r) => !r.handledAt).length
   return (
     <>
       <header className="bar-top">
@@ -113,7 +115,7 @@ export default function AdminApp() {
         </nav>
         <main className="page">
           <h2>{title}</h2>
-          <Page data={data} people={people} me={user.uid} />
+          <Page data={data} people={people} me={user.uid} user={user} refresh={refresh} />
           <p className="stamp">{dateTime(data.at)}에 불러옴 · 날짜와 시각은 한국 시간</p>
         </main>
       </div>

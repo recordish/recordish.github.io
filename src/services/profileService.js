@@ -8,6 +8,7 @@ import { collection, doc, getCount, getDoc, getDocs, increment, query, setDoc, w
 import { db } from '../firebase/config'
 import { natureName } from '../utils/defaultName'
 import { t } from '../i18n'
+import { logActivity } from './activityService'
 
 export const NAME_MAX = 20
 const profileRef = (uid) => doc(db, 'profiles', uid)
@@ -118,6 +119,7 @@ export function validateName(raw) {
 // 이름 바꾸기 (null 이면 기본값으로). 이미 쓴 내 메모의 작성자 이름도 함께 바꿉니다.
 export async function updateName(user, name) {
   await setDoc(profileRef(user.uid), { name }, { merge: true })
+  logActivity('name', { k: name ? 'set' : 'reset' })
   cache = { uid: user.uid, data: { ...(cache.uid === user.uid ? cache.data : {}), name } }
   const shown = name || defaultName(user)
   const mine = await getDocs(query(collection(db, 'memos'), where('uid', '==', user.uid)))

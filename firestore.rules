@@ -29,11 +29,16 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
 
-    // ---------- 이용 제한: banned/{uid} = { reason, at } (운영자가 Firebase 콘솔에서 만듦) ----------
-    // 본인은 제한됐는지만 확인할 수 있고, 아무도 만들거나 지울 수 없습니다(콘솔에서만).
+    // ---------- 이용 제한: banned/{uid} = { reason, at } (운영자가 관리자 페이지나 콘솔에서 만듦) ----------
+    // 본인은 제한됐는지만 확인할 수 있고, 만들고 지우는 것은 운영자만 합니다.
     match /banned/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow read: if isAdmin(); // 관리자 페이지
+      // 관리자 페이지: 운영자가 제한하고 풉니다 (자기 자신은 제한할 수 없음)
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['reason', 'at'])
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 100
+        && request.resource.data.at is number;
     }
 
     // ---------- 내 설정: prefs/{uid} = { blocked: [{ uid, name }], termsAt } ----------
@@ -49,13 +54,17 @@ service cloud.firestore {
 
     // ---------- 신고: reports/{메모ID}_{신고한 사람 uid} = { memoId, memoUid, reporterUid, reason, createdAt } ----------
     // 다른 사람의 공개 메모만, 한 사람이 한 메모에 한 번 신고할 수 있습니다.
-    // 신고 내용은 신고한 본인과 운영자(콘솔)만 볼 수 있고, 수정은 불가, 삭제는 본인(회원 탈퇴용)만.
+    // 신고 내용은 신고한 본인과 운영자만 볼 수 있고, 삭제는 본인(회원 탈퇴용)만. 운영자는 처리 결과(handledAt, result)만 붙입니다.
     match /reports/{reportId} {
       function memoPath(id) {
         return /databases/$(database)/documents/memos/$(id);
       }
       allow read, delete: if request.auth != null && resource.data.reporterUid == request.auth.uid;
       allow read: if isAdmin(); // 관리자 페이지
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handledAt', 'result'])
+        && request.resource.data.handledAt is number
+        && request.resource.data.result in ['deleted', 'kept'];
       allow create: if isMember()
         && request.resource.data.keys().hasOnly(['memoId', 'memoUid', 'reporterUid', 'reason', 'createdAt'])
         && reportId == request.resource.data.memoId + '_' + request.auth.uid
@@ -213,7 +222,8 @@ service cloud.firestore {
         && isValid(request.resource.data)
         && charged(request.resource.data.content.size() - resource.data.content.size())
         && pubCharged(request.resource.data.isPublic == true && resource.data.isPublic != true);
-      allow delete: if isOwner(resource.data);
+      // 운영자는 규칙을 어긴 공개 메모를 지울 수 있습니다. 비공개 메모는 읽지도 지우지도 못합니다
+      allow delete: if isOwner(resource.data) || (resource.data.isPublic == true && isAdmin());
     }
 
     // 예전 저장 위치. 본인 읽기/삭제만 허용합니다.

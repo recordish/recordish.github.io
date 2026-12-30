@@ -1,10 +1,11 @@
 // 신고·차단·커뮤니티 규칙 동의 (Firebase 모드에서만 동작, 로컬 모드에서는 아무것도 하지 않음)
 // - prefs/{uid}   { blocked: [{ uid, name }], termsAt }  ← 내가 차단한 사용자, 규칙 동의 시각 (본인만)
-// - reports/{메모ID}_{내 uid}  { memoId, memoUid, reporterUid, reason, createdAt }  ← 운영자가 콘솔에서 확인
-// - banned/{uid}  ← 운영자가 콘솔에서 만들면 그 계정은 글쓰기가 막힘 (firestore.rules 의 isMember)
+// - reports/{메모ID}_{내 uid}  { memoId, memoUid, reporterUid, reason, createdAt }  ← 운영자가 관리자 페이지에서 처리 (처리하면 handledAt, result 가 붙음)
+// - banned/{uid}  ← 운영자가 관리자 페이지에서 제한하면 그 계정은 글쓰기가 막힘 (firestore.rules 의 isMember)
 import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore/lite'
 import { db } from '../firebase/config'
 import { t } from '../i18n'
+import { logActivity } from './activityService'
 
 export const REPORT_REASONS = [
   { value: 'spam', label: t('스팸·광고') },
@@ -45,12 +46,16 @@ export async function blockUser(user, { uid, name }) {
   const blocked = await getBlocked(user)
   if (blocked.some((b) => b.uid === uid)) return blocked
   if (blocked.length >= 200) throw new Error(t('차단은 200명까지 할 수 있어요. 마이페이지에서 정리해 주세요.'))
-  return (await savePrefs(user, { blocked: [...blocked, { uid, name: name || '' }] })).blocked
+  const next = await savePrefs(user, { blocked: [...blocked, { uid, name: name || '' }] })
+  logActivity('block') // 누구를 차단했는지는 남기지 않습니다
+  return next.blocked
 }
 
 export async function unblockUser(user, uid) {
   const blocked = await getBlocked(user)
-  return (await savePrefs(user, { blocked: blocked.filter((b) => b.uid !== uid) })).blocked
+  const next = await savePrefs(user, { blocked: blocked.filter((b) => b.uid !== uid) })
+  logActivity('unblock')
+  return next.blocked
 }
 
 // ---------- 커뮤니티 규칙 동의 ----------
@@ -61,6 +66,7 @@ export async function hasAgreedTerms(user) {
 
 export async function agreeTerms(user) {
   await savePrefs(user, { termsAt: Date.now() })
+  logActivity('terms')
 }
 
 // ---------- 신고 ----------
@@ -72,6 +78,7 @@ export async function reportMemo(user, memo, reason) {
     reason,
     createdAt: Date.now(),
   })
+  logActivity('report', { k: reason, id: memo.id })
 }
 
 // 내가 신고한 메모 ID들 (내 화면에서는 바로 숨김)
