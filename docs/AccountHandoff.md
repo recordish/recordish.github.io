@@ -7,7 +7,7 @@
 1. 로그인 화면은 `recordish.com/#/login` 하나다. 게임의 로그인 단추는 `?next=게임 주소`를 달고 이리로 보내고, 로그인하면 돌아간다. 돌아갈 수 있는 곳은 `src/services/ssoService.js`의 `SERVICES`에 적힌 주소뿐이다
 2. 레코디시가 Firebase ID 토큰을 `https://id.recordish.com/link`(Worker `recordish-id`, `tools/id/worker.js`)에 내면, 서버가 서명을 확인하고 모든 서비스가 함께 쓰는 쿠키 `rid`(HttpOnly, 180일)를 준다
 3. 게임은 `https://recordish.com/sso.js`를 불러 `RecordishID.ready`로 로그인한 사람을 안다. 쓰는 법은 그 파일 맨 위에 있다
-4. 로그아웃하면 표시 쿠키 `rout`가 남고, 다른 서비스는 다음에 열 때 이것을 보고 함께 로그아웃한다
+4. 로그아웃하면 표시 쿠키 `rout`가 남고, 다른 서비스는 다음에 열 때 이것을 보고 함께 로그아웃한다. 레코디시를 다른 탭에 열어 둔 채 다시 로그인하면 그 탭이 `rout`가 지워지기 전에 먼저 물을 수 있어, 로그인한 지 10분 안이면 2초 간격으로 두 번 더 확인한 뒤에만 로그아웃한다(`ssoService.js`의 `justLoggedIn`)
 5. Red Sand 저장 서버(`redsand-save`)와 집계 서버(`redsand-log`)는 `/ticket`이 주는 짧은 확인표(HMAC)로 사람을 안다. 구글 번호(sub)가 같아 통합 전 저장 기록이 그대로 이어진다
 - 안드로이드 앱은 주소가 `https://localhost`라 쿠키가 오가지 않는다. 앱에서 가입하면 통합 계정은 생기지만, 휴대폰 브라우저의 게임까지 로그인되지는 않는다
 - 계정 삭제(마이페이지)는 통합 계정 기록, 게임 저장, Red Sand 저장까지 모두 지운다. 게임의 이름 없는 플레이 기록은 계정과 연결돼 있지 않아 남는다
