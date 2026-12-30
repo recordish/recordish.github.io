@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.6', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.7', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -52,8 +52,8 @@ let PR = min(devicePixelRatio || 1, TOUCH ? 1.6 : 2)
 R.setPixelRatio(PR); R.outputEncoding = T3.sRGBEncoding; R.toneMapping = T3.ACESFilmicToneMapping; R.toneMappingExposure = 1.02
 R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap
 // 이 버전의 three는 안개를 색 보정 뒤에 섞어 먼 것이 어두워진다. 보정 앞으로 옮긴다
-// 실감그래픽 [젖은 모래, 역광, 땅안개·색감] 세기 0~1.5. 시안을 볼 때는 ?gfx=.6,.6,.6
-const GFX = ((/[?&]gfx=([\d.,]+)/.exec(location.search) || [])[1] || '0,0,0').split(',').map(v => clamp(+v || 0, 0, 1.5)), F = v => v.toFixed(3)
+// 실감그래픽 [젖은 모래, 역광, 땅안개·색감] 세기 0~1.5. 사용자가 고른 값 .8 셋. 끄고 볼 때는 ?gfx=0,0,0
+const GFX = ((/[?&]gfx=([\d.,]+)/.exec(location.search) || [])[1] || '.8,.8,.8').split(',').map(v => clamp(+v || 0, 0, 1.5)), F = v => v.toFixed(3)
 const SUNL = 'normalize(vec3(-.8,.3,.3))', GLSL = `
 float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
