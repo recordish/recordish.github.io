@@ -113,8 +113,8 @@ else if(gk<8.5){float st=gN(vec2(u.x*5.+vQ.w*9.,u.y*.7)),ch=smoothstep(.7,.8,gN(
 else if(gk<9.5){float cr=min(abs(gN(u*1.2+gN(u*3.)*.7+vQ.w*9.)-.5),abs(gN(u*2.7+gN(u*5.)*.5+vQ.w*5.)-.5)*1.6);float la=gN(vec2(u.x*.8,u.y*7.+n1*3.));c*=.62+.34*n1+.3*la+.16*n2;c*=1.-.5*smoothstep(.03,.0,cr)*gf2;gh=(n1*.07+la*.02+n2*.012+min(cr,.06)*.25)*gf2;}
 else if(gk<10.5){vec3 v=gVo(u*7.);c*=.42+.95*v.z*gf2+.45*(1.-gf2);c*=1.-.5*smoothstep(.0,.5,v.x)*gf2;gh=-v.x*.05*gf2;}
 else if(gk<11.5){float re=gN(u*1.6+gD*.05);c=mix(c*.6,vec3(.3,.34,.38),smoothstep(.45,.9,re)*.5);gr=-.6;}
-else if(gk>12.5&&gk<13.5){float a=gN(u*70.),b=gN(u*240.),d=gN(u*23.);c=mix(c,c*vec3(1.1,.74,.66),.45*d);c*=.86+.2*a+.1*b;c=mix(c,vec3(.07,.05,.03),smoothstep(.6,.9,gN(u*41.+3.)*.6+a*.4)*.55);gh=(a*.0006+b*.00022);gr=.02;}
-else if(gk>13.5){float wq=gN(u*9.),fo=gN(vec2(u.x*14.,u.y*22.)),fd=1.-abs(2.*gN(vec2(u.x*26.+wq*3.,u.y*9.+wq*2.))-1.);fd*=fd;float w=sin(u.x*1500.)*sin(u.y*1500.);c*=.62+.26*fo+.24*fd+.07*w+.1*n2;gh=fo*.006+fd*.0042;gr=.3;}
+else if(gk>12.5&&gk<13.5){float a=gN(u*70.),b=gN(u*240.),d=gN(u*23.);c=mix(c,c*vec3(1.1,.74,.66),.45*d);c*=.94+.08*a+.04*b;c=mix(c,vec3(.07,.05,.03),smoothstep(.5,1.,gN(u*23.+3.))*.25);gh=b*.00008;gr=.02;}
+else if(gk>13.5){float wq=gN(u*9.),fo=gN(vec2(u.x*14.,u.y*22.)),fd=1.-abs(2.*gN(vec2(u.x*26.+wq*3.,u.y*9.+wq*2.))-1.);fd*=fd;float w=sin(u.x*1500.)*sin(u.y*1500.);c*=.78+.16*fo+.12*fd+.06*w+.05*n2;gh=fo*.0035+fd*.0016;gr=.3;}
 else{c*=.75+.5*gN(vec2(u.x*3.,u.y*60.));c+=.012*n2;gr=-.12;}
 diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.12,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gh!=0.)normal=gB(normal,gh);') }; m.extensions = { derivatives: true }; return m }
 // 역광: 해 쪽 윤곽에 빛 테두리
@@ -369,21 +369,20 @@ const ell = (x, y, z, a, b, c) => { const k0 = hypot(x / a, y / b, z / c), k1 = 
 const cap3 = (x, y, z, ax, ay, az, bx, by, bz, r0, r1) => { const dx = bx - ax, dy = by - ay, dz = bz - az, t = clamp(((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1); return hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - lerp(r0, r1, t) }
 const headF = (x, y, f) => { x = abs(x); // f는 앞쪽(+)
   let d = ell(x, y - 1.657, f + .012, .0745, .086, .094)
-  d = smin(d, ell(x, y - 1.6, f - .018, .0625, .088, .0635), .03); d = smin(d, ell(x, y - 1.545, f - .02, .049, .042, .057), .03)
-  d = smin(d, hypot(x - .0405, y - 1.553, f + .002) - .013, .04); d = smin(d, ell(x, y - 1.5065, f - .0665, .0185, .0125, .0155), .022)
-  d = smin(d, ell(x - .043, y - 1.5965, f - .052, .0185, .013, .0205), .026) // 광대
-  d = smax(d, -(ell(x - .05, y - 1.562, f - .088, .012, .02, .011)), .03) // 볼
-  d = smin(d, cap3(x, y, f, .006, 1.6395, .0815, .046, 1.6425, .064, .0085, .0075), .016) // 눈두덩
-  d = smax(d, -ell(x - .0325, y - 1.6215, f - .0945, .0185, .0125, .0165), .013)
+  d = smin(d, ell(x, y - 1.598, f - .017, .0655, .088, .0655), .04); d = smin(d, ell(x, y - 1.545, f - .02, .052, .044, .0575), .045)
+  d = smin(d, hypot(x - .0405, y - 1.553, f + .002) - .013, .055); d = smin(d, ell(x, y - 1.5065, f - .0665, .0185, .0125, .0155), .034)
+  d = smin(d, ell(x - .04, y - 1.592, f - .05, .02, .017, .0205), .045) // 광대
+  d = smin(d, cap3(x, y, f, .006, 1.6395, .0815, .046, 1.6425, .064, .0072, .0065), .026) // 눈두덩
+  d = smax(d, -ell(x - .0325, y - 1.6215, f - .0958, .0185, .0125, .0165), .018)
   const ex = x - .0315, ey = y - 1.6225, ez = f - .0655, er = hypot(ex, ey, ez), op = .0047 * (1 - (ex / .0148) ** 2) + .0002, lid = max(er - .0146 - (ey > 0 ? .0006 : 0), (op - abs(ey + ex * .06)) * .75, abs(ex) - .017)
   d = smin(d, lid, .004); d = min(d, er - .0131)
   d = smin(d, cap3(x, y, f, 0, 1.636, .0815, 0, 1.592, .1025, .0058, .0082), .011); d = smin(d, ell(x, y - 1.5885, f - .103, .0092, .0085, .0095), .01); d = smin(d, ell(x - .0102, y - 1.5845, f - .0885, .0056, .0064, .0095), .012)
   d = smax(d, -ell(x - .0056, y - 1.5775, f - .1005, .0029, .0036, .0052), .002) // 콧구멍
-  d = smin(d, ell(x, y - 1.556, f - .062, .029, .021, .0235), .02)
-  d = smin(d, cap3(x, y, f, .002, 1.5582, .0862, .0245, 1.5545, .0725, .0038, .0018), .004); d = smin(d, cap3(x, y, f, 0, 1.5488, .0855, .0215, 1.553, .0735, .0052, .002), .004)
-  d = smax(d, -cap3(x, y, f, 0, 1.5538, .0915, .0235, 1.5545, .077, .0012, .001), .003); d = smax(d, -cap3(x, y, f, 0, 1.573, .0935, 0, 1.564, .0905, .0022, .0026), .005); d = smax(d, -cap3(x, y, f, 0, 1.5385, .09, .012, 1.5395, .086, .004, .003), .012)
+  d = smin(d, ell(x, y - 1.556, f - .062, .029, .021, .0225), .034)
+  d = smin(d, cap3(x, y, f, .0, 1.5585, .0872, .0245, 1.5545, .0738, .0038, .0018), .007); d = smin(d, cap3(x, y, f, 0, 1.5485, .0866, .0215, 1.553, .075, .005, .002), .007)
+  d = smax(d, -cap3(x, y, f, 0, 1.572, .0972, 0, 1.564, .0945, .0022, .0026), .006)
   // 목: 기둥, 귀 뒤에서 쇄골로 내려오는 힘줄, 울대뼈, 뒷목
-  if (y < 1.6) { let n = cap3(x, y, f, 0, 1.4, -.012, 0, 1.56, -.014, .049, .0425); n = smin(n, cap3(x, y, f, .046, 1.555, -.02, .012, 1.42, .03, .007, .0075), .018); n = smin(n, ell(x, y - 1.474, f - .027, .009, .013, .009), .014); n = smin(n, cap3(x, y, f, .016, 1.42, -.045, .019, 1.555, -.055, .0105, .012), .034); d = smin(d, n, .018) }
+  if (y < 1.6) { let n = cap3(x, y, f, 0, 1.4, -.012, 0, 1.56, -.014, .049, .0425); n = smin(n, cap3(x, y, f, .046, 1.555, -.02, .012, 1.42, .03, .0045, .005), .03); n = smin(n, ell(x, y - 1.474, f - .027, .008, .012, .0075), .022); n = smin(n, cap3(x, y, f, .016, 1.42, -.0405, .016, 1.555, -.0505, .0105, .012), .05); d = smin(d, n, .018) }
   // 귀: 바퀴와 오목한 안쪽
   const cx = x - .0785 - (f + .02) * -.32, cy = y - 1.61 + (f + .012) * .15, cf = f + .014; let e = ell(cx, cy, cf, .0065, .0315, .0185); e = smax(e, -ell(cx - .0085, cy - .003, cf - .001, .0075, .0235, .0125), .003); e = smin(e, ell(cx - .001, cy + .004, cf - .0095, .004, .006, .004), .003)
   return smin(d, e, .008) }
@@ -393,7 +392,7 @@ const HMAP = (() => { const px = new Uint8Array(HW * HW * 4), N2 = HW / 2, pos =
   for (let j = 0; j < HW; j++) for (let i = 0; i <= N2; i++) { HR[j * HW + i] = hTrace(hDir(i / (HW - 1), j / (HW - 1)), i && j ? min(.21, max(HR[j * HW + i - 1], HR[(j - 1) * HW + i], HR[(j - 1) * HW + i + 1]) + .014) : .21) } for (let k = 0; k < 5; k++) for (let j = 1; j < HW - 1; j++) for (let i = 1; i < N2; i++) { const q = j * HW + i, a = HR[q - 1], b = HR[q + 1], c = HR[q - HW], d = HR[q + HW]; if (max(a, b, c, d) - min(a, b, c, d) > .0032) HR[q] = HR[q] * .4 + (a + b + c + d) * .15 } // 콧방울·귀 뒤처럼 갑자기 꺾이는 곳은 부드럽게 잇는다
   for (let j = 0; j < HW; j++) for (let i = N2; i < HW; i++) HR[j * HW + i] = HR[j * HW + HW - 1 - i]
   for (let j = 0; j < HW; j++) for (let i = 0; i < N2; i++) { const p = pos(i, j), e = .0005, F = headF; let nx = F(p[0] + e, p[1], p[2]) - F(p[0] - e, p[1], p[2]), ny = F(p[0], p[1] + e, p[2]) - F(p[0], p[1] - e, p[2]), nz = F(p[0], p[1], p[2] + e) - F(p[0], p[1], p[2] - e); const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l
-    const a1 = F(p[0] + nx * .004, p[1] + ny * .004, p[2] + nz * .004) / .004, a2 = F(p[0] + nx * .014, p[1] + ny * .014, p[2] + nz * .014) / .014, ao = clamp(.18 + .42 * a1 + .4 * a2, 0, 1)
+    const a1 = F(p[0] + nx * .004, p[1] + ny * .004, p[2] + nz * .004) / .004, a2 = F(p[0] + nx * .014, p[1] + ny * .014, p[2] + nz * .014) / .014, ao = clamp(.42 + .3 * a1 + .3 * a2, 0, 1)
     for (const [I, m] of [[i, 1], [HW - 1 - i, -1]]) px.set([127.5 + 127 * nx * m, 127.5 + 127 * ny, 127.5 - 127 * nz, 255 * ao], (j * HW + I) * 4) }
   const t = new T3.DataTexture(px, HW, HW, T3.RGBAFormat); t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.magFilter = T3.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t })()
 // 피부 빛 번짐 표(미리 계산한 곡률별 산란): 가로 N·L, 세로 곡률. 빨강이 가장 깊이 번진다
@@ -413,13 +412,13 @@ float ns=exp(-pow(p.x/.017,2.))*smoothstep(1.57,1.585,p.y)*smoothstep(1.64,1.6,p
   .replace('#include <lights_physical_pars_fragment>', T3.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color;\nvec3 gLt=texture2D(sl,vec2(dot(geometry.normal,directLight.direction)*.5+.5,gCv)).rgb;gLt*=gLt;').replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *', 'if(gSk>.5){reflectedLight.directSpecular+=irradiance*gOil*BRDF_Specular_GGX(directLight,geometry.viewDir,geometry.normal,vec3(.028),.3);irradiance=gLt*directLight.color;\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nirradiance*=PI;\n#endif\n}\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance *'))
   .replace('#include <color_fragment>', `#include <color_fragment>
 float gh=0.,gr=0.,gAO=1.,gD=length(vViewPosition),gf=1.-smoothstep(2.,14.,gD);bool hd=vF.z>.5&&vF.z<1.5;vec4 hN=texture2D(hm,vF.xy);{vec3 c=diffuseColor.rgb;bool sk=vF.z>.5&&vF.z<2.5;vec2 nb=hd?vec2(atan(vB.x,-vB.z)*.075,vB.y)*11.:vec2(vB.x+vB.z*.31,vB.y);float n1=gN(nb*9.),n2=gN(nb*60.),n3=gN(nb*420.);
-if(sk){gSk=1.;gOil=.2;gr=-.2+.12*n1;vec3 tone=mix(vec3(.42,.235,.15),vec3(.62,.395,.285),fract(vI*3.7));c=tone*(.94+.12*n1)*(.98+.04*n3*gf);
+if(sk){gSk=1.;gOil=.1;gr=-.1;vec3 tone=mix(vec3(.42,.235,.15),vec3(.62,.395,.285),fract(vI*3.7));c=tone*(.975+.05*n1)*(.985+.03*n3*gf);
 if(hd){gAO=hN.a;float x=abs(vB.x),y=vB.y,F=-vB.z;gCv=mix(.12,.75,smoothstep(.0,.03,abs(F-.1)<.02?.03:.0)+.5*smoothstep(.035,.07,x)*smoothstep(1.57,1.6,y)*step(F,.02));
 float front=smoothstep(.02,.055,F);
 // 피가 도는 곳: 볼, 코끝, 귀. 이마는 누렇고 턱은 푸르다
-float bl=exp(-pow(length(vec2(x-.041,y-1.588))*42.,2.))*front+.9*exp(-pow(length(vec2(x,y-1.588))*75.,2.))*front+.8*smoothstep(.07,.082,x)*step(F,.03);c=mix(c,c*vec3(1.13,.76,.68),bl*.42);c=mix(c,c*vec3(1.05,1.02,.9),smoothstep(1.645,1.67,y)*.6);
-vec2 e=vec2(x-.0315,y-1.6225+(x-.0315)*.06);c=mix(c,c*vec3(.84,.72,.72),front*exp(-pow(length(e*vec2(1.,1.35)+vec2(0.,.004))*48.,2.))*.75);
-float bd=smoothstep(1.578,1.556,y+abs(x-.03)*.15)*smoothstep(-.012,.012,F)+exp(-pow((y-1.5685)*110.,2.))*smoothstep(.026,.018,x)*front;bd*=.3+.7*fract(vI*11.3);float st=gN(vF.xy*vec2(1500.,900.));c=mix(c,mix(c*vec3(.56,.58,.62),vec3(.05,.036,.028),smoothstep(.66,.95,st)*gf*.6),bd*.5);
+float bl=exp(-pow(length(vec2(x-.041,y-1.588))*42.,2.))*front+.9*exp(-pow(length(vec2(x,y-1.588))*75.,2.))*front+.8*smoothstep(.07,.082,x)*step(F,.03);c=mix(c,c*vec3(1.13,.76,.68),bl*.3);c=mix(c,c*vec3(1.05,1.02,.9),smoothstep(1.645,1.67,y)*.6);
+vec2 e=vec2(x-.0315,y-1.6225+(x-.0315)*.06);c=mix(c,c*vec3(.84,.72,.72),front*exp(-pow(length(e*vec2(1.,1.35)+vec2(0.,.004))*48.,2.))*.5);
+float bd=smoothstep(1.578,1.556,y+abs(x-.03)*.15)*smoothstep(-.012,.012,F)+exp(-pow((y-1.5685)*110.,2.))*smoothstep(.026,.018,x)*front;bd*=.3+.7*fract(vI*11.3);float st=gN(vF.xy*vec2(1500.,900.));c=mix(c,mix(c*vec3(.56,.58,.62),vec3(.05,.036,.028),smoothstep(.66,.95,st)*gf*.6),bd*.42);
 float lid=.0047*(1.-pow(abs(e.x)/.0148,2.));float ew=front*step(abs(e.x),.0148)*smoothstep(lid+.0005,lid-.0006,abs(e.y));
 vec2 ir=vec2(vB.x>0.?e.x:-e.x,e.y-.0006)+vec2(sin(vI*90.)*.0014,0.);float dI=length(ir);vec3 ic=fract(vI*5.3)<.45?vec3(.07,.13,.17):fract(vI*5.3)<.7?vec3(.09,.11,.06):vec3(.085,.04,.018);ic*=.55+1.1*gN(vec2(atan(ir.y,ir.x)*7.,dI*300.))*smoothstep(.001,.005,dI);
 vec3 ey=mix(vec3(.44,.4,.36),vec3(.4,.24,.2),smoothstep(.007,.0145,abs(e.x))*.7);ey=mix(ey,ic,smoothstep(.0061,.0054,dI));ey*=mix(1.,.25,smoothstep(.0012,.0,abs(dI-.0058)));ey=mix(ey,vec3(.003),smoothstep(.0027,.0021,dI));ey*=.35+.65*smoothstep(-.0004,.0032,lid-e.y);c=mix(c,ey,ew);gr=mix(gr,-.82,ew);gSk=mix(1.,0.,step(.5,ew));gAO=mix(gAO,max(gAO,.8),ew);
@@ -427,14 +426,14 @@ c*=1.-.78*front*step(abs(e.x),.0162)*smoothstep(.0013,.0003,abs(e.y-lid-.0004));
 float by=y-1.6418-.0032*cos((x-.036)*62.)+.001*sin(vI*50.),hs=gN(vec2(x*520.-y*300.,y*900.));float bw=front*smoothstep(.0044,.0012,abs(by)*(1.+max(0.,x-.04)*60.))*smoothstep(.0115,.0165,x)*smoothstep(.055,.046,x);vec3 hr=mix(vec3(.014,.009,.006),vec3(.075,.043,.02),fract(vI*17.9));c=mix(c,hr*(.6+.8*hs),bw*(.7+.3*hs));
 float my=1.5538,mw=.0238;float lp=front*smoothstep(mw,mw-.006,x)*smoothstep(.0078-.004*smoothstep(.004,.02,x),.0045-.003*smoothstep(.004,.02,x),abs(y-my+.0006));c=mix(c,c*vec3(.92,.6,.58)*vec3(1.02,.98,.98),lp*.8);gr=mix(gr,-.42,lp);c*=1.-.7*front*smoothstep(mw+.001,mw-.003,x)*smoothstep(.0011,.0003,abs(y-my));
 c=mix(c,vec3(.02,.008,.006),front*smoothstep(.0034,.0016,length(vec2(x-.0056,(y-1.5768)*1.15)))*.85);
-gOil+=.28*front*(exp(-pow(x*60.,2.))*smoothstep(1.57,1.6,y)+smoothstep(1.645,1.665,y));
+gOil+=.14*front*(exp(-pow(x*60.,2.))*smoothstep(1.57,1.6,y)+smoothstep(1.645,1.665,y));
 // 머리카락: 옆과 뒤를 짧게 깎은 모양
 float hl=max(smoothstep(1.678,1.688,y+.004*n2)*smoothstep(.0,.04,F),smoothstep(.022,.006,F+.05*smoothstep(1.62,1.56,y)-(y-1.66)*.35+.006*n2)*smoothstep(1.545,1.575,y+F*.12));hl*=1.-smoothstep(.0745,.079,x)*step(1.575,y)*step(y,1.645)*step(-.035,F);float hstr=gN(vec2(vB.x*300.+vB.z*340.,y*70.));c=mix(c,hr*(.45+1.*hstr),hl*(.8+.2*n2)*.95);gSk=mix(gSk,0.,step(.5,hl));gr=mix(gr,-.15,hl);gOil*=1.-hl;}
-else{gCv=.45;c*=mix(1.,.62,smoothstep(1.47,1.515,vB.y)*step(1.42,vB.y));c=mix(c,c*vec3(1.08,.82,.76),.35*n2);}
-c=mix(c,vec3(.1,.072,.047),smoothstep(.5,.85,gN(nb*5.+vI*40.)*.75+gN(nb*17.)*.25)*.42);gh+=n2*.00007*gf;}
+else{gCv=.45;c*=mix(1.,.62,smoothstep(1.47,1.515,vB.y)*step(1.42,vB.y));c=mix(c,c*vec3(1.08,.82,.76),.15*n1);}
+c=mix(c,vec3(.1,.072,.047),smoothstep(.45,1.,gN(nb*4.+vI*40.))*.2);}
 else if(vB.y>1.655&&vColor.g>vColor.r*1.02&&vColor.g<vColor.r*2.2){float sc=smoothstep(.79,.84,gN(vec2(vB.x*90.+vB.z*40.,vB.y*230.)+vI*30.));c*=.78+.34*n1+.1*n2;c=mix(c,c*1.6,sc*.3*gf);c=mix(c,vec3(.13,.1,.06),smoothstep(.6,.8,gN(vB.xz*13.+vI*50.))*.35);gr=-.12;gh=0.;}
-else{float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.82+.28*n1+.12*n2+.09*w*smoothstep(1.5,.7,gD);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);vec3 el=vec3(abs(vB.x)-.235,vB.y-1.125,vB.z+.09);float jk=exp(-pow((vB.y-.5)*6.5,2.))+exp(-pow((vB.y-.27)*13.,2.))+.8*exp(-pow((vB.y-1.045)*14.,2.))*step(abs(vB.x),.2)+exp(-dot(el,el)*95.)+.7*exp(-pow((vB.y-.86)*11.,2.))+.5*exp(-pow(length(vec2(abs(vB.x)-.16,vB.y-1.33))*11.,2.));jk=min(jk,1.)*step(vF.z,.5);float wq=gN(vB.xy*6.+vI*20.);float fd=1.-abs(2.*gN(vec2((vB.x+vB.z*.8)*6.+wq*1.5,vB.y*24.+wq*4.+abs(vB.x)*14.))-1.);float f2=1.-abs(2.*gN(vec2((vB.x-vB.z)*9.+wq,vB.y*6.+vB.x*8.))-1.);fd=pow(fd,1.6);gh=(fo*.009+fd*.0075*jk+f2*f2*.0035*(1.-jk)+n2*.0008)*gf*smoothstep(1.47,1.4,vB.y);c*=(.86+.2*fo)*(1.-.22*jk*(1.-fd));gAO=1.-.35*jk*(1.-fd);}
-diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.06,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(hd)normal=normalize(mat3(vN0,vN1,vN2)*(hN.xyz*2.-1.));if(gD<14.)normal=gB(normal,gh);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),gSk>.5?vec3(.18,.04,.02):vec3(0.));reflectedLight.directDiffuse*=.7+.3*gAO;reflectedLight.directSpecular*=gAO;reflectedLight.indirectSpecular*=gAO;') }; MH.extensions = { derivatives: true } }
+else{float w=sin(vB.x*900.+vB.z*900.)*sin(vB.y*900.);c*=.9+.16*n1+.06*n2+.07*w*smoothstep(1.5,.7,gD);float md=smoothstep(.62,.0,vB.y+(n1-.5)*.35);c=mix(c,vec3(.13,.1,.06)*(.7+.5*n2),md*.6);float fo=gN(vec2(vB.x*8.+vB.z*5.,vB.y*17.)+vI*9.);vec3 el=vec3(abs(vB.x)-.235,vB.y-1.125,vB.z+.09);float jk=exp(-pow((vB.y-.5)*6.5,2.))+exp(-pow((vB.y-.27)*13.,2.))+.8*exp(-pow((vB.y-1.045)*14.,2.))*step(abs(vB.x),.2)+exp(-dot(el,el)*95.)+.7*exp(-pow((vB.y-.86)*11.,2.))+.5*exp(-pow(length(vec2(abs(vB.x)-.16,vB.y-1.33))*11.,2.));jk=min(jk,1.)*step(vF.z,.5);float wq=gN(vB.xy*6.+vI*20.);float fd=1.-abs(2.*gN(vec2((vB.x+vB.z*.8)*6.+wq*1.5,vB.y*24.+wq*4.+abs(vB.x)*14.))-1.);float f2=1.-abs(2.*gN(vec2((vB.x-vB.z)*9.+wq,vB.y*6.+vB.x*8.))-1.);fd=smoothstep(.15,1.,fd);gh=(fo*.0045+fd*.0036*jk+f2*f2*.0008*(1.-jk)+n2*.0003)*gf*smoothstep(1.47,1.4,vB.y);c*=(.93+.1*fo)*(1.-.1*jk*(1.-fd));gAO=1.-.2*jk*(1.-fd);}
+diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.06,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(hd)normal=normalize(mat3(vN0,vN1,vN2)*(hN.xyz*2.-1.));if(gD<14.)normal=gB(normal,gh);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),gSk>.5?vec3(.18,.04,.02):vec3(0.));reflectedLight.directDiffuse*=.82+.18*gAO;reflectedLight.directSpecular*=gAO;reflectedLight.indirectSpecular*=gAO;') }; MH.extensions = { derivatives: true } }
 const dk = (q, m) => { const k = new T3.Color(q); return '#' + k.setRGB(min(1, k.r * m), min(1, k.g * m), min(1, k.b * m)).getHexString() }
 const SKIN = '#b9876a', SKD = '#96654c'
 const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는 가슴에, 손과 총은 팔 뼈에 붙는다
