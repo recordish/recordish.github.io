@@ -1,16 +1,17 @@
 // Red Sand 언어 시험: 기기 언어별로 맞는 언어가 뜨는지, 옮기지 못한 글(G.MISS)이 없는지, 행동 단추 글이 넘치지 않는지, 설정에서 언어를 바꿀 수 있는지 본다
+// 나눠서 돌리기: LOC=th,sv PORT=8151 node … (LOC=wide 는 가로 화면만)
 // 쓰는 법: node tools/redsand/check/tr.js  (사진은 OUT 폴더, 없으면 임시 폴더에 tr_<언어>_*.png)
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'../../../public'),O=(process.env.OUT||require('os').tmpdir())+'/';
 const src=fs.readFileSync(root+'/redsand/index.html','utf8'),lit=[];
 // 통째로 화면에 나가는 글: toast('…')·gShow('…')·tr('…')와 사건·결말·기록·시작 안내·박힌 글 줄
 for(const m of src.matchAll(/(?:toast|gShow|tr)\((?:gLast=)?'([^']*[가-힣][^']*)'\)/g))lit.push(m[1]);
 for(const l of src.split('\n'))if(/^const EV=|^ (leak|short|meteor|find|devil):|^const END=|^ o2:\[|^const LG=|clearTimeout\(introT\)|^const PT=|^ \['#bOut'/.test(l))for(const m of l.matchAll(/'([^']*[가-힣][^']*)'/g))lit.push(m[1]);
-let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x===undefined?'':x)};
-(async()=>{const s=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(root+p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':p.endsWith('html')?'text/html':'image/webp'});r.end(b)}catch(e){r.writeHead(404);r.end()}}).listen(8146);
+const PORT=+process.env.PORT||8146,LOC=process.env.LOC?process.env.LOC.split(','):null;let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',n,x===undefined?'':x)};
+(async()=>{const s=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(root+p);r.writeHead(200,{'content-type':p.endsWith('js')?'text/javascript':p.endsWith('html')?'text/html':'image/webp'});r.end(b)}catch(e){r.writeHead(404);r.end()}}).listen(PORT);
 const b=await chromium.launch();
-for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','ja'],['es-MX','es']]){
+for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','ja'],['es-MX','es'],['pt-PT','pt'],['id-ID','id'],['de-DE','de'],['it-IT','it'],['th-TH','th'],['sv-SE','sv']]){if(LOC&&!LOC.includes(want))continue;
  const c=await b.newContext({locale,viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message.slice(0,200)));await c.route('https://recordish.com/**',r=>r.abort());
- await p.goto('http://localhost:8146/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
+ await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(1000);
  ok(locale+' → '+want,await p.evaluate(()=>G.LANG)===want&&await p.evaluate(()=>document.documentElement.lang)===want);
  if(locale==='fr-FR'){await c.close();continue}
  await p.screenshot({path:O+'tr_'+want+'_1start.png',timeout:40000});
@@ -54,7 +55,7 @@ for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  ok(want+' 맨 아래 줄',/^Red Sand BETA 0\.\d+ · (Studio Safehouse|스튜디오 세이프하우스)$/.test(await p.textContent('#ver')),await p.textContent('#ver'));
  await p.screenshot({path:O+'tr_'+want+'_3set.png',timeout:40000});
  await p.tap('#bLang');await p.waitForTimeout(300);const rows=await p.$$eval('.language-list button',l=>l.map(b=>b.innerText.replace(/\s+/g,' ').trim()));
- ok(want+' 언어 창 다섯 줄·지금 것 ✓',rows.length===5&&rows[0].includes('✓')&&/English.*한국어.*日本語.*Español/.test(rows.join(' ')),rows.join(' / '));await p.screenshot({path:O+'tr_'+want+'_4lang.png',timeout:40000});
+ ok(want+' 언어 창 열한 줄·지금 것 ✓',rows.length===11&&rows[0].includes('✓')&&/English.*한국어.*日本語.*Español.*Português.*Bahasa Indonesia.*Deutsch.*Italiano.*ไทย.*Svenska/.test(rows.join(' ')),rows.join(' / '));await p.screenshot({path:O+'tr_'+want+'_4lang.png',timeout:40000});
  await p.keyboard.press('Escape');ok(want+' Esc로 언어 창만 닫힘',!await p.$('.dialog-backdrop')&&await p.isVisible('#mSet'));
  await p.tap('#bLang');await p.touchscreen.tap(20,20);await p.waitForTimeout(200);ok(want+' 바깥을 눌러 닫힘',!await p.$('.dialog-backdrop'));
  await p.tap('#bLang');await p.tap('.dialog-actions button');ok(want+' 취소로 닫힘',!await p.$('.dialog-backdrop'));
@@ -72,7 +73,7 @@ for(const[locale,want]of[['fr-FR','en'],['en-US','en'],['ko-KR','ko'],['ja-JP','
  await p.tap('#gear');await p.tap('#bLang');await p.tap('.language-list button[data-v=""]');await p.waitForTimeout(200);ok(want+' 기기 언어 따르기로 돌아옴',await p.evaluate(()=>G.LANG)===want&&await p.isVisible('#mStart'));
  ok(want+' 오류 없음',err.length===0,err);await c.close()}
 // 가로 화면·마우스: 설정 전체 화면, Esc로 닫기
-{const c=await b.newContext({locale:'es-ES',viewport:{width:844,height:390}});const p=await c.newPage();await c.route('https://recordish.com/**',r=>r.abort());await p.goto('http://localhost:8146/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
+if(!LOC||LOC.includes('wide')){const c=await b.newContext({locale:'es-ES',viewport:{width:844,height:390}});const p=await c.newPage();await c.route('https://recordish.com/**',r=>r.abort());await p.goto('http://localhost:'+PORT+'/redsand/?q=fix',{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
  await p.screenshot({path:O+'tr_wide_1start.png',timeout:40000});await p.click('#bNew');await p.waitForTimeout(900);await p.evaluate(()=>{const it=G.IT[0];G.P.in=false;G.P.x=it.x;G.P.z=it.z+2.2;G.P.yaw=0;G.S.dust=[.5,.5,.5]});await p.waitForTimeout(600);await p.screenshot({path:O+'tr_wide_2game.png',timeout:40000});
  await p.click('#gear2');await p.waitForTimeout(300);await p.screenshot({path:O+'tr_wide_3set.png',timeout:40000});await p.click('#bLang');await p.click('.language-list button[data-v="en"]');ok('마우스로 언어 고르기',await p.evaluate(()=>G.LANG)==='en');
  await p.keyboard.press('Escape');await p.waitForTimeout(300);ok('Esc로 설정 닫힘',!await p.isVisible('#mSet')&&await p.isVisible('#gear2'));await c.close()}

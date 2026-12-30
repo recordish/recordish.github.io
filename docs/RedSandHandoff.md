@@ -7,11 +7,12 @@
 - 주소는 https://recordish.com/redsand/ (recordish.github.io/redsand/ 는 여기로 저절로 넘어감). main에 푸시하면 `.github/workflows/deploy.yml`이 레코디시 앱과 함께 빌드해 올린다. 레코디시 앱도 같이 배포되니 main에는 사용자가 시킬 때만 올린다
 - 경로 바뀜: `mars/` → `public/redsand/`, `lib/three.min.js` → `public/redsand/lib/three.min.js`, `tools/mars/` → `tools/redsand/`, `tools/redsand_save/` → `tools/redsand/save/`, `tools/redsand_site/` → `tools/redsand/site/`. 아래 글의 옛 경로는 이렇게 바꿔 읽는다
 - 루트 `index.html`의 `VERSION`과 `docs/CHANGELOG.md`는 cityarcade21 것이라 여기에는 없다. 게임 버전은 `public/redsand/index.html`의 `VER`만 쓴다
-- **로그인은 통합 계정으로 바뀜(2026-12-30, BETA 0.21)**: `docs/AccountHandoff.md`를 본다. 아래 글의 구글 단추(GIS)·클라이언트 ID·`CB` 이야기는 옛것이다. 게임 코드는 `RID`·`gLogin`·`gInit`, 단추는 `#bIn`. '저장한 기록 지우기'는 이제 로그인을 유지한다
+- **로그인은 통합 계정으로 바뀜(2026-12-30, BETA 0.21)**: `docs/AccountHandoff.md`를 본다. 아래 글의 구글 단추(GIS), 10개 언어 글의 옛 구글 문구·클라이언트 ID·`CB` 이야기는 옛것이다. 게임 코드는 `RID`·`gLogin`·`gInit`, 단추는 `#bIn`. '저장한 기록 지우기'는 이제 로그인을 유지한다
 - 주소는 redsand.recordish.com 하나로 모음(사용자 2026-12-29 "다른주소로 접근시 redsand.recordish.com로 리다이렉팅"): recordish.com/redsand/는 두 html 맨 위 한 줄이 호스트 이름을 보고 넘긴다(redsand-site Worker가 같은 파일을 비추니 조건 없이 넘기면 끝없이 돈다). cityarcade21.com/mars/에는 넘기는 쪽지 두 장만 둔다. 실제 주소 시험은 U=https://redsand.recordish.com/ 로 한다
 - 깃발·밤 불빛(사용자 2026-12-30 "화성 지평선 깃발, 따뜻한 노란빛": 시안 2·7, BETA 0.16): `public/redsand/index.html`의 `cloth()`(깃발 `FPOLE`과 터널 테의 찢긴 천, 흔들림은 셰이더가 `uGust`·`uStorm`으로 계산), `NLIT`(기지 문 둘레와 탐사차 전조등이 둘레를 비추는 것. 조명을 더 달지 않고 모든 재질 안에서 더함), `NL()`(전구 알·번지는 빛·안테나 꼭대기 빨간 등). 18.6시부터 켜진다(`uNight`)
 - 하늘·돔(사용자 2026-12-30 "그래픽개선", BETA 0.17): `skyM` 셰이더에 높은 얼음 구름, 밤의 별·은하수·포보스(`uStar`, 19시부터). 안개 색 `skyCol`에는 넣지 않는다. 돔 바깥 면은 `wall`에서 흙먼지와 흘러내린 자국
 - 안테나·태양판(사용자 2026-12-30 "안테나와 태양판 그래픽 개선해줘", BETA 0.19): `// 태양판·안테나의 뼈대` 칸. 도우미 `rod`(두 점 사이 막대)·`wire`(땅에 깐 전선)·재질 `OM`. 접시 각도는 `aim()`: 고장이면 고개를 떨구고 고치면 천천히 하늘을 본다. 상자 위 등은 빨강=고장·초록=정상
+- 언어(사용자 2026-12-30, BETA 0.21): 레코디시와 같은 10개로 늘림. 기본 영어. `TR`의 열 차례는 영어·일본어·스페인어·포르투갈어(포르투갈)·인도네시아어·독일어·이탈리아어·태국어·스웨덴어(`LANGS`에서 한국어만 뺀 차례). 새 글은 9개 번역을 모두 넣고, 방침 `privacy.html`도 열 언어를 함께 고친다. 아래 '네 언어' 글보다 이 칸이 먼저다. 시험 `tools/redsand/check/tr.js`는 `LOC=th,sv PORT=8151`처럼 나눠 돌린다. 통계 Worker `redsand-log`의 `LANG`도 10개로 늘려 올렸다(2026-12-30)
 - 개인정보처리방침(사용자 2026-12-30): 최대한 짧게 요점만, 언어 고르는 줄 없이 선택된 언어로만, 왼쪽 위에 "다시 Red Sand 탐험하기" 단추. 레코디시의 약관·방침 20개도 같은 규칙(README "화면 언어")
 - 모래폭풍(사용자 2026-12-30 "1 2", BETA 0.20): `dustW` 칸. 전날(예보가 폭풍) 12시부터 지평선에 먼지 벽이 솟고, 폭풍 날은 6시부터 다가와 `FRONT`(8.4시)에 기지를 덮는다. `S.storm`은 예전처럼 하루 내내 참이고(전력 계산 그대로), 보이는 세기만 `U.uStorm`이 6% → 100%로 오른다. 구름 속 은은한 번쩍임은 `uFl`(움직임 줄이기를 켠 기기는 뺌)
 - 기지 안(같은 날): 벽은 `wall` 셰이더의 `else`(안쪽) 칸 — 누빈 천·바느질·아래 단열 띠·낮에 비치는 해. 재배등·화면 빛은 점조명을 늘리지 않고 공용 셰이더에서 계산. 환기 천관·고리 등·보관 상자·깔개는 가구와 함께 `weld`
