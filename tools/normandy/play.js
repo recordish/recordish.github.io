@@ -1,4 +1,5 @@
 // 자동 플레이: 장애물 뒤에 숨었다 달리는 사람(careful)과 그냥 달리는 사람(rush)이 끝까지 갈 수 있는지 본다.
+// 독일은 쏘지 않고 숨기만 하면 져야 맞고, 미국은 쏘지 않고 달리기만 하면 증원에 져도 정상이다.
 // node tools/normandy/play.js   (실제 주소는 U=https://normandy.recordish.com/)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path')
 const root = path.join(__dirname, '../../public/normandy'), PORT = 8124, U = process.env.U || `http://localhost:${PORT}/`
@@ -10,7 +11,7 @@ const bot = async careful => {
   while (t < 900 && g.mode !== 'end') {
     const S = g.G; if (g.mode === 'dead') { log.push(`죽음 단계${S.stage} z=${P.z.toFixed(0)}`); g.revive(); cov = null; if (S.deaths > 25) break }
     if (S.stage !== st) { log.push(`단계${S.stage} ${(t - last).toFixed(0)}초`); last = t; st = S.stage }
-    const on = g.NEST.some(n => n.on); g.act(false)
+    const on = g.NEST.some(n => n.on); g.act(false); if (careful && g.canB()) g.cover(); if (careful && g.canS() && on && P.z < 60 && Math.random() < .02) { P.yaw = 0; P.pit = .1; g.step(.001); g.smoke() }
     if (S.stage === 11) { stop(); P.cr = P.hp < 60 || P.rl > 0 || (t % 4 < 1.6); const e = g.SQ.filter(s => !s.dead && !g.blocked({ x: P.x, y: P.y + 1.6, z: P.z }, { x: s.x, y: g.H(s.x, s.z) + 1, z: s.z })).sort((a, b) => a.z - b.z)[0]; if (e && !P.cr && P.eye > 1.5) { P.aim = true; P.yaw = Math.atan2(-(e.x - P.x), -(e.z - P.z)); P.pit = Math.atan2(g.H(e.x, e.z) + (e.run ? 1.15 : .73) - P.y - P.eye, Math.hypot(e.x - P.x, e.z - P.z)) + (Math.random() - .5) * .012; g.step(.001); if (careful && Math.random() < .05) g.fire() } }
     if (S.stage === 1) { if (careful) { if (P.safe && on) { stop(); P.cr = true } else { P.cr = !P.safe && on && false; if (!cov || Math.hypot(cov[0] - P.x, cov[1] - P.z) < .6) { let b = null, bd = 99; for (const o of g.COV) { const z = o[1] + o[2] + (o[2] > 1.5 ? 1.6 : .5), dz = P.z - z; if (dz < 3) continue; const q = Math.hypot(o[0] - P.x, dz); if (q < bd && Math.abs(o[0]) < 30) { bd = q; b = [o[0], z] } } cov = P.z < 18 || !b ? [6, 3] : b } if (on && Math.hypot(cov[0] - P.x, cov[1] - P.z) < 1) { stop(); P.cr = true } else if (!on || !P.safe) go(...cov) } } else go(6, 3) }
     if (S.stage === 2) { P.cr = false; go(6.5, 3.2); if (Math.hypot(P.x - 6.5, P.z - 3.2) < 1.5) { stop(); g.act(true) } }
@@ -31,10 +32,10 @@ const bot = async careful => {
     if (S.stage === 9 && !e7) { if (P.x > -14) go(-14, -54.5); else if (Math.hypot(P.x + 40.5, P.z + 51) > 3) go(-40.5, -51); else { stop(); g.act(true) } }
     g.step(D); t += D; hx.push([P.x, P.z]); if (hx.length > 40) { const o = hx.shift(); if (g.K.has('KeyW') && S.stage && stuck <= 0 && Math.hypot(o[0] - P.x, o[1] - P.z) < .5) { stuck = .7; side = -side; hx = [] } } stuck -= D
   }
-  return [g.mode + (g.G.lost ? ' 패배' : ''), `${t.toFixed(0)}초`, `죽음 ${g.G.deaths}`, `맞힘 ${g.G.downs}`, `분대 ${g.SQ.filter(s => !s.dead).length}/11`, log.join(' / ')].join(' | ')
+  return [g.mode + (g.G.lost ? ' 패배' : ''), `${t.toFixed(0)}초`, `죽음 ${g.G.deaths}`, `맞힘 ${g.G.downs}`, `남은 사람 ${g.alive() + 1}`, log.join(' / ')].join(' | ')
 }
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0
-  await Promise.all([['US', true], ['US', false], ['GB', true], ['GB', false], ['FR', true], ['FR', false], ['DE', true], ['DE', false]].map(async ([k, c]) => { const p = await b.newPage({ viewport: { width: 320, height: 200 } }); p.on('pageerror', e => { bad = 1; console.log('오류', e.stack) }); await p.goto(U); await p.waitForFunction('window.G'); await p.evaluate(k => { window.G.manual(true); window.G.nation(k); window.G.begin() }, k); await p.waitForTimeout(1500); const r = await p.evaluate(`(${bot})(${c})`); if (!r.startsWith('end') || (k === 'DE' && r.includes('패배') === c)) bad = 1; console.log(k, c ? '숨는 사람' : '달리는 사람', r) }))
+  await Promise.all([['US', true], ['US', false], ['GB', true], ['GB', false], ['FR', true], ['FR', false], ['DE', true], ['DE', false]].map(async ([k, c]) => { const p = await b.newPage({ viewport: { width: 320, height: 200 } }); p.on('pageerror', e => { bad = 1; console.log('오류', e.stack) }); await p.goto(U); await p.waitForFunction('window.G'); await p.evaluate(k => { window.G.manual(true); window.G.nation(k); window.G.begin() }, k); await p.waitForTimeout(1500); const r = await p.evaluate(`(${bot})(${c})`); if (!r.startsWith('end') || (k === 'US' && !c ? false : r.includes('패배') !== (k === 'DE' && !c))) bad = 1; console.log(k, c ? '숨는 사람' : '달리는 사람', r) }))
   await b.close(); srv.close(); console.log(bad ? '실패' : '모두 통과'); process.exit(bad)
 })()
