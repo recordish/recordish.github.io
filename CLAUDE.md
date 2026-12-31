@@ -47,3 +47,12 @@
 ## 게임 배포 (사용자 결정, 2026-12-30)
 - 노르망디와 레드샌드는 레코디시와 따로 배포한다: `bash tools/deploy-game.sh normandy`, `bash tools/deploy-game.sh redsand`
 - main에 푸시하면 레코디시 사이트만 바뀌고 두 게임의 주소는 바뀌지 않는다. 배포 전에 최신 main과 작업 브랜치를 합쳐, 다른 세션이 올린 내용이 빠지지 않게 한다
+
+## 배포 단위 (사용자 결정, 2026-12-31)
+배포는 세 가지로 나뉜다. 무엇이 어디에 속하는지는 파일 위치로 정해진다.
+- 게임: `public/redsand`, `public/normandy` → `bash tools/deploy-game.sh <게임>`
+- 공용(게임과 레코디시가 함께 쓰는 것. 목록은 `tools/shared.list`: 통합 로그인 `sso.js`, 약관·방침, 통합 관리자) → `bash tools/deploy-shared.sh`. 이 파일들만 main 에 올라가고 작업 브랜치의 나머지는 올라가지 않는다. 올리기 전에 시험 빌드를 하고, 최신 main 을 합치지 않았으면 멈춘다. `--dry` 를 붙이면 올리지 않고 확인만 한다
+- 레코디시(메모 앱과 로그인 화면): main 에 푸시
+- 게임을 배포할 때 공용 파일이 main 과 다르면 배포 도구가 알려 준다
+- 로그인 화면(`src/pages/LoginPage.jsx`, `src/services/ssoService.js`)은 공용으로 뗄 수 없다. 로그인 상태가 recordish.com 주소에 묶여 있고 메모 앱과 한 묶음으로 빌드되기 때문이다. 새 서비스를 더할 때만 바뀐다
+- 서버(Worker: `tools/id`, `tools/redsand/save`·`log`·`site`, `tools/normandy/site`)는 Cloudflare 에 따로 올린다
