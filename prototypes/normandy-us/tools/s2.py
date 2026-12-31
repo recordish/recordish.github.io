@@ -145,6 +145,29 @@ us.box(Vector(p[0])+Vector(n[0])*.006,(.05,.008,.05),DK,None,.003)
 k=17; us.cyl(Vector(p[k])+Vector(n[k])*.04+Vector((0,0,-.09)),.075,.19,OD,None,18,None,.62); us.cyl(Vector(p[k])+Vector(n[k])*.04+Vector((0,0,.02)),.02,.04,DK,None,10)
 k=-17; us.box(Vector(p[k])+Vector(n[k])*.03+Vector((0,0,-.11)),(.15,.03,.2),OD,quat(n[k]),.02); us.cyl(Vector(p[k])+Vector(n[k])*.035+Vector((0,0,-.32)),.013,.26,(.25,.17,.09),None,8)
 for x in (.095,-.095): a,b=shoulder(x); us.strip(a,b,.04,KH,.004)
+# 제1보병사단 어깨 휘장(왼쪽 위팔)
+from mathutils.bvhtree import BVHTree
+bvt=BVHTree.FromPolygons([tuple(p) for p in P],[tuple(f.vertices) for f in me.polygons])
+def patch(g,side):
+    j=next(i for i,k in enumerate(KEEP) if side in k.replace('_',' ').split() and 'UpperArm' in k); q=P[W[:,j]>.6]; sx=np.sign(q[:,0].mean()); o=np.argsort(abs(q[:,0])); A0=q[o[:12]].mean(0); A1=q[o[-12:]].mean(0); ax=(A1-A0)/np.linalg.norm(A1-A0)
+    f=np.array([0,-1.,0]); f-=ax*(f@ax); f/=np.linalg.norm(f); out=np.cross(ax,f); out*=np.sign(out[2]) or 1
+    c=A0+ax*np.linalg.norm(A1-A0)*.30; nu,nv=20,26; w,h=.052,.072; L=[]
+    for b in range(nv+1):
+        for a in range(nu+1):
+            u=(a/nu-.5)*w; v=(b/nv-.5)*h; p0=c+f*u+ax*v; h_=bvt.ray_cast(Vector(p0+out*.25),Vector(-out),.3)[0]; L.append(Vector(h_)+Vector(out)*.004 if h_ else Vector(p0+out*.05))
+    b=bmesh.new(); vs=[b.verts.new(p) for p in L]; tag=[]
+    for y in range(nv):
+        for x in range(nu):
+            u=((x+.5)/nu-.5)*2; v=(y+.5)/nv; lim=1 if v<.62 else 1-(v-.62)/.38
+            if abs(u)>lim+.05: continue
+            fc=b.faces.new([vs[y*(nu+1)+x],vs[y*(nu+1)+x+1],vs[(y+1)*(nu+1)+x+1],vs[(y+1)*(nu+1)+x]]); tag.append((.50,.045,.03) if (abs(u)<.20 and .14<v<.80) or (.0<u*(1)<.42 and .14<v<.24) else (.115,.145,.07))
+    b.normal_update(); fl=np.array(b.faces[0].normal[:] if False else sum((Vector(f_.normal) for f_ in b.faces),Vector()))@out
+    if fl<0: bmesh.ops.reverse_faces(b,faces=b.faces[:]); b.normal_update()
+    i=j; ww=np.zeros(W.shape[1]); ww[j]=1
+    n0=len(g.bm.faces); g._add(b,(1,1,1),lambda co:W[kd.find(co)[1]]); g.bm.faces.ensure_lookup_table()
+    for m,t in enumerate(tag):
+        for l in g.bm.faces[n0+m].loops: l[g.col]=(*t,1)
+patch(us,'L')
 by=P[tors&(P[:,2]>1.1)&(P[:,2]<1.45)&(abs(P[:,0])<.15)][:,1].max(); wf=lambda co:W[kd.find(Vector((0,by,min(1.38,co.z))))[1]]
 us.box((0,by+.06,1.27),(.27,.12,.36),OD,None,.035,wf,bulge=.12,noise=.0015); us.box((0,by+.075,1.37),(.285,.12,.13),tuple(c*1.12 for c in OD),None,.03,wf,bulge=.15,noise=.001)
 us.box((0,by+.14,1.24),(.17,.05,.15),KH,None,.015,wf,bulge=.1)

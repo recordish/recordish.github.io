@@ -10,7 +10,8 @@
 - 질감 damp_beach_sand, damp_beach_sand_02, clean_pebbles, sparse_grass, cliff_side, concrete_floor_worn_001, old_planks_02, rust_coarse_01, green_metal_rust: Poly Haven, CC0
 - 하늘 overcast_soil_puresky: Poly Haven, CC0
 - three.js: MIT
-- 철모, 탄띠, 배낭, 상륙정, 장애물, 진지, 소리, 화면 효과: 직접 제작
+- 하사 목소리 8마디: ElevenLabs 음성 합성(유료 요금제, eleven_v3)
+- 철모, 탄띠, 배낭, 제1보병사단 휘장, 셔먼 전차, 상륙정, 장애물, 진지, 총소리와 폭발음, 화면 효과: 직접 제작
 
 손본 점: 현대 위장무늬를 지우고 1944년 색으로 다시 칠함, 모자를 M1 철모로 교체, 소총에서 조준경과 탄창을 떼어 M1903과 비슷하게 만듦.
 

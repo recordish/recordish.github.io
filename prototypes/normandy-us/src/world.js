@@ -69,11 +69,14 @@ export function terrain(U,hi){
       vec3 q=mix(tn(0.,gA,gB,gM),tn(1.,gA*.8,gB*.9,gM),gWet);q=mix(q,tn(2.,p*.42,gB*2.2,gM),peb);q=mix(q,tn(3.,gA*1.1,gB,gM),gr);q=mix(q,texture(tN,vec3(cu,4.)).rgb,cl);
       // 물결 자국
       float rp=sin((p.y+2.2*n1*2.+.25*sin(p.x*1.3))*9.);q.y+=rp*.055*smoothstep(.35,.6,n1)*(1.-peb)*(1.-gr)*smoothstep(6.,20.,d);
-      gR=mix(.93,.46,gWet);gR=mix(gR,.75,peb);gR=mix(gR,.96,gr);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.78)*vec3(.86,.86,.88);c*=mix(1.,.50,gWet*(1.-gPud*.3));
+      gR=mix(.95,.60,gWet);gR=mix(gR,.75,peb);gR=mix(gR,.96,gr);{float l_=dot(c,vec3(.3,.6,.1));float bl_=smoothstep(.30,.62,fb(p*vec2(.05,.13)+7.));vec3 dry=vec3(1.20,.98,.72),dmp=vec3(1.10,.86,.62);vec3 sc_=mix(vec3(l_),c,.55)*mix(dry,dmp,gWet);sc_=pow(max(sc_,0.),vec3(1.18))*1.22;sc_*=mix(1.04,.60,bl_*.75);
+      // 발자국과 끌린 자국
+      vec2 f_=p*vec2(1.5,1.15);vec2 fi=floor(f_),ff=fract(f_)-.5;float hh=h21(fi+3.);vec2 of=vec2(hh-.5,h21(fi+9.)-.5)*.5;float ft=1.-smoothstep(.10,.24,length((ff-of)*vec2(1.7,1.)));ft*=step(.45,hh)*smoothstep(.44,.56,fb(p*.12+31.))*(1.-peb)*(1.-gr);sc_*=1.-.42*ft;q.xy+=(ff-of)*ft*.9;
+      c=mix(mix(sc_,c*vec3(1.04,.97,.86),peb),c,max(gr,cl));c*=mix(1.,.66,gWet*(1.-gr)*(1.-gPud*.3));}
       float swash=smoothstep(3.5,-1.,d+1.4*sin(uT*.55+p.x*.03)+n1*2.);gPud=max(gPud,swash*.9);
       c=mix(c,c*vec3(.42,.40,.38),gScorch*.75);gPud*=1.-gScorch*.6;
-      c*=mix(1.,.62,gPud);gR=mix(gR,.06,gPud);q=mix(q,vec3(.5,.5,1.),gPud*.93);c*=.86+.3*n1;gG=q*2.-1.;
-      c*=mix(vec3(.74,.75,.76),vec3(1.),gr);c*=1.-gr*.62*smoothstep(.50,.60,fb(p*.21+40.))*smoothstep(112.,124.,d);diffuseColor.rgb=c;`)
+      c*=mix(1.,.50,gPud);gR=mix(gR,.13,gPud);q=mix(q,vec3(.5,.5,1.),gPud*.93);c*=.86+.3*n1;gG=q*2.-1.;
+      c*=mix(vec3(.88,.86,.83),vec3(1.),gr);c*=1.-gr*.62*smoothstep(.50,.60,fb(p*.21+40.))*smoothstep(112.,124.,d);diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;')
     .replace('#include <normal_fragment_maps>',`vec3 wn=normalize(vWn);vec3 tt=normalize(vec3(1,0,0)-wn*wn.x),bb=normalize(cross(tt,wn));wn=normalize(tt*gG.x*1.25+bb*-gG.y*1.25+wn*max(gG.z,.2));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`)};
   const o=new THREE.Mesh(g,m);o.receiveShadow=true;return o}
