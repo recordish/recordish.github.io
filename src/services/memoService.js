@@ -4,7 +4,7 @@
 //     usage/{uid}     { day: 20261102, chars: 1234, pubs: 1 }  ← 오늘(한국 시간) 쓴 글자 수, 공개한 메모 수
 //   · 모두의 공개 메모(공개메모 전체, /feed): isPublic == true, 작성 시각 최신순 20개씩 (복합 색인 필요: isPublic + createdAt desc)
 //   · 내 비공개 메모(나만보기, /mine), 내 공개 메모(공개메모, /public):
-//     uid == 내 uid && isPublic == false/true (전부 불러와 브라우저에서 정렬)
+//     uid == 내 uid && isPublic == false/true, 작성 시각 최신순 20개씩 (복합 색인 필요: uid + isPublic + createdAt desc)
 //   · 하루 글자 제한: 새 메모는 글자 수 전체, 수정은 늘어난 글자 수만큼 오늘 사용량에 더합니다.
 //   · 하루 공개 제한: 공개로 새로 쓰거나, 비공개를 공개로 바꿀 때마다 1씩 더합니다 (하루 2개까지, 지워도 줄지 않음)
 //     보안 규칙(firestore.rules)이 서버에서도 같은 계산을 검사합니다.
@@ -18,6 +18,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCount,
   getDoc,
   getDocs,
   limit,
@@ -29,7 +30,7 @@ import {
   writeBatch,
 } from 'firebase/firestore/lite'
 import { auth, db } from '../firebase/config'
-import { loadCopy, loadList, loadQueue, patchCopy, putOp, removeOp, saveCopy, saveList, withPending } from './offlineMemos'
+import { loadCopy, loadList, loadQueue, patchCopy, putOp, removeOp, saveCopyPage, saveList } from './offlineMemos'
 import { logActivity } from './activityService'
 import { getAuthorName, profileRef, recordMemoCount } from './profileService'
 import { deleteMySafetyData } from './safetyService'
@@ -253,24 +254,65 @@ export function flushQueue(user) {
 }
 
 // ---------- 공개 함수 ----------
-// 내 메모 중 공개(isPublic=true) 또는 비공개(false) 전부 (최신순)
-// uid·isPublic 같음 조건 두 개라 따로 색인이 필요 없습니다.
-export async function getMyMemos(user, isPublic) {
-  if (isCloud(user)) {
-    if (!isPublic) await flushQueue(user)
-    const snap = await inTime(getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic))), 15000)
-    const memos = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-    await syncAuthorName(user, memos)
-    memos.sort(byNewest)
-    if (isPublic) {
-      saveList(user, ':public', memos)
-      return memos
-    }
-    saveCopy(user.uid, memos)
-    return withPending(user.uid, memos)
+// 색인(uid + isPublic + createdAt desc)이 아직 없으면 true. 그동안은 예전처럼 전부 불러옵니다
+let noIndex = false
+// 작성 시각(createdAt)이 없는 예전 메모가 없다고 확인된 목록 (`${uid}:${isPublic}`)
+const noLegacy = new Set()
+
+// 내 메모 전부 (색인이 없을 때, 작성 시각이 없는 예전 메모가 있을 때)
+async function getAllMine(user, isPublic) {
+  const snap = await inTime(getDocs(query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic))), 15000)
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byNewest)
+}
+
+// 작성 시각순으로 읽으면 createdAt 이 없는 메모는 빠집니다. 끝까지 읽었을 때 개수를 세어 빠진 것이 있는지 봅니다
+async function hasLegacy(user, isPublic, loaded) {
+  const key = `${user.uid}:${isPublic}`
+  if (noLegacy.has(key)) return false
+  try {
+    const mine = query(memosCol(), where('uid', '==', user.uid), where('isPublic', '==', isPublic))
+    if ((await inTime(getCount(mine))).data().count > loaded) return true
+    noLegacy.add(key)
+  } catch (e) {
+    console.warn('메모 수를 확인하지 못했습니다:', e)
   }
-  if (db) return [] // Firebase 모드인데 로그인 전
-  return readAll().filter((m) => m.isPublic === isPublic).sort(byNewest)
+  return false
+}
+
+// 내 메모 중 공개(isPublic=true) 또는 비공개(false)를 작성 시각 최신순으로 size 개씩 가져옵니다.
+// cursor: 이전 페이지가 돌려준 next 값 (첫 페이지는 생략)
+// 반환: { memos, next, all }  next 가 null 이면 더 없음, all 이 true 이면 이어 붙일 페이지가 아니라 목록 전체
+// 올리지 못한 변경은 겹치지 않은 서버 목록입니다 (화면에서 withPending 으로 겹침)
+export async function getMyMemos(user, isPublic, { cursor = null, size = PAGE_SIZE } = {}) {
+  if (!isCloud(user)) {
+    // Firebase 모드인데 로그인 전이면 빈 목록
+    return { memos: db ? [] : readAll().filter((m) => m.isPublic === isPublic).sort(byNewest), next: null, all: true }
+  }
+  if (!isPublic && !cursor) await flushQueue(user)
+  let memos = null
+  let next = null
+  if (!noIndex) {
+    const parts = [where('uid', '==', user.uid), where('isPublic', '==', isPublic), orderBy('createdAt', 'desc')]
+    if (cursor) parts.push(startAfter(cursor.doc))
+    parts.push(limit(size + 1)) // 하나 더 읽어서 다음 페이지가 있는지 확인
+    try {
+      const { docs } = await inTime(getDocs(query(memosCol(), ...parts)), 15000)
+      memos = docs.slice(0, size).map((d) => ({ id: d.id, ...d.data() }))
+      const loaded = (cursor?.loaded ?? 0) + memos.length
+      if (docs.length > size) next = { doc: docs[size - 1], createdAt: memos[size - 1].createdAt, loaded }
+      else if (await hasLegacy(user, isPublic, loaded)) memos = null
+    } catch (e) {
+      if (e.code !== 'failed-precondition') throw e
+      noIndex = true
+      console.warn('내 메모 색인이 없어 전부 불러옵니다:', e)
+    }
+  }
+  const all = memos === null
+  if (all) memos = await getAllMine(user, isPublic)
+  await syncAuthorName(user, memos)
+  if (!isPublic) saveCopyPage(user.uid, memos, { newest: all ? null : cursor?.createdAt, oldest: next?.createdAt })
+  else if (all || !cursor) saveList(user, ':public', memos.slice(0, PAGE_SIZE))
+  return { memos, next, all }
 }
 
 // 공개 메모를 작성 시각 최신순으로 PAGE_SIZE 개씩 가져옵니다.

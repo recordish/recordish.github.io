@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { friendlySaveError } from '../utils/updateCheck'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import MemoEditor from '../components/MemoEditor'
@@ -38,7 +38,7 @@ export default function FeedPage({ mode }) {
 
 // mode: 'all' (공개메모 전체, /feed) | 'mine' (나만보기, /mine) | 'public' (내가 쓴 공개메모, /public)
 function Feed({ mode }) {
-  const { memos, loading, loadingMore, error, unknown, hasMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
+  const { memos, loading, loadingMore, error, unknown, hasMore, autoMore, loadMore, addMemo, editMemo, removeMemo, reportMemo, blockUser } = useFeed(mode)
   const { user, loading: authLoading } = useAuth()
   const isGuest = isFirebaseConfigured && !authLoading && !user
   const canWrite = !isFirebaseConfigured || Boolean(user)
@@ -139,6 +139,15 @@ function Feed({ mode }) {
   const locked = mode === 'all' && pubsToday >= DAILY_PUBLIC_LIMIT
   const lockedText = locked ? t('공개메모는 하루에 {0}개까지만 작성가능합니다', DAILY_PUBLIC_LIMIT) : ''
 
+  // 내 메모 목록은 끝 가까이 내리면 다음 20개를 저절로 이어 불러옵니다
+  const moreRef = useRef(null)
+  useEffect(() => {
+    if (!autoMore || !moreRef.current) return
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && loadMore(), { rootMargin: '400px' })
+    observer.observe(moreRef.current)
+    return () => observer.disconnect()
+  }, [autoMore, loadMore, revealed, loading])
+
   // 메모를 쓰면 그 메모가 모이는 화면으로 이동합니다 (비공개 → 나만보기, 공개 → 공개메모)
   const handleAdd = async (data) => {
     if (data.isPublic && !(await ensureTerms())) return false
@@ -193,7 +202,7 @@ function Feed({ mode }) {
             onBlock={user ? handleBlock : undefined}
           />
           {hasMore && (
-            <div className="more">
+            <div className="more" ref={moreRef}>
               <button onClick={loadMore} disabled={loadingMore}>{loadingMore ? t('불러오는 중…') : t('더 보기')}</button>
             </div>
           )}

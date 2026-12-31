@@ -1,0 +1,16 @@
+// 자유롭게 다니기 시험: 풀어 둔 길을 실제로 걸어 지나가는지, 미션 없이 적을 모두 쓰러뜨리면 이기는지, 끝에서는 막히는지 본다
+// node tools/normandy/free.js
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../public/normandy')
+const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f === '/') f = '/index.html'; try { r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml' }[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(path.join(root, f))) } catch { r.end() } }).listen(0)
+const WALK = [['GB', 1, [[0, 20], [0, 2], [0, -8], [0, -24], [0, -56], [0, -75], [20, -75]]], ['FR', 0, [[35, -73.5], [25, -76], [18, -70], [0, -70], [0, -50], [0, -24], [0, -8], [0, 2], [0, 30]]], ['DE', 0, [[0, -14], [0, -8], [0, 2], [0, 30]], 'blown'], ['US', 23, [[92, -3], [101, -24], [102, -42], [92, -59], [92, -70]]]]
+const END = [['GB', 1, [50, 40], [70, 40]], ['GB', 1, [-50, 40], [-70, 40]], ['FR', 0, [0, -104], [0, -120]], ['FR', 0, [-74, -50], [-95, -50]], ['FR', 0, [-70, -36], [-70, 0]], ['US', 23, [108, -20], [125, -20]]]
+;(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 320, height: 200 } }); let bad = 0; p.on('pageerror', e => { bad = 1; console.log('오류', e.message) }); const ok = (n, v, x = '') => { if (!v) bad = 1; console.log(v ? 'ok  ' : 'FAIL', n, x) }
+  await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction('window.G', null, { timeout: 60000 })
+  const start = async (k, st) => { await p.evaluate(k => { G.manual(true); G.nation(k); G.begin() }, k); await p.waitForTimeout(1300); await p.evaluate(st => { if (st) { G.G.boat = G.G.b1; G.stage(st) } G.G.god = 1 }, st) }
+  const go = (pts, sec) => p.evaluate(([pts, sec]) => { const g = G, P = g.P; [P.x, P.z] = pts[0]; P.y = g.H(P.x, P.z); P.vx = P.vz = 0; P.cr = false; let far = 0; for (const [x, z] of pts.slice(1)) { let t = 0; while (Math.hypot(P.x - x, P.z - z) > 1.2 && t < sec) { P.yaw = Math.atan2(-(x - P.x), -(z - P.z)) + (t % 3 > 2.4 ? 1.1 : 0); g.K.add('KeyW'); g.step(1 / 30); t += 1 / 30; far = Math.max(far, Math.abs(P.x), 0) } if (t >= sec) break } g.K.clear(); return [+P.x.toFixed(1), +P.z.toFixed(1), g.mode] }, [pts, sec])
+  for (const [k, st, pts, w] of WALK) { await start(k, st); if (w) await p.evaluate(() => { G.G.blown = true }); const e = pts[pts.length - 1], q = await go(pts, 25); ok(k + ' 길 지나가기', Math.hypot(q[0] - e[0], q[1] - e[1]) < 2, q) }
+  for (const [k, st, a, z] of END) { await start(k, st); const q = await go([a, z], 8); ok(k + ' 끝에서 막힘 ' + z, k === 'US' ? q[0] <= 113 : q[0] <= 58 && q[0] >= -80 && q[1] >= -108 && !(q[0] < -58 && q[1] > -30.9), q) }
+  for (const [k, st] of [['GB', 1], ['GB', 5], ['US', 21], ['US', 23], ['FR', 0]]) { await start(k, st); const r = await p.evaluate(() => { G.step(1 / 30); const m0 = G.mode; for (const e of G.EN) e.dead = true; for (const n of G.NEST) n.dead = true; G.step(1 / 30); return [m0, G.mode, G.G.lost, document.querySelector('#eT').textContent] }); ok(k + ' 전멸 승리', r[0] === 'play' && r[1] === 'end' && !r[2], r) }
+  await b.close(); console.log(bad ? '실패' : '모두 통과'); process.exit(bad)
+})()
