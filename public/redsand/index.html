@@ -419,7 +419,12 @@ function add(g,m,x,y,z,p){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.ca
 const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),typeof c==='number'?L(c):c,x,y,z,p);
 
 function H0(x,z){const d=Math.hypot(x,z);let r=clamp((d-24)/50,0,1);r=r*r*(3-2*r);
- return r*(6*Math.sin(x*.021+1.3)*Math.cos(z*.017)+3*Math.sin(x*.05+z*.043)+1.1*Math.sin(x*.13)*Math.sin(z*.11))}
+ let h=r*(6*Math.sin(x*.021+1.3)*Math.cos(z*.017)+3*Math.sin(x*.05+z*.043)+1.1*Math.sin(x*.13)*Math.sin(z*.11));
+ for(const[mx,mz,mr,mh,k]of HILL){const dx=x-mx,dz=z-mz;if(Math.abs(dx)>mr*1.3||Math.abs(dz)>mr*1.3)continue;const a=Math.atan2(dz,dx),q=Math.hypot(dx,dz)/(mr*(1+.16*Math.sin(a*3+k)+.09*Math.sin(a*5+k*2.3)+.05*Math.sin(a*9+k)));if(q>=1)continue;
+  let u=clamp((1-q)*1.7,0,1);u=u*u*(3-2*u);h+=mh*u*(1+.1*Math.sin(dx*.11+k)*Math.sin(dz*.09)+.22*(1-q)*Math.sin(a*2+k))}
+ return h}
+// 걸어서·로버로 오를 수 있는 돌산(사용자 2026-12-31): [x, z, 반지름, 높이, 모양]. 기지와 보급 상자에서 떨어진 곳에만 둔다
+const HILL=[[175,125,72,34,1.1],[-195,65,62,26,2.7],[-60,-225,82,40,4.2],[155,-175,56,22,.4],[-205,-195,66,30,5.3],[40,235,76,36,3.3],[275,-25,64,28,1.9],[-300,-70,70,38,6.1],[-120,250,58,24,2.2]];
 // 눈에 보이는 땅 삼각형과 똑같은 높이 (발자국·돌이 뜨거나 묻히지 않게)
 const GS=1300,GN=160,GC=GS/GN;
 function H(x,z){const u=(x+GS/2)/GC,v=(z+GS/2)/GC,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,h=(a,b)=>H0(a*GC-GS/2,b*GC-GS/2),b=h(i,j+1),d=h(i+1,j);
@@ -479,6 +484,7 @@ const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
   col=mix(col,vec3(.60,.195,.092),smoothstep(.5,.75,m1.g+(m2.b-.5)*.3)*.55);
   col=mix(col,vec3(.19,.072,.036),smoothstep(.53,.72,1.-m1.b+(m2.r-.5)*.5)*.4*(1.-rip));
   if(uStorm>.01){float st=texture2D(tNoise,vec2(w.x*.035-uTime*.42,w.y*.13)).r*texture2D(tNoise,vec2(w.x*.011-uTime*.17,w.y*.05)).g;col=mix(col,vec3(.60,.235,.11),smoothstep(.2,.42,st)*.75*uStorm);}
+  {float sl=smoothstep(.93,.8,normalize(vWN).y+(m2.g-.5)*.08);if(sl>0.){float bd=texture2D(tNoise,vec2(.37,vW.y*.045+m1.r*.06)).r;col=mix(col,mix(vec3(.2,.07,.036),vec3(.47,.17,.085),bd)*(.7+.6*b.b),sl);gS*=1.-.6*sl;}}
   vec2 q=w/${AOS}.+.5;gAO=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?texture2D(tAO,q).r:1.;
   diffuseColor.rgb*=col*mix(1.,gAO,.35)*(.82+.18*smoothstep(.1,.5,hgt));}`)
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(normalize(normalize(vWN)-vec3(gS.x,0.,gS.y)),0.)).xyz);')
@@ -486,8 +492,8 @@ const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
  add(gg,m,0,0,0).castShadow=false;
  // 먼 산: 층이 진 절벽
  const mm=mat(0xa0573a,{roughness:1,flatShading:false},s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
-  {float q=texture2D(tNoise,vec2(vW.x+vW.z,vW.y*5.)*.006).r;diffuseColor.rgb*=.6+.35*q+.3*texture2D(tNoise,vec2(.3,vW.y*.017+q*.05)).g;diffuseColor.rgb*=1.-.85*uNight;}`)});
- for(let i=0;i<14;i++){const a=i/14*6.283+rnd()*.3,d=400+rnd()*120,h=30+rnd()*50,r=40+rnd()*60,g=new THREE.CylinderGeometry(r*.6,r,h,48,8),p=g.attributes.position,k=rnd()*9;
+  {float q=texture2D(tNoise,vec2(vW.x+vW.z,vW.y*5.)*.006).r;diffuseColor.rgb*=.6+.35*q+.3*texture2D(tNoise,vec2(.3,vW.y*.017+q*.05)).g;diffuseColor.rgb*=1.-.85*uNight;}`).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(smoothstep(fogNear,fogFar,fogDepth),mix(.74+.14*smoothstep(650.,1100.,fogDepth),1.,uStorm)));')});
+ for(let i=0;i<26;i++){const a=i/26*6.283+rnd()*.3,d=640+rnd()*130,h=70+rnd()*150,r=90+rnd()*90,g=new THREE.CylinderGeometry(r*.6,r,h,48,8),p=g.attributes.position,k=rnd()*9;
   for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),t=Math.atan2(z,x),u=(y+h/2)/h,s=1+.13*Math.sin(t*3+k)+.07*Math.sin(t*7+k*2)+.05*Math.sin(t*17+k)*(1-u*.4)+(u>.99?0:.05*Math.sin(u*19+k));p.setXYZ(j,x*s,y+(u>.95?2.5*Math.sin(t*2+k)*Math.sin(x*.05):0),z*s)}
   g.computeVertexNormals();add(g,mm,Math.cos(a)*d,h/2-6,Math.sin(a)*d).castShadow=false}
 })();
@@ -1130,7 +1136,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.34';
+const VER='Red Sand BETA 0.35';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
