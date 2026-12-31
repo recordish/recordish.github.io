@@ -12,7 +12,7 @@ git diff --quiet "$m" "$c" -- "${P[@]}" && { echo "공용 파일이 이미 main 
 git merge-base --is-ancestor "$m" "$c" 2>/dev/null || { echo "최신 main 을 먼저 합치세요: git fetch origin main && git merge FETCH_HEAD"; exit 1; }
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
 GIT_INDEX_FILE=$d/src git read-tree "$c"; export GIT_INDEX_FILE=$d/new; git read-tree "$m"
-git rm -rq --cached --ignore-unmatch -- "${P[@]}"; GIT_INDEX_FILE=$d/src git ls-files -s -- "${P[@]}" | git update-index --index-info
+git rm -rqf --cached --ignore-unmatch -- "${P[@]}"; GIT_INDEX_FILE=$d/src git ls-files -s -- "${P[@]}" | git update-index --index-info
 t=$(git write-tree); unset GIT_INDEX_FILE
 echo "main 에서 바뀔 파일:"; git diff --stat "$m" "$t" | sed 's/^/ /'
 # main 의 나머지 코드와 맞물리는지 올리기 전에 빌드해 본다
