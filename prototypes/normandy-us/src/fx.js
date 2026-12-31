@@ -1,0 +1,39 @@
+import * as THREE from 'three';
+import {V,R,rr,fbm,noise,clamp,H,NOISE} from './world.js';
+// 입자: 연기, 모래기둥, 물기둥, 불꽃. 깊이로 부드럽게 섞는다
+const NMAX=1500;
+function atlas(){const S=256,c=document.createElement('canvas');c.width=S*4;c.height=S;const x=c.getContext('2d'),im=x.createImageData(S*4,S);
+  for(let k=0;k<4;k++)for(let j=0;j<S;j++)for(let i=0;i<S;i++){const u=i/S*2-1,v=j/S*2-1,r=Math.hypot(u,v);let a,l;
+    if(k<2){const n=fbm(u*2.6+k*9+20,v*2.6+7,6),q=fbm(u*5+n*3+k*5,v*5+30,5);a=clamp((1-r*1.02)*1.9-(1-n)*1.05,0,1);a*=clamp(.45+q*1.0,0,1);const n2=fbm((u-.10)*2.6+k*9+20,(v-.12)*2.6+7,6);l=clamp(.62+(n-n2)*3.2-v*.22+(q-.45)*.35,0,1)}
+    else if(k===2){// 모래 알갱이가 튀는 모양
+      const an=Math.atan2(u,-v),n=fbm(an*7+9,r*2.3+3,5),g=noise(i*.33,j*.33);a=clamp((1-r)*1.5-(1-n)*1.1,0,1);a=clamp(a*1.6*(g>.42?1:.25),0,1);l=.45+g*.4}
+    else{const n=fbm(u*4+3,v*4+8,5);a=clamp((1-r*1.15)*1.7-(1-n)*.75,0,1);l=clamp(a*1.3+n*.3,0,1)}
+    const o=(j*S*4+k*S+i)*4;im.data[o]=l*255;im.data[o+1]=l*255;im.data[o+2]=l*255;im.data[o+3]=a*255}
+  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
+export class FX{
+  constructor(){this.scene=new THREE.Scene();this.dep={value:null};this.res={value:new THREE.Vector2()};this.p=[];
+    const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+    this.a=new THREE.InstancedBufferAttribute(new Float32Array(NMAX*4),4);this.b=new THREE.InstancedBufferAttribute(new Float32Array(NMAX*4),4);this.c=new THREE.InstancedBufferAttribute(new Float32Array(NMAX*4),4);this.d=new THREE.InstancedBufferAttribute(new Float32Array(NMAX*3),3);g.setAttribute('a',this.a);g.setAttribute('b',this.b);g.setAttribute('c',this.c);g.setAttribute('vel',this.d);this.g=g;
+    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{t:{value:atlas()},tD:this.dep,res:this.res,n:{value:.05},f:{value:3000},fog:{value:new THREE.Color(.30,.31,.315)},fd:{value:.0024}},
+      vertexShader:`attribute vec4 a,b,c;attribute vec3 vel;varying vec2 vu;varying vec4 vc;varying float vz,vk,va;void main(){vu=position.xy;vc=c;vk=b.y;va=b.z;vec4 p=viewMatrix*vec4(a.xyz,1.);float cs=cos(b.x),sn=sin(b.x);vec2 q=mat2(cs,sn,-sn,cs)*position.xy;if(b.w>0.){vec3 vv=(viewMatrix*vec4(vel,0.)).xyz;vec2 dd=length(vv.xy)>1e-4?normalize(vv.xy):vec2(0.,1.);vec2 nn=vec2(-dd.y,dd.x);p.xy+=nn*position.x*a.w+dd*position.y*b.w;}else p.xy+=q*a.w;vz=-p.z;gl_Position=projectionMatrix*p;}`,
+      fragmentShader:`uniform sampler2D t,tD;uniform vec2 res;uniform float n,f,fd;uniform vec3 fog;varying vec2 vu;varying vec4 vc;varying float vz,vk,va;void main(){float d=texture2D(tD,gl_FragCoord.xy/res).x*2.-1.;float z=2.*n*f/(f+n-d*(f-n));if(z<vz)discard;float s=clamp((z-vz)/(vk==4.?.05:.9),0.,1.)*smoothstep(.15,1.2,vz);
+        vec4 x;if(vk==4.){float r=max(0.,1.-abs(vu.x));x=vec4(1.,1.,1.,r*r*(1.-abs(vu.y)*.6));}else x=texture2D(t,vec2((clamp(vu.x*.5+.5,.01,.99)+vk)*.25,vu.y*.5+.5));
+        float al=x.a*vc.a*s;vec3 c=vc.rgb*(va>0.?1.:x.r*1.25);if(va<=0.)c=mix(c,fog,(1.-exp(-vz*fd))*.7);gl_FragColor=vec4(c*al,al*(1.-clamp(va,0.,1.)));}`});
+    const o=new THREE.Mesh(g,m);o.frustumCulled=false;this.scene.add(o);this.m=m;
+    this.lights=[];}
+  add(o){if(this.p.length>=NMAX)this.p.shift();this.p.push(Object.assign({t:0,life:1,s0:.2,s1:1,rot:R()*6.28,vr:rr(-.4,.4),k:0,add:0,str:0,col:[.5,.5,.5],a:1,g:0,drag:1,fin:.08,v:V()},o))}
+  step(dt,cam){const w=.7;for(let i=this.p.length-1;i>=0;i--){const p=this.p[i];p.t+=dt;if(p.t>p.life||(p.hit&&p.p.distanceToSquared(p.o)>p.hit*p.hit)){this.p.splice(i,1);continue}const k=Math.exp(-p.drag*dt);p.v.multiplyScalar(k);p.v.y-=p.g*dt;if(p.drag>.3&&!p.g){p.v.x+=w*dt*.6;p.v.z+=.2*dt}p.p.addScaledVector(p.v,dt);p.rot+=p.vr*dt;p.z=p.p.distanceToSquared(cam.position)}
+    this.p.sort((a,b)=>b.z-a.z);const A=this.a.array,B=this.b.array,C=this.c.array,D=this.d.array;this.p.forEach((p,i)=>{const t=p.t/p.life,s=p.s0+(p.s1-p.s0)*(1-Math.pow(1-t,2.2));A.set([p.p.x,p.p.y,p.p.z,s],i*4);B.set([p.rot,p.k,p.add,p.str],i*4);const a=p.a*Math.min(1,t/p.fin)*Math.pow(1-t,p.pw||1.3);C.set([...p.col,a],i*4);D.set([p.v.x,p.v.y,p.v.z],i*3)});this.g.instanceCount=this.p.length;this.a.needsUpdate=this.b.needsUpdate=this.c.needsUpdate=this.d.needsUpdate=true}
+  tracer(a,b,sp=380,col=[7,4.2,1.6]){const d=b.clone().sub(a),L=d.length();d.normalize();this.add({p:a.clone().addScaledVector(d,3),o:a.clone(),hit:L-3,v:d.multiplyScalar(sp),drag:0,life:2,s0:.035,s1:.035,str:3.2,k:4,add:1,col,a:1,fin:.001,pw:.01})}
+  impact(p,n,big){const wet=p.z>-2;if(wet&&p.y<.25){this.splash(p,.55);return}for(let i=0;i<4;i++)this.add({p:p.clone(),v:V(rr(-.5,.5),rr(2,5.2),rr(-.5,.5)),g:9,drag:.6,life:rr(.45,.8),s0:.07,s1:rr(.3,.6),k:2,col:[.27,.23,.16],a:.95});for(let i=0;i<2;i++)this.add({p:p.clone(),v:V(rr(-.3,.3),rr(.6,1.8),rr(-.3,.3)),life:rr(.9,1.7),s0:.15,s1:rr(.7,1.3),k:i,col:[.40,.36,.29],a:.45,drag:2})}
+  splash(p,s=1){for(let i=0;i<5;i++)this.add({p:V(p.x+rr(-.2,.2)*s,p.y,p.z+rr(-.2,.2)*s),v:V(rr(-.6,.6)*s,rr(3,7)*s,rr(-.6,.6)*s),g:9.5,drag:.5,life:rr(.5,1)*Math.sqrt(s),s0:.10*s,s1:rr(.4,.8)*s,k:2,col:[.66,.70,.71],a:.8});this.add({p:p.clone(),v:V(0,.6,0),life:1,s0:.2*s,s1:1.1*s,k:0,col:[.6,.63,.64],a:.35})}
+  spark(p){for(let i=0;i<9;i++)this.add({p:p.clone(),v:V(rr(-5,5),rr(1,6),rr(0,6)),g:9,drag:1,life:rr(.15,.4),s0:.012,s1:.008,str:.10,k:4,add:1,col:[9,5,2],a:1,fin:.01});this.add({p:p.clone(),v:V(0,.5,0),life:.8,s0:.1,s1:.5,k:1,col:[.4,.38,.35],a:.5})}
+  muzzle(p,d,s=1){for(let i=0;i<3;i++)this.add({p:p.clone().addScaledVector(d,.08+i*.13*s),v:d.clone().multiplyScalar(1),life:.045,s0:.12*s*(1-i*.22),s1:.2*s*(1-i*.2),k:3,add:1,col:[13,7.5,2.8],a:1,fin:.01,drag:0});for(let i=0;i<3;i++)this.add({p:p.clone().addScaledVector(d,.1),v:d.clone().multiplyScalar(rr(1,3.4)).add(V(0,.3,0)),life:rr(.5,1.3),s0:.05,s1:rr(.35,.75)*s,k:i%2,col:[.52,.52,.51],a:.22,drag:3.5})}
+  blood(p,d){for(let i=0;i<6;i++)this.add({p:p.clone(),v:V(d.x*2+rr(-1,1),rr(-.2,1.6),d.z*2+rr(-1,1)),g:5,drag:2,life:rr(.25,.6),s0:.04,s1:rr(.18,.36),k:i%3,col:[.16,.012,.01],a:.85})}
+  bomb(p,s=1){const sea=p.y<.15&&p.z>-1;this.add({p:p.clone().add(V(0,.8*s,0)),v:V(),life:.09,s0:1.5*s,s1:3.4*s,k:3,add:1,col:[16,8.5,3.2],a:1,fin:.01,drag:0});for(let i=0;i<5;i++)this.add({p:p.clone().add(V(rr(-.8,.8),rr(.3,1.6),rr(-.8,.8)).multiplyScalar(s)),v:V(rr(-3,3),rr(2,7),rr(-3,3)),life:rr(.18,.4),s0:.6*s,s1:rr(1.4,2.3)*s,k:3,add:.85,col:[6,2.3,.6],a:.9,fin:.02,drag:3});
+    if(sea){for(let i=0;i<26;i++){const q=R();this.add({p:p.clone(),v:V(rr(-2.4,2.4)*(1.2-q),rr(6,19)*(.3+q),rr(-2.4,2.4)*(1.2-q)).multiplyScalar(Math.sqrt(s)),g:9.5,drag:.45,life:rr(1.2,2.6),s0:.4*s,s1:rr(1.3,2.8)*s,k:i%3===0?0:2,col:[.60,.65,.66],a:.8})}return}
+    for(let i=0;i<46;i++){const q=R(),an=R()*6.28,f=rr(.6,4.2)*(1.3-q);this.add({p:p.clone(),v:V(Math.cos(an)*f,rr(6,21)*(.35+q),Math.sin(an)*f).multiplyScalar(Math.sqrt(s)),g:9.8,drag:.55,life:rr(1.1,2.5),s0:.4*s,s1:rr(1.2,3.1)*s,k:2,col:i%4?[.075,.062,.045]:[.19,.16,.115],a:1,pw:.8})}
+    for(let i=0;i<20;i++)this.add({p:p.clone().add(V(rr(-1,1),rr(0,3),rr(-1,1)).multiplyScalar(s)),v:V(rr(-2.2,2.2),rr(2,9),rr(-2.2,2.2)),drag:1.5,life:rr(3,7.5),s0:.8*s,s1:rr(3,6.2)*s,k:i%2,col:i%3?[.085,.08,.072]:[.19,.175,.15],a:.85,fin:.03});
+    for(let i=0;i<10;i++){const an=i/10*6.28;this.add({p:p.clone().add(V(0,.3,0)),v:V(Math.cos(an)*8,.5,Math.sin(an)*8),drag:3,life:rr(1.2,2.4),s0:.4*s,s1:2.4*s,k:i%2,col:[.38,.34,.27],a:.4})}}
+  column(p,dt,s=1,dark=.12){if(R()<dt*3.4)this.add({p:p.clone().add(V(rr(-1,1),0,rr(-1,1))),v:V(rr(.4,1),rr(3.2,5),rr(-.2,.2)),drag:.12,life:rr(15,24),s0:1.6*s,s1:rr(9,16)*s,k:R()<.5?0:1,col:[dark*.62,dark*.62,dark*.66],a:.86,pw:.8,fin:.06,vr:rr(-.12,.12)})}
+}
