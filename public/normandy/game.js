@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.21', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.22', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -671,7 +671,7 @@ const HMAP = (() => { const px = new Uint8Array(HW * HW * 4), N2 = HW / 2, pos =
 const SKLUT = (() => { const w = 48, h = 8, px = new Uint8Array(w * h * 4), G = [[.0064, .233, .455, .649], [.0484, .1, .336, .344], [.187, .118, .198, 0], [.567, .113, .007, .007], [1.99, .358, .004, 0], [7.41, .078, 0, 0]]
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const th = Math.acos(i / (w - 1) * 2 - 1), rad = 1 / ((j + .5) / h), S3 = [0, 0, 0], T = [0, 0, 0]; for (let a = -PI; a <= PI; a += PI / 24) { const c = max(0, cos(th + a)), q = abs(2 * rad * sin(a / 2)); for (const g of G) { const e = exp(-q * q / (2 * g[0])) / (2 * PI * g[0]); for (let k = 0; k < 3; k++) { S3[k] += c * e * g[k + 1]; T[k] += e * g[k + 1] } } } px.set([...S3.map((v, k) => 255 * Math.sqrt(clamp(v / T[k], 0, 1))), 255], (j * w + i) * 4) }
   const t = new T3.DataTexture(px, w, h, T3.RGBAFormat); t.minFilter = t.magFilter = T3.LinearFilter; t.needsUpdate = true; return t })()
-const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8], [0, 1.2, .1, 1]] // 골반 가슴 머리 팔 | 왼 허벅지 정강이 발 | 오른 | 배낭
+const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8], [0, 1.2, .1, 1], [.17, 1.335, .003, 1], [.285, 1.13, -.03, 11], [-.17, 1.335, .003, 1], [-.215, 1.12, -.165, 13]] // 골반 가슴 머리 총과 손 | 왼 허벅지 정강이 발 | 오른 | 배낭 | 오른 위팔 아래팔 | 왼 위팔 아래팔
 const MH = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, skinning: true }); if (GFX[1]) rimmed(MH)
 // 얼굴(눈·눈썹·코 그늘·입·수염 자국)과 옷감 결은 몸의 원래 자리(vB)를 보고 셰이더로 그린다. 사람마다 uId로 조금씩 다르다
 { const f0 = MH.onBeforeCompile; MH.onBeforeCompile = q => { f0(q); q.uniforms.nT = uN; q.uniforms.hm = { value: HMAP }; q.uniforms.sl = { value: SKLUT }
@@ -688,7 +688,7 @@ p.z-=k.x*.005*exp(-pow((p.y-1.644)*62.,2.))*fr;p.y+=(p.y-1.5535)*exp(-pow((p.y-1
 if(fu.z>4.5&&fu.z<5.5){if(vG<.5)p=vec3(0.,1.62,0.);else if(fract(vI*19.7)>.5)p+=normal*.0009;}transformed=p;}
 #ifdef USE_SKINNING
 else if(fu.z<.5||fu.z>1.5&&fu.z<2.5){ // 체형: 마른 몸 ~ 다부진 몸, 어깨 폭, 배
-float wT=0.,wL=0.,wA=0.;for(int i=0;i<2;i++){float b=i==0?skinIndex.x:skinIndex.y,w=i==0?skinWeight.x:skinWeight.y;if(b<1.5||b>9.5)wT+=w;else if(b>2.5&&b<3.5)wA+=w;else if(b>3.5)wL+=w;}
+float wT=0.,wL=0.,wA=0.;for(int i=0;i<2;i++){float b=i==0?skinIndex.x:skinIndex.y,w=i==0?skinWeight.x:skinWeight.y;if(b<1.5||b>9.5&&b<10.5)wT+=w;else if(b>2.5&&b<3.5||b>10.5)wA+=w;else if(b>3.5)wL+=w;}
 float sh=k2.z*.05*smoothstep(1.15,1.36,p.y);vec3 q=p;q.x*=1.+bd*.19+sh;q.z*=1.+bd*.25;q.z-=max(bd,0.)*.065*exp(-pow((p.y-1.09)*6.5,2.))*smoothstep(.05,-.08,p.z);p=mix(p,q,wT);
 float cx=sign(p.x)*.095,tl=smoothstep(.05,.3,p.y);q=p;q.x=cx*(1.+bd*.1)+(p.x-cx)*(1.+bd*.26*tl);q.z*=1.+bd*.24*tl;p=mix(p,q,wL);if(fu.z<.5)p+=normal*bd*.014*wA;transformed=p;}
 #endif
@@ -730,8 +730,8 @@ else{if(vF.x>2.5)c=gCamo(vec2(vB.x+vB.z*.8+vI*3.,vB.y+vB.z*.3-vB.x*.15))*clamp(c
 diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+gr,.06,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(hd)normal=normalize(mat3(vN0,vN1,vN2)*(hN.xyz*2.-1.));if(gD<14.)normal=gB(normal,gh);').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(vec3(gAO),vec3(1.),gSk>.5?vec3(.18,.04,.02):vec3(0.));reflectedLight.directDiffuse*=.82+.18*gAO;reflectedLight.directSpecular*=gAO;reflectedLight.indirectSpecular*=gAO;') }; MH.extensions = { derivatives: true } }
 const dk = (q, m) => { const k = new T3.Color(q); return '#' + k.setRGB(min(1, k.r * m), min(1, k.g * m), min(1, k.b * m)).getHexString() }
 const SKIN = '#b9876a', SKD = '#96654c'
-const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는 가슴에, 손과 총은 팔 뼈에 붙는다
-  const cd = dk(c, .88), arm = (s, e, h, w) => { const m = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)); const x = Math.sign(s[0]); b.loft([[x * .07, 1.392, .01, .02, .04, c, 1], [x * .095, 1.383, .009, .042, .052, c, 1], [x * .122, 1.369, .008, .055, .058, c, 1], [x * .147, 1.351, .006, .062, .062, c, 1], [x * .167, 1.326, .004, .065, .063, c, 1, 3, .15], [...m(s, e, .17), .065, .062, c, 1, 3, .4], [...m(s, e, .3), .066, .067, c, 1, 3, .7], [...m(s, e, .55), .06, .061, c, 1, 3, .9], [...m(s, e, .76), .054, .056, cd, 3], [...e.map((v, i) => v * .2 + m(s, e, .84)[i] * .55 + m(e, h, .2)[i] * .25), .0545, .057, c, 3], [...e.map((v, i) => v * .2 + m(s, e, .84)[i] * .25 + m(e, h, .2)[i] * .55), .054, .056, c, 3], [...m(e, h, .3), .052, .053, cd, 3], [...m(e, h, .55), .045, .046, c, 3], [...m(e, h, .78), .039, .041, c, 3], [...m(e, h, .82), .041, .043, cd, 3], [...m(e, h, .83), .026, .03, SKIN, 3], [...m(e, h, .95), .03, .034, SKIN, 3], [...h, .04, .043, SKIN, 3], [...w, .03, .035, SKD, 3]], { ref: V(0, .25, 1), n: b.n > 12 ? 1.6 : b.n > 9 ? 1.3 : .75 }) }
+const armRig = (b, c, wood = '#54371f') => { // 소총을 쥔 두 팔: 어깨는 가슴에, 위팔과 아래팔은 저마다 뼈에, 손과 총은 총 뼈(3)에 붙는다
+  const cd = dk(c, .88), arm = (s, e, h, w) => { const m = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)); const x = Math.sign(s[0]), U = x > 0 ? 11 : 13, F = U + 1; b.loft([[x * .07, 1.392, .01, .02, .04, c, 1], [x * .095, 1.383, .009, .042, .052, c, 1], [x * .122, 1.369, .008, .055, .058, c, 1], [x * .147, 1.351, .006, .062, .062, c, 1], [x * .167, 1.326, .004, .065, .063, c, 1, U, .3], [...m(s, e, .17), .065, .062, c, 1, U, .62], [...m(s, e, .3), .066, .067, c, 1, U, .88], [...m(s, e, .55), .06, .061, c, U], [...m(s, e, .76), .054, .056, cd, U, F, .1], [...e.map((v, i) => v * .2 + m(s, e, .84)[i] * .55 + m(e, h, .2)[i] * .25), .0545, .057, c, U, F, .36], [...e.map((v, i) => v * .2 + m(s, e, .84)[i] * .25 + m(e, h, .2)[i] * .55), .054, .056, c, U, F, .64], [...m(e, h, .3), .052, .053, cd, U, F, .92], [...m(e, h, .55), .045, .046, c, F], [...m(e, h, .78), .039, .041, c, F], [...m(e, h, .82), .041, .043, cd, F], [...m(e, h, .83), .026, .03, SKIN, F, 3, .15], [...m(e, h, .95), .03, .034, SKIN, F, 3, .7], [...h, .04, .043, SKIN, 3], [...w, .03, .035, SKD, 3]], { ref: V(0, .25, 1), n: b.n > 12 ? 1.6 : b.n > 9 ? 1.3 : .75 }) }
   arm([.17, 1.335, .003], [.285, 1.13, -.03], [.125, 1.225, -.27], [.09, 1.25, -.31]); arm([-.17, 1.335, .003], [-.215, 1.12, -.165], [.035, 1.225, -.45], [.075, 1.255, -.48])
   if (b.n > 9) { const fg = (P, w) => b.loft(P.map((p, i) => [...p, w * (i === P.length - 1 ? .8 : i ? 1 : 1.12), w * (i === P.length - 1 ? .8 : 1), i % 2 ? SKD : SKIN, 3]), { ref: V(0, 0, 1), n: .5, k: 2 })
     for (let i = 0; i < 4; i++) { const w = [.0088, .0092, .0088, .0076][i], z = -.421 - i * .0195, y = -.272 - i * .019; fg([[.07, 1.246, z], [.098, 1.2385, z - .003], [.126, 1.249, z - .005], [.1305, 1.273, z - .005], [.122, 1.291, z - .003]], w); fg([[.146, 1.243, y], [.12, 1.24, y - .002], [.093, 1.25, y - .004], [.0875, 1.272, y - .004], [.095, 1.289, y - .002]], w) }
@@ -808,6 +808,16 @@ const LEG = [0, 0, 0], step1 = (q, t, hy, off) => {
   f -= off; const dy = hy - y, D = clamp(hypot(f, dy), .3, .798); LEG[0] = Math.atan2(f, dy) + Math.acos(clamp((.1681 + D * D - .1521) / (.82 * D), -1, 1)); LEG[1] = Math.acos(clamp((.3202 - D * D) / .3198, -1, 1)) - PI; LEG[2] = -e
 }
 const steer = (g, a, k) => { a -= g.rotation.y; g.rotation.y += Math.atan2(sin(a), cos(a)) * min(1, k) }
+// 팔: 손은 총을 쥔 자리에 두고, 어깨와 손 사이에서 팔꿈치 자리를 계산한다(두 마디 IK). [위팔 뼈, 총 위의 손목 자리]
+const ARM = [[11, [.125, 1.225, -.27]], [13, [.035, 1.225, -.45]]].map(([i, h]) => { const c = JO[1], S0 = V(JO[i][0] - c[0], JO[i][1] - c[1], JO[i][2] - c[2]), E0 = V(JO[i + 1][0] - c[0], JO[i + 1][1] - c[1], JO[i + 1][2] - c[2]), H0 = V(h[0] - c[0], h[1] - c[1], h[2] - c[2]), u = E0.clone().sub(S0), f = H0.clone().sub(E0), n = H0.clone().sub(S0).normalize(); return { i, S0, h: V(h[0] - JO[3][0], h[1] - JO[3][1], h[2] - JO[3][2]), a: u.length(), b: f.length(), u: u.clone().normalize(), f: f.clone().normalize(), p: u.clone().addScaledVector(n, -u.dot(n)).normalize() } })
+const aH = V(0, 0, 0), aN = V(0, 0, 0), aP = V(0, 0, 0), aE = V(0, 0, 0), aQ = new T3.Quaternion()
+const arms = (J, sw, r, aim, fall) => { for (const A of ARM) {
+  const x = A.i === 11 ? 1 : -1; aH.copy(A.h).applyEuler(J[3].rotation).add(J[3].position); aN.copy(aH).sub(A.S0); const D = clamp(aN.length(), abs(A.a - A.b) + .02, (A.a + A.b) * .995); aN.normalize()
+  // 팔꿈치가 향하는 쪽: 달릴 때는 앞뒤와 바깥으로 흔들리고, 조준할 때 오른쪽은 들리고 왼쪽은 총 밑으로 간다
+  aP.copy(A.p); aP.x += x * (.12 + .24 * sw * x) * r + (x > 0 ? .5 : .25) * aim; aP.y += (x > 0 ? .3 : -.35) * aim - .3 * r; aP.z += .42 * sw * x * r + .2 * fall; aP.addScaledVector(aN, -aP.dot(aN)).normalize()
+  const t = (A.a * A.a + D * D - A.b * A.b) / (2 * D), l = Math.sqrt(max(0, A.a * A.a - t * t)); aE.copy(A.S0).addScaledVector(aN, t).addScaledVector(aP, l)
+  const U = J[A.i], F = J[A.i + 1]; U.quaternion.setFromUnitVectors(A.u, tP.copy(aE).sub(A.S0).normalize()); aQ.setFromUnitVectors(A.f, tP.copy(aH).sub(aE).normalize()); F.quaternion.copy(U.quaternion).conjugate().multiply(aQ)
+} }, tP = V(0, 0, 0)
 const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
   const J = o.J, k = min(1, dt * 9), g = o.g.position, far = hypot(g.x - C.getWorldPosition(CW).x, g.z - CW.z); o.m.geometry = far < (LOW ? 4.5 : 6) ? o.u : far < (LOW ? 11 : 15) ? o.mid : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
   // 실제로 간 거리에서 속도를 얻는다(제자리에서 뛰는 모습만 필요하면 4.4m/s로 본다)
@@ -827,8 +837,8 @@ const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
   const sw2 = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)) * s * (1 - fall), tw = (o.id % 3 - 1) * fall, cy = (.1 + .16 * z) * cos(p - .45), cx = -(.05 + .15 * z) - acc + sin(2 * p - .5) * .03 * z
   J[0].position.y = lerp(lerp(up, q.y + .02 + bob, r), .92, fall); J[0].position.x = sw2 * .022 - sin(p - q.d * PI) * .012 * r; J[0].rotation.set(lean * r, yaw * r + .06 * sw2, sin(p - q.d * PI) * .04 * r - .045 * sw2 + tw * .3 + bank * .3); J[1].rotation.set(cx * r - .1 * c - .035 * s + sin(o.br) * .014, cy * r - .1 * sw2 + (fall ? .25 * fall + tw * .5 : 0), -sin(p - q.d * PI - .4) * .045 * r + .06 * sw2 + bank * .7)
   J[2].rotation.set(-(lean + cx) * .85 * r + .02 * c - .06 * o.wa + fall * .5, -(yaw + cy) * .85 * r + sin(o.br * .37 + o.id) * .3 * (s + r * .25) * (1 - o.wa), fall * .4 - bank * .6); const low = 1 - o.wa
-  J[3].rotation.set((-.3 + sin(2 * p - 1.3) * .07 * r * z) * low + sin(o.br - .5) * .014 + fall * (1.2 + tw * .3), (.5 * (.6 + .4 * r) + cos(p - 1.1) * .09 * r) * low, (-.12 + sin(p - .9) * .06 * r) * low + tw * .3); J[3].position.y = .3 - cos(2 * p - q.d * PI * 2 - .9) * .014 * r * z + sin(o.br) * .003
-  J[10].position.y = .14 - cos(2 * p - q.d * PI * 2 - 1.5) * .02 * r * z; J[10].rotation.set(sin(2 * p - 1.8) * .07 * r * z, 0, sin(p - 1.2) * .06 * r * z)
+  J[3].rotation.set((-.3 + sin(2 * p - 1.3) * .07 * r * z) * low + sin(o.br - .5) * .014 + fall * (1.2 + tw * .3), (.5 * (.6 + .4 * r) + cos(p - 1.1) * .09 * r) * low, (-.12 + sin(p - .9) * .06 * r) * low + tw * .3); J[3].position.set(cos(p - 1.1) * .022 * r * z * low, .3 - cos(2 * p - q.d * PI * 2 - .9) * .016 * r * z + sin(o.br) * .003, (.02 + cos(p - .7) * .03) * r * z * low)
+  J[10].position.y = .14 - cos(2 * p - q.d * PI * 2 - 1.5) * .02 * r * z; J[10].rotation.set(sin(2 * p - 1.8) * .07 * r * z, 0, sin(p - 1.2) * .06 * r * z); arms(J, cos(p - .7) * z, r * low, o.wa * (1 - fall), fall)
 }
 
 const at = H
