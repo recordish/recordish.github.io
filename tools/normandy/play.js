@@ -6,7 +6,7 @@ const root = path.join(__dirname, '../../public/normandy'), PORT = +process.env.
 const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f === '/') f = '/index.html'; try { const b = fs.readFileSync(path.join(root, f)); r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml' }[path.extname(f)] || 'text/plain' }); r.end(b) } catch { r.writeHead(404); r.end() } }).listen(PORT)
 const bot = async careful => {
   const g = window.G, P = g.P, D = 1 / 30, log = []; let t = 0, st = -1, last = 0, stuck = 0, side = 1
-  const go = (x, z) => { P.yaw = Math.atan2(-(x - P.x), -(z - P.z)) + (stuck > 0 ? side * 1.2 : 0); g.K.add('ArrowUp') }, stop = () => g.K.delete('ArrowUp')
+  const go = (x, z) => { P.yaw = Math.atan2(-(x - P.x), -(z - P.z)) + (stuck > 0 ? side * 1.2 : 0); g.K.add('KeyW') }, stop = () => g.K.delete('KeyW')
   let hx = [], cov = null, ct = 0 // 8초 넘게 못 닿은 엄폐물은 버리고 다음으로 간다
   while (t < 900 && g.mode !== 'end') {
     const S = g.G; if (g.mode === 'dead') { log.push(`죽음 단계${S.stage} z=${P.z.toFixed(0)}`); g.revive(); cov = null; if (S.deaths > 25) break }
@@ -38,11 +38,11 @@ const bot = async careful => {
       else go(...R[S.ri])
     }
     if (S.stage === 21) { const c = g.COV.filter(o => o[0] > 78 && o[0] < 108 && o[1] > 11 && o[1] < P.z - 3).sort((a, b) => Math.hypot(a[0] - P.x, a[1] - P.z) - Math.hypot(b[0] - P.x, b[1] - P.z))[0]; if (careful && on && P.safe) { stop(); P.cr = true } else { P.cr = false; if (careful && c) go(c[0], c[1] + c[2] + .4); else go(92, 7.6) } }
-    if (S.stage === 22) { P.cr = false; if (S.climb) { P.yaw = 0; g.K.add('ArrowUp') } else if (Math.hypot(P.x - 92, P.z - 7.6) > .9) go(92, 7.6); else { stop(); g.act(true) } }
+    if (S.stage === 22) { P.cr = false; if (S.climb) { P.yaw = 0; g.K.add('KeyW') } else if (Math.hypot(P.x - 92, P.z - 7.6) > .9) go(92, 7.6); else { stop(); g.act(true) } }
     if (S.stage === 23 && !e7) go(92, -29)
     if (S.stage === 24 && !e7) { const q = g.HG.find((q, i) => !S.guns[i]); if (P.z > -38 && Math.abs(P.x - 92) < 8 && P.z < -26) { if (Math.abs(P.x - 92) < 6 && P.z < -26.4) go(92, -25); else go(101, -25.6) } else if (P.z > -39) { if (P.x < 100) go(102, -25); else go(102, -42) } else if (P.z > -57) go(92, -59); else if (P.z > -62) go(92, -65); else if (Math.hypot(P.x - q.x, P.z - q.z) > 2.8) go(q.x, q.z); else { stop(); g.act(true) } }
     if (S.stage === 25 && !e7) { if (P.z < -62) { if (Math.abs(P.x - 92) > 2) go(92, -65); else go(92, -57) } else if (P.z < -38) { if (P.x < 100) go(102, -42); else go(102, -36) } else if (P.z < -26 && P.x > 99) go(101, -24); else if (Math.hypot(P.x - 92, P.z + 26) > 2.4) go(92, -25.5); else { stop(); g.act(true) } }
-    g.step(D); t += D; hx.push([P.x, P.z]); if (hx.length > 40) { const o = hx.shift(); if (g.K.has('ArrowUp') && S.stage && stuck <= 0 && Math.hypot(o[0] - P.x, o[1] - P.z) < .5) { stuck = .7; side = -side; hx = [] } } stuck -= D
+    g.step(D); t += D; hx.push([P.x, P.z]); if (hx.length > 40) { const o = hx.shift(); if (g.K.has('KeyW') && S.stage && stuck <= 0 && Math.hypot(o[0] - P.x, o[1] - P.z) < .5) { stuck = .7; side = -side; hx = [] } } stuck -= D
   }
   return [g.mode + (g.G.lost ? ' 패배' : ''), `${t.toFixed(0)}초`, `죽음 ${g.G.deaths}`, `맞힘 ${g.G.downs}`, `남은 사람 ${g.alive() + 1}`, log.join(' / ')].join(' | ')
 }
