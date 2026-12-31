@@ -35,39 +35,8 @@
   #panel td:first-child{color:#7fe0ff;padding-right:22px;white-space:nowrap}
   #go{font-size:18px;color:#ffe27a;animation:pulse 1.4s infinite}
   @keyframes pulse{50%{opacity:.35}}
-  /* 터치 조작 */
-  #touch{position:fixed;inset:0;pointer-events:none;display:none;--r:calc(16px + env(safe-area-inset-right));--b:calc(20px + env(safe-area-inset-bottom))}
-  #touch button{position:absolute;pointer-events:auto;width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(150,200,255,.55);background:rgba(14,24,48,.5);color:#e8f0ff;font:600 13px/1 inherit;font-family:inherit;padding:0;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
-  #touch button.on{background:rgba(80,160,255,.6);border-color:#bfe4ff}
-  #tAtk{width:88px!important;height:88px!important;right:var(--r);bottom:calc(var(--b) + 8px);font-size:17px!important;border-color:rgba(120,220,255,.8)!important}
-  #tGrd{width:68px!important;height:68px!important;right:calc(var(--r) + 98px);bottom:var(--b);font-size:15px!important}
-  #tDod{width:68px!important;height:68px!important;right:calc(var(--r) + 8px);bottom:calc(var(--b) + 108px);font-size:15px!important}
-  #tPush{right:calc(var(--r) + 92px);bottom:calc(var(--b) + 82px)}
-  #tPull{right:calc(var(--r) + 150px);bottom:calc(var(--b) + 82px)}
-  #tSlow{right:calc(var(--r) + 86px);bottom:calc(var(--b) + 140px)}
-  #tHeal{right:calc(var(--r) + 144px);bottom:calc(var(--b) + 140px);border-color:rgba(120,255,160,.6)!important}
-  #tPause,#tStance{width:38px!important;height:38px!important;top:calc(8px + env(safe-area-inset-top));font-size:12px!important}
-  #tPause{right:var(--r)}#tStance{right:calc(var(--r) + 46px)}
-  #joyB,#joyK{position:absolute;border-radius:50%;display:none;transform:translate(-50%,-50%)}
-  #joyB{width:112px;height:112px;border:1.5px solid rgba(150,200,255,.4);background:rgba(14,24,48,.28)}
-  #joyK{width:48px;height:48px;background:rgba(120,190,255,.5)}
-  body.touch #keys{display:none}
-  body.touch .bars{left:calc(12px + env(safe-area-inset-left));top:calc(30px + env(safe-area-inset-top));bottom:auto;width:min(190px,40vw)}
-  body.touch .lab{display:none}
-  body.touch .bar{height:8px;margin-top:5px}
-  body.touch #info{left:auto;bottom:auto;right:calc(16px + env(safe-area-inset-right));top:calc(52px + env(safe-area-inset-top));text-align:right;font-size:12px;line-height:1.5}
-  body.touch #wave{top:calc(8px + env(safe-area-inset-top));font-size:14px;letter-spacing:3px}
-  body.touch #boss{top:calc(84px + env(safe-area-inset-top));width:min(560px,80vw)}
-  body.touch #boss .name{font-size:12px}
-  body.touch #tip{top:calc(128px + env(safe-area-inset-top));font-size:13px;padding:0 14px}
-  body.touch #banner{font-size:min(40px,7.5vw);letter-spacing:min(8px,1.2vw)}
-  body.touch #overlay{overflow:auto}
-  body.touch #panel{padding:14px 18px}
-  body.touch #panel h2{margin-bottom:12px;font-size:13px}
-  body.touch #panel table{font-size:12.5px;line-height:1.6;margin-bottom:12px}
-  body.touch #panel td:first-child{padding-right:14px}
-  @media (max-height:430px){body.touch #boss{top:calc(30px + env(safe-area-inset-top));width:34vw}body.touch #tip{top:calc(74px + env(safe-area-inset-top))}}
 </style>
+<link rel="stylesheet" href="touch.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -831,7 +800,7 @@ document.addEventListener('pointerlockchange',()=>{
 
 /* ---------- 터치 조작 ---------- */
 /* 화면 왼쪽을 끌면 이동, 나머지를 끌면 시점. 버튼은 #touch 안에 있다 */
-let joyId=null,lookId=null,jx0=0,jy0=0,lkx=0,lky=0;const JR=52;
+let joyId=null,lookId=null,jx0=0,jy0=0,lkx=0,lky=0;const JR=58;
 function joySet(t){
   let dx=t.clientX-jx0,dy=t.clientY-jy0;const d=Math.hypot(dx,dy);if(d>JR){dx*=JR/d;dy*=JR/d;}
   const k=$('joyK');k.style.left=(jx0+dx)+'px';k.style.top=(jy0+dy)+'px';
