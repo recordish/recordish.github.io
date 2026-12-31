@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.20', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.21', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -671,7 +671,7 @@ const HMAP = (() => { const px = new Uint8Array(HW * HW * 4), N2 = HW / 2, pos =
 const SKLUT = (() => { const w = 48, h = 8, px = new Uint8Array(w * h * 4), G = [[.0064, .233, .455, .649], [.0484, .1, .336, .344], [.187, .118, .198, 0], [.567, .113, .007, .007], [1.99, .358, .004, 0], [7.41, .078, 0, 0]]
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const th = Math.acos(i / (w - 1) * 2 - 1), rad = 1 / ((j + .5) / h), S3 = [0, 0, 0], T = [0, 0, 0]; for (let a = -PI; a <= PI; a += PI / 24) { const c = max(0, cos(th + a)), q = abs(2 * rad * sin(a / 2)); for (const g of G) { const e = exp(-q * q / (2 * g[0])) / (2 * PI * g[0]); for (let k = 0; k < 3; k++) { S3[k] += c * e * g[k + 1]; T[k] += e * g[k + 1] } } } px.set([...S3.map((v, k) => 255 * Math.sqrt(clamp(v / T[k], 0, 1))), 255], (j * w + i) * 4) }
   const t = new T3.DataTexture(px, w, h, T3.RGBAFormat); t.minFilter = t.magFilter = T3.LinearFilter; t.needsUpdate = true; return t })()
-const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8]] // 골반 가슴 머리 팔 | 왼 허벅지 정강이 발 | 오른
+const JO = [[0, .92, 0, -1], [0, 1.06, 0, 0], [0, 1.46, .01, 1], [0, 1.36, 0, 1], [-.095, .9, 0, 0], [-.095, .49, -.005, 4], [-.095, .1, .02, 5], [.095, .9, 0, 0], [.095, .49, -.005, 7], [.095, .1, .02, 8], [0, 1.2, .1, 1]] // 골반 가슴 머리 팔 | 왼 허벅지 정강이 발 | 오른 | 배낭
 const MH = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, skinning: true }); if (GFX[1]) rimmed(MH)
 // 얼굴(눈·눈썹·코 그늘·입·수염 자국)과 옷감 결은 몸의 원래 자리(vB)를 보고 셰이더로 그린다. 사람마다 uId로 조금씩 다르다
 { const f0 = MH.onBeforeCompile; MH.onBeforeCompile = q => { f0(q); q.uniforms.nT = uN; q.uniforms.hm = { value: HMAP }; q.uniforms.sl = { value: SKLUT }
@@ -688,7 +688,7 @@ p.z-=k.x*.005*exp(-pow((p.y-1.644)*62.,2.))*fr;p.y+=(p.y-1.5535)*exp(-pow((p.y-1
 if(fu.z>4.5&&fu.z<5.5){if(vG<.5)p=vec3(0.,1.62,0.);else if(fract(vI*19.7)>.5)p+=normal*.0009;}transformed=p;}
 #ifdef USE_SKINNING
 else if(fu.z<.5||fu.z>1.5&&fu.z<2.5){ // 체형: 마른 몸 ~ 다부진 몸, 어깨 폭, 배
-float wT=0.,wL=0.,wA=0.;for(int i=0;i<2;i++){float b=i==0?skinIndex.x:skinIndex.y,w=i==0?skinWeight.x:skinWeight.y;if(b<1.5)wT+=w;else if(b>2.5&&b<3.5)wA+=w;else if(b>3.5)wL+=w;}
+float wT=0.,wL=0.,wA=0.;for(int i=0;i<2;i++){float b=i==0?skinIndex.x:skinIndex.y,w=i==0?skinWeight.x:skinWeight.y;if(b<1.5||b>9.5)wT+=w;else if(b>2.5&&b<3.5)wA+=w;else if(b>3.5)wL+=w;}
 float sh=k2.z*.05*smoothstep(1.15,1.36,p.y);vec3 q=p;q.x*=1.+bd*.19+sh;q.z*=1.+bd*.25;q.z-=max(bd,0.)*.065*exp(-pow((p.y-1.09)*6.5,2.))*smoothstep(.05,-.08,p.z);p=mix(p,q,wT);
 float cx=sign(p.x)*.095,tl=smoothstep(.05,.3,p.y);q=p;q.x=cx*(1.+bd*.1)+(p.x-cx)*(1.+bd*.26*tl);q.z*=1.+bd*.24*tl;p=mix(p,q,wL);if(fu.z<.5)p+=normal*bd*.014*wA;transformed=p;}
 #endif
@@ -779,8 +779,8 @@ const soldier = (k, n) => {
     if (hi) for (const [px, w] of en ? [[.065, .03], [.125, .028]] : [[.085, .042]]) b.loft([[x * px, .955, -.135 + px * .18, w * .92, .02, dk(web, .75), 0], [x * px, .962, -.14 + px * .18, w, .026, web, 0], [x * px, 1.04, -.142 + px * .18, w, .027, web, 0], [x * px, 1.045, -.142 + px * .18, w * 1.04, .029, dk(web, 1.1), 0], [x * px, 1.07, -.14 + px * .18, w * 1.02, .024, dk(web, 1.1), 0]], { dir: V(0, 1, 0), sq: .45, flat: 1, n: .8 })
   }
   const pk = en ? '#6b6549' : '#75704e'; if (en) { b.loft([[.06, .985, .165, .052, .052, '#4b5248', 0], [.06, .99, .165, .055, .055, '#4b5248', 0], [.06, .84, .17, .055, .055, '#4b5248', 0]].sort((a, b) => a[1] - b[1]), { dir: V(0, 1, 0), flat: 1 }); b.loft([[-.07, .84, .16, .07, .03, dk(pk, .7), 0], [-.07, .85, .16, .075, .035, pk, 0], [-.07, 1.0, .155, .072, .032, pk, 0]], { dir: V(0, 1, 0), sq: .5, flat: 1 }) }
-  b.loft([[0, 1.06, .175, .115, .05, dk(pk, .65), 1], [0, 1.075, .18, .128, .062, pk, 1], [0, 1.2, .185, .132, .068, pk, 1], [0, 1.235, .186, .136, .072, dk(pk, .78), 1], [0, 1.245, .186, .138, .074, dk(pk, 1.08), 1], [0, 1.36, .178, .13, .064, dk(pk, 1.08), 1], [0, 1.385, .172, .11, .045, pk, 1]], { dir: V(0, 1, 0), sq: .5 })
-  if (!en) b.loft([[-.16, 1.41, .165, .042, .042, dk(pk, .95), 1], [-.155, 1.41, .165, .047, .047, dk(pk, .9), 1], [.155, 1.41, .165, .047, .047, dk(pk, .9), 1], [.16, 1.41, .165, .042, .042, dk(pk, .95), 1]], { ref: V(0, 1, 0), n: .7 })
+  b.loft([[0, 1.06, .175, .115, .05, dk(pk, .65), 10], [0, 1.075, .18, .128, .062, pk, 10], [0, 1.2, .185, .132, .068, pk, 10], [0, 1.235, .186, .136, .072, dk(pk, .78), 10], [0, 1.245, .186, .138, .074, dk(pk, 1.08), 10], [0, 1.36, .178, .13, .064, dk(pk, 1.08), 10], [0, 1.385, .172, .11, .045, pk, 10]], { dir: V(0, 1, 0), sq: .5 })
+  if (!en) b.loft([[-.16, 1.41, .165, .042, .042, dk(pk, .95), 10], [-.155, 1.41, .165, .047, .047, dk(pk, .9), 10], [.155, 1.41, .165, .047, .047, dk(pk, .9), 10], [.16, 1.41, .165, .042, .042, dk(pk, .95), 10]], { ref: V(0, 1, 0), n: .7 })
   armRig(b, c)
   // 다리: 무릎과 밑단에 천이 모인다
   for (const [x, t] of [[-.095, 4], [.095, 7]]) {
@@ -792,27 +792,43 @@ const soldier = (k, n) => {
 }
 const gear = k => GEO[k] || (GEO[k] = [soldier(k, 14), soldier(k, 6), soldier(k, 4), soldier(k, 10)])
 const man = k => {
-  const g = new T3.Group(), [u, v, far, mid] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b })
+  const g = new T3.Group(), [u, v, far, mid] = gear(k), m = new T3.SkinnedMesh(u, MH), J = JO.map(([x, y, z, p]) => { const b = new T3.Bone(), q = JO[p] || [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); return b }); J[4].rotation.order = J[7].rotation.order = 'YXZ'
   JO.forEach((j, i) => { if (j[3] < 0) m.add(J[i]); else J[j[3]].add(J[i]) }); m.updateMatrixWorld(true); m.bind(new T3.Skeleton(J)); m.castShadow = true; m.frustumCulled = true; g.add(m); S.add(g); const i = MANS++; g.scale.setScalar(.945 + (i * 37 % 11) * .0108 + i * 1.3e-4)
   return { g, m, J, u, v, far, mid, wr: 0, wc: 0, wa: 0, id: i }
 }
 const suit = (o, k) => { [o.u, o.v, o.far, o.mid] = gear(k); o.m.geometry = o.u }
 // 자세: 달리기(엉덩이·무릎·발목, 어깨 반대로 돌기), 무릎쏴, 서기, 쓰러짐. 디딘 발이 땅에 닿게 골반 높이를 맞춘다
+// 달리기: 디딘 발은 땅에 붙어 있고(몸에 대해 뒤로 가는 속도 = 이동 속도), 그 발에 맞춰 골반·허벅지·무릎을 거꾸로 계산한다(두 마디 IK)
+// 걸음은 시간이 아니라 간 거리로 나아간다. t는 한 바퀴(두 걸음) 가운데 자리, v는 속도(키 1.0 기준)
+const GAIT = v => { const L = clamp(.9 + .39 * v, 1, 2.75), c = min(.8, .6 * L), k = sm(1.2, 3.6, v); return { L, c, k, d: c / L, y: .872 - .047 * k, a: lerp(-.012, .034, k), h: .07 + .3 * k } }
+const LEG = [0, 0, 0], step1 = (q, t, hy, off) => {
+  t -= floor(t); let f, y, e
+  if (t < q.d) { const u = t / q.d; e = u < .4 ? -.16 * max(0, 1 - u / .16) : .95 * ((u - .4) / .6) ** 1.6; const b = q.c * (.47 - u), n = max(e, 0); f = b - .13 * cos(n) + .08 * sin(n); y = .02 + .13 * sin(n) + .08 * cos(n) }
+  else { const u = (t - q.d) / (1 - q.d), u2 = u * u, u3 = u2 * u, m = -q.L * (1 - q.d); f = (2 * u3 - 3 * u2 + 1) * (-.53 * q.c - .0105) + (3 * u2 - 2 * u3) * (.47 * q.c - .13) + (u3 - 2 * u2 + u) * m * .5 + (u3 - u2) * m * .35; y = lerp(.172, .1, u) + q.h * max(0, sin(PI * u ** .8)) ** 1.3; e = lerp(.95, -.16, sm(.25, .95, u)) + .35 * q.k * sin(PI * min(1, u * 2)) }
+  f -= off; const dy = hy - y, D = clamp(hypot(f, dy), .3, .798); LEG[0] = Math.atan2(f, dy) + Math.acos(clamp((.1681 + D * D - .1521) / (.82 * D), -1, 1)); LEG[1] = Math.acos(clamp((.3202 - D * D) / .3198, -1, 1)) - PI; LEG[2] = -e
+}
+const steer = (g, a, k) => { a -= g.rotation.y; g.rotation.y += Math.atan2(sin(a), cos(a)) * min(1, k) }
 const pose = (o, run, crouch, dt, fall = 0, aim = 0) => {
-  const J = o.J, k = min(1, dt * 9), far = hypot(o.g.position.x - C.getWorldPosition(CW).x, o.g.position.z - CW.z); o.m.geometry = far < (LOW ? 4.5 : 6) ? o.u : far < (LOW ? 11 : 15) ? o.mid : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
-  o.ph = (o.ph ?? o.id * 1.7) + dt * (10.4 + o.id % 5 * .3) * (run || 0) + dt * .9 * (run ? 0 : 1) * 0; o.br = (o.br || o.id) + dt * 1.6; o.wr += ((run && !fall ? 1 : 0) - o.wr) * k; o.wc += ((crouch && !fall ? 1 : 0) - o.wc) * k; o.wa += ((crouch || aim ? 1 : 0) - o.wa) * k
-  const r = o.wr, c = o.wc, s = max(0, 1 - r - c), p = o.ph; let up = -9
-  for (const [i, a, q] of [[4, 0, 0], [7, PI, 1]]) {
-    const w = p + a, S1 = sin(w), sw = max(0, cos(w + .35)), hR = .2 + .74 * S1, kR = -(.24 + 1.45 * sw ** 1.4), fR = -.55 * max(0, -S1) + .12 * max(0, S1)
-    const wt = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)), ld = q ? wt : -wt, hC = q ? -.02 : 1.42, kC = q ? -1.52 : -1.42, fC = q ? -.5 : 0, hS = .05 + .09 * max(0, -ld) + (q ? -.03 : .04), kS = -.07 - .2 * max(0, -ld)
-    let H1 = hR * r + hC * c + hS * s, K1 = kR * r + kC * c + kS * s, F1 = fR * r + fC * c + (-(hS + kS)) * s; if (fall) { H1 = lerp(H1, q ? -.12 : .5, fall); K1 = lerp(K1, q ? -.2 : -.95, fall); F1 = lerp(F1, -.7, fall) }
-    J[i].rotation.set(H1, (q ? -1 : 1) * (.16 * s + .05 * r), (q ? 1 : -1) * (.012 * r + .085 * s + .1 * c * (q ? 0 : 1) + fall * (.12 + o.id % 3 * .06))); J[i + 1].rotation.x = K1; J[i + 2].rotation.x = F1
+  const J = o.J, k = min(1, dt * 9), g = o.g.position, far = hypot(g.x - C.getWorldPosition(CW).x, g.z - CW.z); o.m.geometry = far < (LOW ? 4.5 : 6) ? o.u : far < (LOW ? 11 : 15) ? o.mid : far < 38 ? o.v : o.far; o.m.castShadow = far < 34
+  // 실제로 간 거리에서 속도를 얻는다(제자리에서 뛰는 모습만 필요하면 4.4m/s로 본다)
+  if (dt > 0) { let v = o.px === undefined ? 0 : hypot(g.x - o.px, g.z - o.pz) / dt / o.g.scale.x; if (v < .05 && run) v = 4.4 * run; if (v > 9) v = o.sp || 0; const y = o.g.rotation.y, w = o.py === undefined ? 0 : Math.atan2(sin(y - o.py), cos(y - o.py)) / dt; o.px = g.x; o.pz = g.z; o.py = y
+    o.sp = o.sp === undefined ? v : o.sp + (v - o.sp) * min(1, dt * 12); o.sl = (o.sl ?? o.sp) + (o.sp - (o.sl ?? o.sp)) * min(1, dt * 2.6); o.tn = (o.tn || 0) + (clamp(w, -4, 4) - (o.tn || 0)) * min(1, dt * 7) }
+  const q = GAIT(max(.6, o.sp || 0)); o.ph = (o.ph ?? o.id * .27) + (run ? (o.sp || 0) * dt / q.L : 0); o.br = (o.br || o.id) + dt * 1.6; o.wr += ((run && !fall ? 1 : 0) - o.wr) * k; o.wc += ((crouch && !fall ? 1 : 0) - o.wc) * k; o.wa += ((crouch || aim ? 1 : 0) - o.wa) * k
+  const r = o.wr, c = o.wc, s = max(0, 1 - r - c), p = o.ph * PI * 2, z = q.k; let up = -9
+  const bob = -cos(2 * p - q.d * PI * 2) * q.a, yaw = -(.06 + .08 * z) * cos(p), lean = -(.03 + .07 * z), acc = clamp(((o.sp || 0) - (o.sl || 0)) * .07, -.16, .2), bank = clamp((o.tn || 0) * (o.sp || 0) * .013, -.2, .2) * r
+  for (const [i, a, w] of [[4, 0, 0], [7, .5, 1]]) {
+    let hR = 0, kR = 0, fR = 0; if (r > .01) { step1(q, o.ph + a, q.y + bob, (w ? .095 : -.095) * sin(yaw)); hR = LEG[0] - lean; kR = LEG[1]; fR = LEG[2] - LEG[0] - LEG[1] }
+    const wt = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)), ld = w ? wt : -wt, hC = w ? -.02 : 1.42, kC = w ? -1.52 : -1.42, fC = w ? -.5 : 0, hS = .05 + .09 * max(0, -ld) + (w ? -.03 : .04), kS = -.07 - .2 * max(0, -ld)
+    let H1 = hR * r + hC * c + hS * s, K1 = kR * r + kC * c + kS * s, F1 = fR * r + fC * c + (-(hS + kS)) * s; if (fall) { H1 = lerp(H1, w ? -.12 : .5, fall); K1 = lerp(K1, w ? -.2 : -.95, fall); F1 = lerp(F1, -.7, fall) }
+    J[i].rotation.set(H1, (w ? -1 : 1) * .16 * s - yaw * r, (w ? 1 : -1) * (-.04 * r + .085 * s + .1 * c * (w ? 0 : 1) + fall * (.12 + o.id % 3 * .06))); J[i + 1].rotation.x = K1; J[i + 2].rotation.x = F1
     up = max(up, .02 + .41 * cos(H1) + max(.39 * cos(H1 + K1) + .1, .075))
   }
-  const sw2 = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)) * s * (1 - fall), tw = (o.id % 3 - 1) * fall
-  J[0].position.y = lerp(up + .045 * abs(cos(p + .3)) * r, .92, fall); J[0].position.x = sw2 * .022; J[0].rotation.set(-.12 * r, sin(p) * .15 * r + .06 * sw2, sin(p) * .035 * r - .045 * sw2 + tw * .3); J[1].rotation.set(-.22 * r - .1 * c - .035 * s + sin(o.br) * .014, -sin(p) * .32 * r - .1 * sw2 + (fall ? .25 * fall + tw * .5 : 0), sin(p) * .03 * r + .06 * sw2)
-  J[2].rotation.set(.24 * r + .02 * c - .06 * o.wa + fall * .5, sin(p) * .16 * r + sin(o.br * .37 + o.id) * .3 * (s + r * .25) * (1 - o.wa), fall * .4); const low = 1 - o.wa
-  J[3].rotation.set((-.3 + sin(p * 2 - .7) * .075 * r) * low + sin(o.br - .5) * .014 + fall * (1.2 + tw * .3), (.5 * (.6 + .4 * r) + sin(p - .5) * .07 * r) * low, (-.12 + cos(p - .4) * .05 * r) * low + tw * .3); J[3].position.y = .3 + sin(p * 2 - .9) * .012 * r + sin(o.br) * .003
+  // 상체는 골반보다 조금씩 늦게 따라온다: 골반 → 가슴 → 총 → 배낭. 출발할 때 앞으로, 돌 때 안쪽으로 기운다
+  const sw2 = (o.id % 2 ? 1 : -1) * (.6 + .4 * sin(o.br * .23 + o.id)) * s * (1 - fall), tw = (o.id % 3 - 1) * fall, cy = (.1 + .16 * z) * cos(p - .45), cx = -(.05 + .15 * z) - acc + sin(2 * p - .5) * .03 * z
+  J[0].position.y = lerp(lerp(up, q.y + .02 + bob, r), .92, fall); J[0].position.x = sw2 * .022 - sin(p - q.d * PI) * .012 * r; J[0].rotation.set(lean * r, yaw * r + .06 * sw2, sin(p - q.d * PI) * .04 * r - .045 * sw2 + tw * .3 + bank * .3); J[1].rotation.set(cx * r - .1 * c - .035 * s + sin(o.br) * .014, cy * r - .1 * sw2 + (fall ? .25 * fall + tw * .5 : 0), -sin(p - q.d * PI - .4) * .045 * r + .06 * sw2 + bank * .7)
+  J[2].rotation.set(-(lean + cx) * .85 * r + .02 * c - .06 * o.wa + fall * .5, -(yaw + cy) * .85 * r + sin(o.br * .37 + o.id) * .3 * (s + r * .25) * (1 - o.wa), fall * .4 - bank * .6); const low = 1 - o.wa
+  J[3].rotation.set((-.3 + sin(2 * p - 1.3) * .07 * r * z) * low + sin(o.br - .5) * .014 + fall * (1.2 + tw * .3), (.5 * (.6 + .4 * r) + cos(p - 1.1) * .09 * r) * low, (-.12 + sin(p - .9) * .06 * r) * low + tw * .3); J[3].position.y = .3 - cos(2 * p - q.d * PI * 2 - .9) * .014 * r * z + sin(o.br) * .003
+  J[10].position.y = .14 - cos(2 * p - q.d * PI * 2 - 1.5) * .02 * r * z; J[10].rotation.set(sin(2 * p - 1.8) * .07 * r * z, 0, sin(p - 1.2) * .06 * r * z)
 }
 
 const at = H
@@ -1096,7 +1112,7 @@ function move(dt) {
   if (NEST.some(n => n.bk && !(n.i === 2 && RUIN.visible) && inBk(n, P.x, P.z))) P.cr = true // 벙커 안은 천장이 낮다
   const gy = lift(P.x, P.z, P.y), ty = floorY === null ? max(gy, -.9) : max(floorY, gy); P.y = lerp(P.y, ty, 1 - exp(-dt * (G.stage ? 14 : 40)))
   P.eye = lerp(P.eye, P.cr ? .95 : 1.65, 1 - exp(-dt * 10))
-  const v = hypot(P.vx, P.vz); P.bob += v * dt * 1.75; if (floor(P.bob / PI) !== P.st) { P.st = floor(P.bob / PI); if (v > .8) { sfx.step(wet); if (wet) dust(P.x + rr(-.3, .3), P.z - .4, 2) } }
+  const v = hypot(P.vx, P.vz); P.bob += v * dt * 1.75 * min(1, 5.1 / max(v, .1)) ** .5; P.rn = lerp(P.rn || 0, run && v > 3.6 ? 1 : 0, 1 - exp(-dt * 9)); if (floor(P.bob / PI) !== P.st) { P.st = floor(P.bob / PI); if (v > .8) { sfx.step(wet); if (wet) dust(P.x + rr(-.3, .3), P.z - .4, 2) } }
 }
 
 // ── 기관총 ──
@@ -1180,7 +1196,7 @@ function squad(dt) {
     }
     const dx = s.tx - s.x, dz = s.tz - s.z, d = hypot(dx, dz)
     if (DE && (s.kt = (s.kt || 0) + dt) > 4) { if (s.run && hypot(s.x - (s.kx ?? 99), s.z - s.kz) < .8) { s.tx = s.x + rr(-5, 5); s.tz = s.z + rr(-1, 3) } s.kt = 0; s.kx = s.x; s.kz = s.z } // 장애물에 걸려 제자리면 비켜 간다
-    if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : US && s.z < 6.6 && s.z > 1 ? .75 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; s.g.rotation.y = Math.atan2(-vx, -vz); if (wet && random() < .15) dust(s.x, s.z, 1)
+    if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : US && s.z < 6.6 && s.z > 1 ? .75 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; steer(s.g, Math.atan2(-vx, -vz), dt * 10); if (wet && random() < .15) dust(s.x, s.z, 1)
       for (const o of OB) { const q = hypot(s.x - o[0], s.z - o[1]); if (q < o[2] + .2 && q > .01 && s.z < G.boat - 5) { s.x += (s.x - o[0]) / q * .1; s.z += (s.z - o[1]) / q * .1 } } } else {
       if (DE && random() < dt * (s.z < -7 ? .62 : .11) && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), f = random() < .2 ? P : foe(s), me = f === P, c = me ? chest().clone() : V(f.x, f.y + (f.up ? 1.2 : .7), f.z), d = a.distanceTo(c), h = (!me && G.clock > 180 || !blocked(a, c)) && random() < (me ? clamp(9 / d, .1, .5) : clamp(6 / d, .05, .6) * press); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (s.z < -7 && blocked(a, c)) { s.tx = clamp(f.x + rr(-4, 4), -20, 20); s.tz = clamp(f.z + rr(-3, 3), -27, -8) } if (h && !me) { f.dead = true; hud(); if (random() < .5) say('man', 1.4) } else if (h) { hurt(12); if (mode !== 'play') return } else if (me && random() < .5) sfx.whiz() }
       if (s.run) { s.run = 0; s.w = rr(1.2, 5) } s.w -= dt * (quiet ? 2.6 : .5); s.g.rotation.y = lerp(s.g.rotation.y, 0, .1)
@@ -1217,7 +1233,7 @@ function rifles(dt) {
       e.sh = rr(1.6, 2.8); const a = V(e.x, e.y + 1.25, e.z), c = V(b.x, at(b.x, b.z) + (b.run ? 1.1 : .6), b.z); sfx.far(a); tracer(a, c); if (random() < clamp(1.7 / d, .02, .21) && (G.clock > 180 || !blocked(a, c))) { b.dead = true; b.w = 0 } continue
     }
     if (e.rush && !e.dead) { // 몰려오는 증원
-      const dx = P.x - e.x, dz = P.z - e.z, d = hypot(dx, dz), go = d > e.stop; if (go) { e.x += dx / d * 4 * dt; e.z += dz / d * 4 * dt; for (const o of OB) { const q = hypot(e.x - o[0], e.z - o[1]); if (q < o[2] + .3 && q > .01) { e.x += (e.x - o[0]) / q * .12; e.z += (e.z - o[1]) / q * .12 } } } e.y = at(e.x, e.z) + .1; e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.y = Math.atan2(-dx, -dz); e.up = true; e.t = 9; pose(e, go ? 1 : 0, 0, dt, 0, go ? 0 : 1); if (go) { e.sh = max(e.sh, .7); continue }
+      const dx = P.x - e.x, dz = P.z - e.z, d = hypot(dx, dz), go = d > e.stop; if (go) { e.x += dx / d * 4 * dt; e.z += dz / d * 4 * dt; for (const o of OB) { const q = hypot(e.x - o[0], e.z - o[1]); if (q < o[2] + .3 && q > .01) { e.x += (e.x - o[0]) / q * .12; e.z += (e.z - o[1]) / q * .12 } } } e.y = at(e.x, e.z) + .1; e.g.position.set(e.x, e.y - .1, e.z); steer(e.g, Math.atan2(-dx, -dz), dt * 10); e.up = true; e.t = 9; pose(e, go ? 1 : 0, 0, dt, 0, go ? 0 : 1); if (go) { e.sh = max(e.sh, .7); continue }
     }
     if (e.dead) { if (e.y < -50) continue; e.fall = min(1, e.fall + dt * 3); pose(e, 0, 0, dt, e.fall); e.g.position.y = e.y - .1 - e.fall * .9; e.g.rotation.x = e.fall * 1.2; if (e.fall >= 1) e.g.visible = false; continue }
     e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2.6, 4.2) : rr(1.2, 2.6); e.sh = rr(.9, 1.6) } e.g.position.y = lerp(e.g.position.y, e.y - (e.up ? .1 : 1.25), .15)
@@ -1275,7 +1291,7 @@ function goal(dt) {
 
 // ── 먼 배경 병력 120명: 모래 해변은 영국군, 절벽 밑은 미국군이 오르내린다. 승패와 남은 인원에는 세지 않는다 ──
 const BGN = 120, BG = [], BK = {}; let bgT = 0, bgM = null, bgK = '', whoT = 0
-const bake = k => BK[k] || (BK[k] = [0, PI, -1].map(ph => { const o = man(k); o.g.scale.setScalar(1); o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0); for (let i = 0; i < 40; i++) pose(o, ph < 0 ? 0 : 1, ph < 0, .05); if (ph >= 0) { o.ph = ph + .9; pose(o, 1, 0, .0001) } o.m.geometry = o.far; o.g.updateMatrixWorld(true); const src = o.far, g = src.clone(), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { o.m.boneTransform(i, v); p.setXYZ(i, v.x, v.y, v.z) } if (k === 'US') { const c = g.attributes.color, f = g.attributes.fu, C4 = [[.225, .215, .115], [.052, .078, .03], [.085, .046, .022], [.13, .155, .062]]; for (let i = 0; i < c.count; i++) if (f.getX(i) > 2.5) c.setXYZ(i, ...C4[(i * 7 + (i >> 2)) % 4]) } g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals(); S.remove(o.g); return g }))
+const bake = k => BK[k] || (BK[k] = [0, 1, 2, 3, 4, 5, 6, 7, -1].map(ph => { const o = man(k); o.g.scale.setScalar(1); o.g.position.set(0, 0, 0); o.g.rotation.set(0, 0, 0); for (let i = 0; i < 40; i++) pose(o, ph < 0 ? 0 : 1, ph < 0, .05); if (ph >= 0) { o.ph = ph / 8; pose(o, 1, 0, 1e-5) } o.m.geometry = o.far; o.g.updateMatrixWorld(true); const src = o.far, g = src.clone(), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { o.m.boneTransform(i, v); p.setXYZ(i, v.x, v.y, v.z) } if (k === 'US') { const c = g.attributes.color, f = g.attributes.fu, C4 = [[.225, .215, .115], [.052, .078, .03], [.085, .046, .022], [.13, .155, .062]]; for (let i = 0; i < c.count; i++) if (f.getX(i) > 2.5) c.setXYZ(i, ...C4[(i * 7 + (i >> 2)) % 4]) } g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals(); S.remove(o.g); return g }))
 for (let i = 0; i < BGN; i++) BG.push({ x: 0, z: 0, w: 0, run: 1, v: 0, n: 0 })
 const BN = ['GB', 'US'], bgX = (b, i) => { b.x = b.n ? rr(78, 116) : US && i % 2 ? rr(-52, 52) : i % 5 ? -rr(48, 135) : US ? -rr(60, 90) : rr(48, 62) }
 // 나라별 배와 깃발: 먼 병력이 어느 나라인지 알아보게 한다. 플레이하는 나라의 배가 닿는 자리에는 두지 않는다
@@ -1300,10 +1316,10 @@ function who(dt) {
   WHO.textContent = k < 0 ? '' : X.n[BN[k]][0]
 }
 function crowd(dt) {
-  if (bgK !== NC) { bgK = NC; if (!bgM) bgM = BN.map(k => bake(k).map(g => { const m = new T3.InstancedMesh(g, MT, BGN); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); S.add(m); return m })); BG.forEach((b, i) => { b.n = !US && i % 10 > 6 ? 1 : 0; bgX(b, i); b.z = b.n ? rr(9, 42) : rr(12, 92); b.v = rr(3, 4.4); b.run = random() < .6; b.w = rr(.5, 4) }) }
+  if (bgK !== NC) { bgK = NC; if (!bgM) bgM = BN.map(k => bake(k).map(g => { const m = new T3.InstancedMesh(g, MT, BGN); m.frustumCulled = false; m.instanceMatrix.setUsage(T3.DynamicDrawUsage); S.add(m); return m })); BG.forEach((b, i) => { b.n = !US && i % 10 > 6 ? 1 : 0; bgX(b, i); b.z = b.n ? rr(9, 42) : rr(12, 92); b.v = rr(3, 4.4); b.run = random() < .6; b.w = rr(.5, 4); b.ph = i * .37 }) }
   const off = mode === 'title'; for (const m of MARK) { m.g.visible = !off && !FR && !(m.n && US); for (const [i, q] of m.fl.entries()) q.rotation.y = -.25 + sin(uT.value * 1.7 + i * 2 + m.n) * .16 } who(dt)
-  if (FR && !off) { bgM.forEach(q => q.forEach(m => { m.count = 0 })); return } bgT += dt; if (bgT < .083) return; const d = bgT; bgT = 0; const n = [[0, 0, 0], [0, 0, 0]]
-  for (const [i, b] of BG.entries()) { b.w -= d; if (b.w < 0) { b.run = !b.run; b.w = b.run ? rr(1.5, 4) : rr(1.5, 6) } if (b.run) { b.z -= b.v * d; if (b.z < 8) { b.z = b.n ? rr(38, 42) : rr(88, 96); bgX(b, i) } } const q = b.run ? floor(uT.value * 3.4 + i * .37) % 2 : 2; M4.compose(tv.set(b.x, max(at(b.x, b.z), -.75), b.z), Q.setFromAxisAngle(V(0, 1, 0), sin(i * 5) * .3), V(1, 1, 1)); bgM[b.n][q].setMatrixAt(n[b.n][q]++, M4) }
+  if (FR && !off) { bgM.forEach(q => q.forEach(m => { m.count = 0 })); return } bgT += dt; if (bgT < .04) return; const d = bgT; bgT = 0; const n = [0, 0].map(() => Array(9).fill(0))
+  for (const [i, b] of BG.entries()) { b.w -= d; if (b.w < 0) { b.run = !b.run; b.w = b.run ? rr(1.5, 4) : rr(1.5, 6) } if (b.run) { b.z -= b.v * d; b.ph += b.v * d / GAIT(b.v).L; if (b.z < 8) { b.z = b.n ? rr(38, 42) : rr(88, 96); bgX(b, i) } } const q = b.run ? floor(b.ph * 8) % 8 : 8; M4.compose(tv.set(b.x, max(at(b.x, b.z), -.75), b.z), Q.setFromAxisAngle(V(0, 1, 0), sin(i * 5) * .3), V(1, 1, 1)); bgM[b.n][q].setMatrixAt(n[b.n][q]++, M4) }
   bgM.forEach((q, j) => q.forEach((m, i) => { m.count = n[j][i]; m.instanceMatrix.needsUpdate = true }))
 }
 // ── 한 장면 ──
@@ -1343,9 +1359,9 @@ function camera(dt) {
   dawn()
   shake = max(0, shake - dt * 1.7); kick = max(0, kick - dt * 7)
   if (mode === 'title') { const t = uT.value * .045; C.position.set(sin(t) * 9 - 2, 3.2 + sin(t * 1.7) * .3, 77 - sin(t * .6) * 5); C.rotation.set(-.015, sin(t * .8) * .24 - .16, 0); GUN.visible = false }
-  else { const v = hypot(P.vx, P.vz), b = min(v / 5, 1), s = shake * shake * .06; C.position.set(P.x + cos(P.yaw) * sin(P.bob) * .03 * b, P.y + P.eye + abs(cos(P.bob)) * .05 * b, P.z); C.rotation.set(P.pit + rr(-s, s), P.yaw + rr(-s, s), rr(-s, s) + (mode === 'dead' ? .5 : sin(P.bob) * .004 * b)); if (mode === 'dead') C.position.y = P.y + .45
+  else { const v = hypot(P.vx, P.vz), b = min(v / 5, 1), s = shake * shake * .06, rn = P.rn || 0; C.position.set(P.x + cos(P.yaw) * sin(P.bob) * .03 * b, P.y + P.eye + (.5 + .5 * cos(P.bob * 2)) * (.045 + .02 * rn) * b, P.z); C.rotation.set(P.pit + rr(-s, s) + sin(P.bob * 2 - .6) * .0035 * b, P.yaw + rr(-s, s), rr(-s, s) + (mode === 'dead' ? .5 : sin(P.bob) * (.004 + .004 * rn) * b)); if (mode === 'dead') C.position.y = P.y + .45
     GUN.visible = mode !== 'dead' && !G.climb; const a = GUN.a = lerp(GUN.a || 0, P.aim ? 1 : 0, 1 - exp(-dt * 14)), r = P.rl > 0 ? NG.one ? .5 + .2 * sin(P.rl / .34 * PI) : sin(clamp((1.7 - P.rl) / 1.7, 0, 1) * PI) : 0, low = G.stage ? 0 : 1, pt = C.aspect < 1 ? .55 : 1
-    GUN.position.set(lerp(.15 * pt + sin(P.bob) * .012 * b, 0, a), lerp(-.15 + abs(cos(P.bob)) * .012 * b - r * .1 - low * .12, -.05, a), lerp(-.38, -.36, a) + kick * .045); GUN.rotation.set(kick * .05 + r * .5 - low * .25, lerp(.045, 0, a) + low * .3, lerp(.02, 0, a) - r * .5); if (G.mt) { GUN.position.set(0, lerp(-.13, -.062, a) - r * .1, -.3 + kick * .02); GUN.rotation.set(kick * .012 + r * .4, 0, 0) }
+    GUN.position.set(lerp(.15 * pt + sin(P.bob - .5) * (.012 + .022 * rn) * b + .03 * rn * pt, 0, a), lerp(-.15 + (.5 + .5 * cos(P.bob * 2 - .9)) * (.012 + .016 * rn) * b - r * .1 - low * .12 - .035 * rn, -.05, a), lerp(-.38, -.36, a) + kick * .045 + .05 * rn); GUN.rotation.set(kick * .05 + r * .5 - low * .25 - .12 * rn + sin(P.bob * 2 - 1) * .03 * rn, lerp(.045, 0, a) + low * .3 + (.62 + sin(P.bob - .8) * .07) * rn, lerp(.02, 0, a) - r * .5 + .32 * rn); if (G.mt) { GUN.position.set(0, lerp(-.13, -.062, a) - r * .1, -.3 + kick * .02); GUN.rotation.set(kick * .012 + r * .4, 0, 0) }
     const f = lerp(70, 40, a); if (abs(C.fov - f) > .05) { C.fov = f; C.updateProjectionMatrix() } $('#x').style.opacity = 1 - a }
   if (fl.t > 0) { fl.t -= dt; if (fl.t <= 0) fl.visible = false } fL.intensity *= .7
   sky.position.set(C.position.x, 0, C.position.z); C.getWorldDirection(dir); const fx = C.position.x + dir.x * 14, fz = C.position.z + dir.z * 14; sun.target.position.set(fx, at(fx, fz), fz); sun.position.copy(sun.target.position).add(SO)
