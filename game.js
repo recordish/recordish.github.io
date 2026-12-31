@@ -921,7 +921,7 @@ function reset() {
   RAMP.rotation.x = 0; P.y = at(P.x, P.z)
   NEST.forEach(n => { n.dead = n.g < 2 ? US || FR : n.g === 2 ? !FR : !US; if (n.m) { n.f = 0; n.m.g.visible = !n.dead; n.m.g.rotation.x = 0; n.m.g.position.y = n.y } }); if (US) TUBE.visible = false; G.fire = false; G.ph = 3; TC[0] = TC[1] = TO[0] = TO[1] = 999; TANK.position.y = -50; FIRES.length = 6; ruin(false); LINE.visible = true; SATCH.visible = false
   hull(); SQ.forEach(s => suit(s, DE ? 'GB' : NC))
-  if (DE) { Object.assign(G, { stage: 11, boat: 104, left: 120, br: 0, cp: { stage: 11, x: 0, z: -17 } }); Object.assign(P, { x: 0, z: -17, yaw: PI, pit: -.03 }); P.y = at(0, -17); RAMP.rotation.x = -1.78; TUBE.visible = false; SQ.forEach((q, i) => { if (i < ALLY) { suit(q, i < 36 ? 'GB' : i < 58 ? 'US' : 'FR'); spawn(q); q.w = i < 20 ? 0 : (i - 20) * .9 } else { q.dead = q.gone = true; q.g.visible = false } }) }
+  if (DE) { Object.assign(G, { stage: 11, boat: 104, left: 120, br: 0, cp: { stage: 11, x: 0, z: -17 } }); Object.assign(P, { x: 0, z: -17, yaw: PI, pit: -.03 }); P.y = at(0, -17); RAMP.rotation.x = -1.78; TUBE.visible = false; SQ.forEach((q, i) => { if (i < ALLY) { suit(q, i < 33 ? 'GB' : i < 53 ? 'US' : 'FR'); spawn(q); q.w = i < 20 ? 0 : (i - 20) * .9 } else { q.dead = q.gone = true; q.g.visible = false } }) }
   if (FR) { // 새벽, 마을 뒤편에서 세 명과 함께 시작한다
     Object.assign(G, { stage: 31, boat: 104, al: 0, cut: false, rn: 0, rs: 0, tr: [], cp: { stage: 31, x: 35, z: -73.5 } }); Object.assign(P, { x: 35, z: -73.5, yaw: PI / 2, cr: true, eye: .95 }); P.y = at(P.x, P.z); RAMP.rotation.x = -1.78; TUBE.visible = false
     SQ.forEach((s, i) => { if (i > 8) { s.dead = s.gone = true; s.g.visible = false } else Object.assign(s, { out: true, x: 36.6 + i * 1.3, z: -73 - i % 2 * 1.4, sh: 2 }) }); EN.forEach(e => Object.assign(e, { sus: 0, hunt: false, via: null, k: 0, wt: rr(1, 3), face: PI })); btns()
@@ -935,8 +935,8 @@ const stage = n => { G.stage = n; if (n === 1 || n === 2 || n === 5 || n === 6 |
 const TOT = () => DE ? 24 : FR ? 10 : US ? 18 : 28, pool = () => DE ? EN : SQ.slice(0, TOT() - 1), alive = () => pool().filter(s => !s.dead).length
 const slowLoss = () => alive() / (TOT() - 1) * (NC === 'GB' ? .7 : 1) // 영국은 시간 압박이 없게 동료가 천천히 쓰러진다
 const canS = () => NC === 'GB' && G.sm > 0 && G.stage > 0 && G.stage < 6, canB = () => NC === 'GB' && G.stage > 0 && G.stage < 6 && G.clock > (G.bc || 0) && NEST.some(n => n.g < 2 && !n.dead) && alive() > 0
-// 상대편: 소총수와 기관총 사수(진지마다 한 명). 증원이 오면 전체 수(G.ft)도 늘어난다. 독일 편의 상대는 연합군 ALLY명(영국 36, 미국 22, 프랑스 14)이고 다시 나오지 않는다. 먼저 다 쓰러지는 쪽이 진다
-const ALLY = 72, foes = () => DE ? SQ.filter((q, i) => i < ALLY && !q.dead).length : EN.filter(e => !e.dead).length + NEST.filter(n => !n.dead).length
+// 상대편: 소총수와 기관총 사수(진지마다 한 명). 증원이 오면 전체 수(G.ft)도 늘어난다. 독일 편의 상대는 연합군 ALLY명(영국 33, 미국 20, 프랑스 13)이고 다시 나오지 않는다. 먼저 다 쓰러지는 쪽이 진다
+const ALLY = 66, foes = () => DE ? SQ.filter((q, i) => i < ALLY && !q.dead).length : EN.filter(e => !e.dead).length + NEST.filter(n => !n.dead).length
 let hs = ''; const DN = () => NEST.filter(n => n.i < 2 && n.dead).length
 function hud() {
   const k = [NC, G.guns.join(), G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), foes() + '/' + G.ft, L, DN(), canS(), canB(), G.sm].join(); if (k === hs) return; hs = k
@@ -1112,7 +1112,7 @@ function guns(dt) {
     const shut = blocked(n.gun, tgt, n)
     if (n.aimP) {
       if (!shut && n.warm <= 0) { const v = hypot(P.vx, P.vz), p = (inSmoke(n.gun, pc) ? .12 : 1) * (US ? .46 : NC === 'GB' ? .26 : .26) * (v > 3 ? .62 : 1) * (P.cr ? .75 : 1) * clamp(55 / d, .5, 1.3); if (random() < p) { hurt(13); end.copy(pc) } else if (random() < .4) sfx.whiz() } else if (shut && random() < .22 && P.z > 6) { sfx.clang(); for (let k = 0; k < 3; k++) puff(P.x + rr(-.5, .5), P.y + rr(.7, 1.3), P.z - 1, rr(-2, 2), rr(0, 2), rr(0, 2), .18, .05, .05, FIRE, 1, 5) }
-    } else if (s && !s.dead && !shut && n.warm <= 0 && (s.run || DE) && random() < (DE ? (s.run ? .05 : .02) : .05 * slowLoss())) { s.dead = true; hud(); if (!DE && random() < .6) say('man', 1.6) }
+    } else if (s && !s.dead && !shut && n.warm <= 0 && (s.run || DE) && random() < (DE ? (s.run ? .09 : .04) : .05 * slowLoss())) { s.dead = true; hud(); if (!DE && random() < .6) say('man', 1.6) }
     if (end.y === 0) { end.y = max(at(end.x, end.z), 0); dust(end.x, end.z, 3) } if (random() < .6) tracer(n.gun, end)
   })
 }
@@ -1182,7 +1182,7 @@ function squad(dt) {
     if (DE && (s.kt = (s.kt || 0) + dt) > 4) { if (s.run && hypot(s.x - (s.kx ?? 99), s.z - s.kz) < .8) { s.tx = s.x + rr(-5, 5); s.tz = s.z + rr(-1, 3) } s.kt = 0; s.kx = s.x; s.kz = s.z } // 장애물에 걸려 제자리면 비켜 간다
     if (d > .4) { const wet = at(s.x, s.z) < 0, v = (wet ? 3 : US && s.z < 6.6 && s.z > 1 ? .75 : 4.4) * dt; let vx = dx / d * v, vz = dz / d * v; if (s.z > G.boat - 5) { vx = 0; vz = -v } s.x += vx; s.z += vz; s.run = 1; s.g.rotation.y = Math.atan2(-vx, -vz); if (wet && random() < .15) dust(s.x, s.z, 1)
       for (const o of OB) { const q = hypot(s.x - o[0], s.z - o[1]); if (q < o[2] + .2 && q > .01 && s.z < G.boat - 5) { s.x += (s.x - o[0]) / q * .1; s.z += (s.z - o[1]) / q * .1 } } } else {
-      if (DE && random() < dt * (s.z < -7 ? .8 : .14) && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), f = random() < .24 ? P : foe(s), me = f === P, c = me ? chest().clone() : V(f.x, f.y + (f.up ? 1.2 : .7), f.z), d = a.distanceTo(c), h = (!me && G.clock > 180 || !blocked(a, c)) && random() < (me ? clamp(9 / d, .1, .5) : clamp(6 / d, .05, .6) * press); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (s.z < -7 && blocked(a, c)) { s.tx = clamp(f.x + rr(-4, 4), -20, 20); s.tz = clamp(f.z + rr(-3, 3), -27, -8) } if (h && !me) { f.dead = true; hud(); if (random() < .5) say('man', 1.4) } else if (h) { hurt(12); if (mode !== 'play') return } else if (me && random() < .5) sfx.whiz() }
+      if (DE && random() < dt * (s.z < -7 ? .62 : .11) && s.z < 70) { tv.set(s.x, at(s.x, s.z) + 1.1, s.z); const a = tv.clone(), f = random() < .2 ? P : foe(s), me = f === P, c = me ? chest().clone() : V(f.x, f.y + (f.up ? 1.2 : .7), f.z), d = a.distanceTo(c), h = (!me && G.clock > 180 || !blocked(a, c)) && random() < (me ? clamp(9 / d, .1, .5) : clamp(6 / d, .05, .6) * press); sfx.far(a); tracer(a, h ? c : V(c.x + rr(-2, 2), c.y + rr(-.4, 1.2), c.z + rr(-1, 1))); if (s.z < -7 && blocked(a, c)) { s.tx = clamp(f.x + rr(-4, 4), -20, 20); s.tz = clamp(f.z + rr(-3, 3), -27, -8) } if (h && !me) { f.dead = true; hud(); if (random() < .5) say('man', 1.4) } else if (h) { hurt(12); if (mode !== 'play') return } else if (me && random() < .5) sfx.whiz() }
       if (s.run) { s.run = 0; s.w = rr(1.2, 5) } s.w -= dt * (quiet ? 2.6 : .5); s.g.rotation.y = lerp(s.g.rotation.y, 0, .1)
       if (random() < dt * .28 && s.z < 60) { const e = EN.find(q => !q.dead && q.up && random() < .4); tv.set(s.x, at(s.x, s.z) + 1, s.z); sfx.far(tv, .8); if (e) tracer(tv, V(e.x + rr(-1, 1), e.y + 1, e.z)) ; if (random() < .12) { const L = NEST.filter(n => !n.dead), n = L[floor(random() * L.length)]; if (n && s.z < 45) { n.sup = max(n.sup, 1.4); n.on = false } } }
       if (s.w <= 0) {
@@ -1214,7 +1214,7 @@ function rifles(dt) {
       if (e.gone) continue; if (e.dead) { e.fall = min(1, e.fall + dt * 2.2); e.g.rotation.x = -e.fall * 1.5; e.g.position.y = e.y + .16 * e.fall; pose(e, 0, 0, dt, e.fall); continue }
       e.t -= dt; if (e.t < 0) { e.up = !e.up; e.t = e.up ? rr(2, 3.6) : rr(1.5, 3) } let b = null, d = 75; for (const q of SQ) if (!q.dead) { const k = hypot(q.x - e.x, q.z - e.z); if (k < d) { d = k; b = q } }
       if (b) { const w = Math.atan2(-(b.x - e.x), -(b.z - e.z)), k = w - e.g.rotation.y; e.g.rotation.y += Math.atan2(sin(k), cos(k)) * min(1, dt * 5) } pose(e, 0, !e.up, dt, 0, 1); if (!e.up || !b || (e.sh -= dt) > 0) continue
-      e.sh = rr(1.6, 2.8); const a = V(e.x, e.y + 1.25, e.z), c = V(b.x, at(b.x, b.z) + (b.run ? 1.1 : .6), b.z); sfx.far(a); tracer(a, c); if (random() < clamp(1.25 / d, .016, .17) && (G.clock > 180 || !blocked(a, c))) { b.dead = true; b.w = 0 } continue
+      e.sh = rr(1.6, 2.8); const a = V(e.x, e.y + 1.25, e.z), c = V(b.x, at(b.x, b.z) + (b.run ? 1.1 : .6), b.z); sfx.far(a); tracer(a, c); if (random() < clamp(1.7 / d, .02, .21) && (G.clock > 180 || !blocked(a, c))) { b.dead = true; b.w = 0 } continue
     }
     if (e.rush && !e.dead) { // 몰려오는 증원
       const dx = P.x - e.x, dz = P.z - e.z, d = hypot(dx, dz), go = d > e.stop; if (go) { e.x += dx / d * 4 * dt; e.z += dz / d * 4 * dt; for (const o of OB) { const q = hypot(e.x - o[0], e.z - o[1]); if (q < o[2] + .3 && q > .01) { e.x += (e.x - o[0]) / q * .12; e.z += (e.z - o[1]) / q * .12 } } } e.y = at(e.x, e.z) + .1; e.g.position.set(e.x, e.y - .1, e.z); e.g.rotation.y = Math.atan2(-dx, -dz); e.up = true; e.t = 9; pose(e, go ? 1 : 0, 0, dt, 0, go ? 0 : 1); if (go) { e.sh = max(e.sh, .7); continue }
