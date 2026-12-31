@@ -1,7 +1,7 @@
 // 통합 계정 서버 시험: node tools/id/test.js
 const F = require('./fake'), C = require('crypto'); let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); if (!c) bad++; };
 (async () => {
-  globalThis.fetch = F.fetch; const W = await F.id(), S = await F.save(), L = await F.log(), DB = F.d1(), env = { DB, SSO_KEY: 'key' }, H = 'https://recordish.com', R = 'https://redsand.recordish.com', N = 'https://normandy.recordish.com';
+  globalThis.fetch = F.fetch; const W = await F.id(), S = await F.save(), L = await F.log(), DB = F.d1(), env = { DB, SSO_KEY: 'key', ACT_FROM: Infinity }, H = 'https://recordish.com', R = 'https://redsand.recordish.com', N = 'https://normandy.recordish.com';
   // 브라우저 흉내: 쿠키 통 하나
   const jar = () => ({}), call = async (j, origin, method, path, body, token) => {
     const h = { ...(origin ? { origin } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) }, c = Object.entries(j).map(([k, v]) => k + '=' + v).join('; '); const q = new Request('https://id.recordish.com' + path, { method, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); if (c) q.headers.set('cookie', c);
