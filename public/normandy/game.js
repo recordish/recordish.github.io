@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.14', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.15', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -898,7 +898,7 @@ function paint() {
   // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
   ;['terms', 'privacy'].forEach((d, i) => { const a = $('#pL').children[i]; a.textContent = LANGS[L][4 + i]; a.href = `https://recordish.com/${d}${L === 'ko' ? '' : '.' + L}.html?lang=${L}&from=normandy#games` })
   $('#oX').setAttribute('aria-label', X.acc.close); $('#kX').setAttribute('aria-label', X.back); $('#tS').setAttribute('aria-label', X.acc.set)
-  $('#kL').replaceChildren(...[['W A S D', X.hk[1]], ['Shift', X.hk[4]], ['← ↑ ↓ →', X.hk[3]], ['U', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['F', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
+  $('#kL').replaceChildren(...[['← ↑ ↓ →', X.hk[1]], ['Shift', X.hk[4]], ['W A S D', X.hk[3]], ['U', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['F', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
   $('#bIn').innerHTML = GLOGO + '<span>' + X.acc.gin + '</span>'
   $('#sens').value = sens; hs = ''
 }
@@ -971,9 +971,9 @@ const ACC = (() => {
 
 // ── 움직이기 ──
 function move(dt) {
-  // 화살표로 둘러보기: 톡 누르면 조금, 누르고 있으면 빨라진다
-  const lx = K.has('ArrowRight') - K.has('ArrowLeft'), ly = K.has('ArrowDown') - K.has('ArrowUp'); if (lx || ly) { lkT = min(1, lkT + dt * 2.2); look(lx, ly * .6, dt * lerp(.5, 2.3, lkT)) } else lkT = 0
-  let x = jx, y = jy; if (K.has('KeyW')) y -= 1; if (K.has('KeyS')) y += 1; if (K.has('KeyA')) x -= 1; if (K.has('KeyD')) x += 1
+  // WASD로 둘러보기: 톡 누르면 조금, 누르고 있으면 빨라진다
+  const lx = K.has('KeyD') - K.has('KeyA'), ly = K.has('KeyS') - K.has('KeyW'); if (lx || ly) { lkT = min(1, lkT + dt * 2.2); look(lx, ly * .6, dt * lerp(.5, 2.3, lkT)) } else lkT = 0
+  let x = jx, y = jy; if (K.has('ArrowUp')) y -= 1; if (K.has('ArrowDown')) y += 1; if (K.has('ArrowLeft')) x -= 1; if (K.has('ArrowRight')) x += 1
   const l = hypot(x, y); if (l > 1) { x /= l; y /= l }
   if (G.climb) { // 밧줄: 앞으로 밀면 올라가고 뒤로 밀면 내려간다
     const lo = at(P.x, 7.4), hi = at(P.x, .4); G.cy = clamp(G.cy - y * 2.1 * dt, 0, hi - lo); P.y = lo + G.cy; let a = .4, b = 7.4; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (at(P.x, m) > P.y) a = m; else b = m } P.z = lerp(P.z, b + .75, .3); P.vx = P.vz = 0; P.eye = lerp(P.eye, 1.5, .1); G.cs = (G.cs || 0) + abs(y) * dt; if (G.cs > .45) { G.cs = 0; sfx.step(0); puff(P.x + rr(-.4, .4), P.y + rr(0, 1.6), P.z - .6, 0, -.5, .3, .7, .05, .25, SAND, .6, 3) }
