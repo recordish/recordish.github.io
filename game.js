@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.19', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.20', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -942,7 +942,7 @@ function hud() {
   const k = [NC, G.guns.join(), G.downs, G.stage, P.mag, P.rl > 0, P.gr, alive(), foes() + '/' + G.ft, L, DN(), canS(), canB(), G.sm].join(); if (k === hs) return; hs = k
   const o = $('#obj'); o.textContent = X.o[G.stage] + (G.stage === 5 ? ` (${DN()}/2)` : G.stage === 24 ? ` (${G.guns[0] + G.guns[1]}/2)` : ''); const s = document.createElement('small'); s.textContent = G.stage ? X.s[G.stage] : X.any; o.append(s); if (G.stage === 31) { const a = s.cloneNode(); a.textContent = X.any; o.append(a) }
   const q = document.createElement('p'), us = document.createElement('b'), th = document.createElement('b'); us.textContent = `${X.n[NC][0]} ${alive() + 1}/${TOT()}`; th.textContent = `${DE ? X.ally : X.n.DE[0]} ${foes()}/${G.ft}`; q.append(X.left2 + ' ', us, ' ', th); o.append(q)
-  const a = $('#ammo'); a.textContent = P.rl > 0 && !NG.one ? '…' : P.mag; const m = document.createElement('small'); m.textContent = `${P.rl > 0 ? X.reload : P.mag ? NG.gun : X.empty} · ${X.gren} ${P.gr}` + (NC === 'GB' ? ` · ${X.smk} ${G.sm}` : '') + (TOUCH || NC !== 'GB' ? '' : (canS() ? ` [F] ${X.S}` : '') + (canB() ? ` [Q] ${X.B}` : '')); a.append(m); $('#bS').classList.toggle('off', !canS()); $('#bB').classList.toggle('off', !canB())
+  const a = $('#ammo'); a.textContent = P.rl > 0 && !NG.one ? '…' : P.mag; const m = document.createElement('small'); m.textContent = `${P.rl > 0 ? X.reload : P.mag ? NG.gun : X.empty} · ${X.gren} ${P.gr}` + (NC === 'GB' ? ` · ${X.smk} ${G.sm}` : '') + (TOUCH || NC !== 'GB' ? '' : (canS() ? ` [T] ${X.S}` : '') + (canB() ? ` [Q] ${X.B}` : '')); a.append(m); $('#bS').classList.toggle('off', !canS()); $('#bB').classList.toggle('off', !canB())
   $('#life span').textContent = X.hp
 }
 // ── 쏘기·던지기 ──
@@ -1001,7 +1001,7 @@ function paint() {
   // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
   ;['terms', 'privacy'].forEach((d, i) => { const a = $('#pL').children[i]; a.textContent = LANGS[L][4 + i]; a.href = `https://recordish.com/${d}${L === 'ko' ? '' : '.' + L}.html?lang=${L}&from=normandy#games` })
   $('#oX').setAttribute('aria-label', X.acc.close); $('#kX').setAttribute('aria-label', X.back); $('#tS').setAttribute('aria-label', X.acc.set)
-  $('#kL').replaceChildren(...[['← ↑ ↓ →', X.hk[1]], ['Shift', X.hk[4]], ['W A S D', X.hk[3]], ['U', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['F', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
+  $('#kL').replaceChildren(...[['W A S D', X.hk[1]], ['Shift', X.hk[4]], ['← ↑ ↓ →', X.hk[3]], ['F', X.F], ['V', X.A], ['C', X.C], ['R', X.R], ['G', X.G], ['E', X.hk[2]], ['T', `${X.S} (${X.n.GB[0]})`], ['Q', `${X.B} (${X.n.GB[0]})`], ['P', X.pause]].map(([k, v]) => { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.append(...k.split(' ').map(t => { const e = document.createElement('kbd'); e.textContent = t; return e })); b.textContent = v; d.append(a, b); return d }))
   $('#bIn').innerHTML = GLOGO + '<span>' + X.acc.gin + '</span>'
   $('#sens').value = sens; hs = ''
 }
@@ -1012,8 +1012,8 @@ const K = new Set(); let jx = 0, jy = 0, jid = null, lid = null, lx = 0, ly = 0,
 let lkT = 0
 const look = (dx, dy, k) => { const s = k * sens * (P.aim ? .5 : 1); P.yaw -= dx * s; P.pit = clamp(P.pit - dy * s, -1.35, 1.35) }
 const tog = k => { P[k] = !P[k]; if (k === 'aim' && P.rl > 0) P.aim = false; btns() }
-addEventListener('keydown', e => { if (mode !== 'play') return; if (/Space|Arrow/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'KeyU') fireHeld = true; if (e.key === 'Shift') { if (P.cr) tog('cr'); if (P.aim) tog('aim') } if (e.code === 'KeyV') tog('aim'); K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyF') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause() })
-addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'KeyU') fireHeld = false; if (e.key === 'Shift') { K.delete('ShiftLeft'); K.delete('ShiftRight') } if (e.code === 'KeyE') acting = false })
+addEventListener('keydown', e => { if (mode !== 'play') return; if (/Space|Arrow/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'KeyF') fireHeld = true; if (e.key === 'Shift') { if (P.cr) tog('cr'); if (P.aim) tog('aim') } if (e.code === 'KeyV') tog('aim'); K.add(e.code); if (e.code === 'KeyR') reload(); if (e.code === 'KeyC' || e.code === 'ControlLeft') tog('cr'); if (e.code === 'KeyG') toss(); if (e.code === 'KeyT') smoke(); if (e.code === 'KeyQ') cover(); if (e.code === 'KeyE') acting = true; if (e.code === 'KeyP') pause() })
+addEventListener('keyup', e => { K.delete(e.code); if (e.code === 'KeyF') fireHeld = false; if (e.key === 'Shift') { K.delete('ShiftLeft'); K.delete('ShiftRight') } if (e.code === 'KeyE') acting = false })
 document.addEventListener('contextmenu', e => e.preventDefault())
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (AC) AC.suspend() } else if (AC) AC.resume() })
 const TE = $('#touch')
@@ -1074,9 +1074,9 @@ const ACC = (() => {
 
 // ── 움직이기 ──
 function move(dt) {
-  // WASD로 둘러보기: 톡 누르면 조금, 누르고 있으면 빨라진다
-  const lx = K.has('KeyD') - K.has('KeyA'), ly = K.has('KeyS') - K.has('KeyW'); if (lx || ly) { lkT = min(1, lkT + dt * 2.2); look(lx, ly * .6, dt * lerp(.5, 2.3, lkT)) } else lkT = 0
-  let x = jx, y = jy; if (K.has('ArrowUp')) y -= 1; if (K.has('ArrowDown')) y += 1; if (K.has('ArrowLeft')) x -= 1; if (K.has('ArrowRight')) x += 1
+  // 화살표로 둘러보기: 톡 누르면 조금, 누르고 있으면 빨라진다
+  const lx = K.has('ArrowRight') - K.has('ArrowLeft'), ly = K.has('ArrowDown') - K.has('ArrowUp'); if (lx || ly) { lkT = min(1, lkT + dt * 2.2); look(lx, ly * .6, dt * lerp(.5, 2.3, lkT)) } else lkT = 0
+  let x = jx, y = jy; if (K.has('KeyW')) y -= 1; if (K.has('KeyS')) y += 1; if (K.has('KeyA')) x -= 1; if (K.has('KeyD')) x += 1
   const l = hypot(x, y); if (l > 1) { x /= l; y /= l }
   if (G.mt) { if (l > .6) unmount(); else { P.vx = P.vz = 0; P.cr = true; P.eye = lerp(P.eye, .95, 1 - exp(-dt * 10)); return } } // 기관총을 잡고 있으면 그 자리에 있고, 움직이면 놓는다
   if (G.climb) { // 밧줄: 앞으로 밀면 올라가고 뒤로 밀면 내려간다
