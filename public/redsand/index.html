@@ -166,7 +166,7 @@ html,body{height:100%;overflow:hidden;background:#120e0c;color:#fff;font-family:
 'use strict';
 const $=s=>document.querySelector(s);
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
-const KEY='redsand_v1',HOUR=10,EYE=1.7,DOME=8;
+const KEY='redsand_v1',HOUR=3600,EYE=1.7,DOME=8;
 const fresh=()=>({sol:1,t:6,o2:80,water:50,food:45,pow:60,suit:100,dust:[.1,.3,.2],plots:[0,0,0,0],parts:0,ant:false,rescue:20,storm:false,stormNext:false,crates:[1,1,1,1,1,1],ev:null,logs:[0,0,0,0,0],did:{},guns:[0,0,0],gw:0,rv:{x:9,z:-13,a:.4,c:100}});
 let S=fresh(),playing=false,modal=true,busy=0,busyFn=null;
 const P={x:0,z:1,yaw:Math.PI,pitch:0,in:true,bob:0,rv:false};
@@ -1130,7 +1130,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.33';
+const VER='Red Sand BETA 0.34';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
