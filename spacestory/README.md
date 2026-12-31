@@ -7,4 +7,6 @@
 - 안내 화면(멈춤·쓰러짐·승리)이 뜰 때 싸움 중 문구를 바로 지움
 - 터치 기기에서 화면을 벗어나면 자동으로 멈춤
 
-키보드·마우스 조작은 그대로다. `human.js` 는 바꾸지 않았다. 아직 spacestory.recordish.com 에 올라간 것은 아니다.
+키보드·마우스 조작은 그대로다. `human.js` 는 바꾸지 않았다. 2026-12-31에 spacestory.recordish.com 에 올렸다 (Cloudflare Worker `spacestory-site` 의 정적 파일, 파일 식별값은 sha256 앞 32자).
+
+되돌릴 때는 `spacestory-site` 의 직전 버전(3번, 2026-12-31 09:31)으로 돌리거나 `backup/spacestory/` 파일을 다시 올린다.
