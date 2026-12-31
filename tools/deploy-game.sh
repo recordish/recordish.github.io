@@ -8,4 +8,7 @@ g=${1:?normandy 또는 redsand}; c=$(git rev-parse --verify "${2:-HEAD}^{commit}
 t=$(git rev-parse --verify "$c:public/$g"); p=()
 if git fetch -q origin "$b" 2>/dev/null; then p=(-p "$(git rev-parse FETCH_HEAD)"); [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$t" ] && { echo "이미 같은 내용이 배포되어 있습니다"; exit 0; }; fi
 n=$(git commit-tree "$t" ${p[@]+"${p[@]}"} -m "$g 배포: $(git log -1 --format='%h %s' "$c")")
-git push origin "$n:refs/heads/$b"; echo "$b 에 올렸습니다. 최대 6분 안에 https://$g.recordish.com 이 바뀝니다"
+git push origin "$n:refs/heads/$b"
+# 게임이 기대는 공용 파일(통합 로그인, 약관·방침, 관리자)이 main 과 다르면 알린다. 그것은 게임과 따로 올라간다
+mapfile -t P < <(grep -v '^ *$' "$(dirname "$0")/shared.list"); git fetch -q origin main 2>/dev/null && ! git diff --quiet FETCH_HEAD "$c" -- "${P[@]}" && echo "※ 공용 파일이 main 과 다릅니다. 함께 올리려면: bash tools/deploy-shared.sh"
+echo "$b 에 올렸습니다. 최대 6분 안에 https://$g.recordish.com 이 바뀝니다"
