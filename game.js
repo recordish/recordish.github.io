@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.18', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.19', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -1327,6 +1327,18 @@ function tick(dt) {
   ct -= dt; if (ct < 0 && G.stage) { ct = .18; const c = chest(), g = NEST.filter(n => !n.dead && (n.zf ? n.zf(P.x, P.z) : n.g < 2 ? P.z > -12 : n.g === 3 ? P.z > 7 : P.z < -44)), un = y => g.every(n => blocked(n.gun, tv.set(c.x, P.y + y, c.z).clone(), n)); P.safe = un(P.eye - .22) || (US ? P.z < 10 : P.z > .4 && P.z < 5.5); if (DE) P.safe = blocked(V(P.x * .5, 3, 42), c.clone()); const e = $('#cov'); if (FR) { e.textContent = G.al > 0 ? X.al : G.mx > .12 ? X.sus : X.hid; e.style.color = G.al > 0 ? '#f0a07a' : G.mx > .12 ? '#f0d27a' : '#b9d08b' } else if (DE) { e.textContent = P.safe ? X.cover : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } else if (!g.length) e.textContent = ''; else { e.textContent = P.safe ? X.cover : !P.cr && un(.73) ? X.crouchtip : X.exp; e.style.color = P.safe ? '#b9d08b' : '#f0a07a' } } if (!G.stage) $('#cov').textContent = ''
   hud()
 }
+// 첫 화면 제목: 마을 뒤 안개 속에 선 거대한 글자. 집과 교회 탑이 글자를 가리도록 3D 안에 세우고, 늘 화면 가운데에 오게 카메라 방향을 따라간다
+const BIG = { m: null, r: 1, h1: $('#mT h1'), k: '' }
+document.fonts.load('700px LG', 'NORMANDY').then(() => {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), n = LOW ? 1024 : 2048; c.width = n; c.height = n / 2; g.font = '700px LG,Impact,sans-serif'; const t = g.measureText('NORMANDY'), w = t.width, a = t.actualBoundingBoxAscent; g.scale(n / w, n / 2 / a)
+  const q = g.createLinearGradient(0, 0, 0, a); q.addColorStop(0, 'rgba(22,34,46,.96)'); q.addColorStop(.55, 'rgba(38,53,68,.86)'); q.addColorStop(1, 'rgba(120,130,135,.35)'); g.fillStyle = q; g.fillText('NORMANDY', 0, a)
+  const x = new T3.CanvasTexture(c); x.encoding = T3.sRGBEncoding; x.anisotropy = 8; BIG.r = w / a; BIG.m = new T3.Mesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ map: x, transparent: true, fog: false, toneMapped: false, depthWrite: false })); BIG.m.visible = false; S.add(BIG.m)
+}).catch(() => {})
+function bigTitle() { const m = BIG.m; if (!m) return; m.visible = mode === 'title'; if (!m.visible) return
+  const w = innerWidth, h = innerHeight, port = h > w, low = h <= 480, fs = low ? 26 : clamp(h * .058, 36, 56), top = low ? 46 : port ? max(h * .182, 142) : max(h * .125, 84), D = 260, Y0 = 9, tn = Math.tan(C.fov * PI / 360) // top: 글자 윗변의 화면 자리(px)
+  const vh = max(C.position.y + D * Math.tan(C.rotation.x + Math.atan((1 - 2 * top / h) * tn)) - Y0, 8), vw = 2 * D * tn * C.aspect
+  m.scale.set(min(vw * .955, vh * BIG.r / 1.1), vh, 1); m.position.set(C.position.x - sin(C.rotation.y) * D, Y0 + vh / 2, C.position.z - cos(C.rotation.y) * D); m.rotation.y = C.rotation.y
+  const k = floor(top - fs * 1.12) + 'px ' + floor(fs) + 'px'; if (k !== BIG.k) { BIG.k = k; [BIG.h1.style.top, BIG.h1.style.fontSize] = k.split(' ') } }
 function camera(dt) {
   dawn()
   shake = max(0, shake - dt * 1.7); kick = max(0, kick - dt * 7)
@@ -1337,7 +1349,7 @@ function camera(dt) {
     const f = lerp(70, 40, a); if (abs(C.fov - f) > .05) { C.fov = f; C.updateProjectionMatrix() } $('#x').style.opacity = 1 - a }
   if (fl.t > 0) { fl.t -= dt; if (fl.t <= 0) fl.visible = false } fL.intensity *= .7
   sky.position.set(C.position.x, 0, C.position.z); C.getWorldDirection(dir); const fx = C.position.x + dir.x * 14, fz = C.position.z + dir.z * 14; sun.target.position.set(fx, at(fx, fz), fz); sun.position.copy(sun.target.position).add(SO)
-  uS.value = innerHeight * PR / (2 * Math.tan(C.fov * PI / 360)); $('#hurt').style.opacity = mode === 'title' ? 0 : clamp(1 - P.hp / 100, 0, 1) * .85 + (P.hurtT < .25 ? .3 : 0); $('#life b').style.width = max(P.hp, 0) + '%'
+  bigTitle(); uS.value = innerHeight * PR / (2 * Math.tan(C.fov * PI / 360)); $('#hurt').style.opacity = mode === 'title' ? 0 : clamp(1 - P.hp / 100, 0, 1) * .85 + (P.hurtT < .25 ? .3 : 0); $('#life b').style.width = max(P.hp, 0) + '%'
 }
 function step(dt) { if (mode === 'play') tick(dt); if (mode !== 'pause') world(dt); camera(dt); blobs() }
 let man0 = false
