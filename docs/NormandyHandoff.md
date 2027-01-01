@@ -73,3 +73,5 @@
   - 재료는 상업용으로 쓸 수 있는 것만 쓴다: 병사는 Microsoft Rocketbox(MIT), 바위·총·풀·바닥·하늘은 Poly Haven(CC0). 목록은 `us/a/LICENSES.txt`. Sketchfab 은 쓰지 않는다(사용자 결정). 동료 게임의 Ready Player Me 병사(비영리 전용)는 쓰지 않는다
   - 손가락 뼈가 있는 병사 모형이라 총 쥔 손 모양을 `soldier.js` 의 `GRIP`(손가락 굽힘)과 `GT`(손 자리)로 맞춘다
   - Worker `normandy-site` 는 `/us/`, `/us/us.js`, `/us/a/<파일>` 을 규칙으로 받아 준다(`tools/normandy/site/worker.js`)
+- 다음 할 일(2027-01-01 사용자 결정 "다른국가들도 전부 완성하기"): 영국·프랑스·독일 편도 미국 편처럼 새 그래픽으로 만들고 배포한다. 미국 편의 `src/`(병사 `soldier.js`, 지형 `land.js`·`world.js`, 길찾기 `nav.js`, 화면 `ui.js`, 소리 `audio.js`)를 함께 쓰고, 임무 순서·글·인원·조작은 game.js 의 것을 그대로 따른다. 손 모양은 `GRIP`·`GT` 를 그대로 쓴다
+  - 만들 때 쓴 도구는 `tools/normandy/us/dev/`: `sh.js`(로컬 서버로 `us/?pr=1` 을 열어 `bot.js` 와 함께 장면을 찍는다, `go.sh` 가 빌드 후 여러 개를 함께 돌린다), `s3.py`(Blender `bpy` 로 Rocketbox 병사를 손가락 뼈까지 살려 `soldier.glb` 로 내보낸다. 원본은 github.com/microsoft/Microsoft-Rocketbox), `get.py`·`tex.py`(Poly Haven 재료 받기), `vo2.py`(ElevenLabs 목소리). 안의 폴더 경로는 만든 세션의 임시 폴더라 새로 맞춰야 한다
