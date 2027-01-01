@@ -492,7 +492,7 @@ const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
  add(gg,m,0,0,0).castShadow=false;
  // 먼 산: 층이 진 절벽
  const mm=mat(0xa0573a,{roughness:1,flatShading:false},s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
-  {float q=texture2D(tNoise,vec2(vW.x+vW.z,vW.y*5.)*.006).r;diffuseColor.rgb*=.6+.35*q+.3*texture2D(tNoise,vec2(.3,vW.y*.017+q*.05)).g;diffuseColor.rgb*=1.-.85*uNight;}`).replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(smoothstep(fogNear,fogFar,fogDepth),mix(.74+.14*smoothstep(650.,1100.,fogDepth),1.,uStorm)));')});
+  {float q=texture2D(tNoise,vec2(vW.x+vW.z,vW.y*5.)*.006).r;diffuseColor.rgb*=.6+.35*q+.3*texture2D(tNoise,vec2(.3,vW.y*.017+q*.05)).g;diffuseColor.rgb*=1.-.85*uNight;}`).replace('#include <fog_fragment>','\n#ifdef USE_FOG\nfloat fogD=length(vFogP);gl_FragColor.rgb=mix(gl_FragColor.rgb,skyCol(vFogP/fogD),min(smoothstep(fogNear,fogFar,fogD),mix(.74+.14*smoothstep(650.,1100.,fogD),1.,uStorm)));\n#endif\n')});
  for(let i=0;i<26;i++){const a=i/26*6.283+rnd()*.3,d=640+rnd()*130,h=70+rnd()*150,r=90+rnd()*90,g=new THREE.CylinderGeometry(r*.6,r,h,48,8),p=g.attributes.position,k=rnd()*9;
   for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),t=Math.atan2(z,x),u=(y+h/2)/h,s=1+.13*Math.sin(t*3+k)+.07*Math.sin(t*7+k*2)+.05*Math.sin(t*17+k)*(1-u*.4)+(u>.99?0:.05*Math.sin(u*19+k));p.setXYZ(j,x*s,y+(u>.95?2.5*Math.sin(t*2+k)*Math.sin(x*.05):0),z*s)}
   g.computeVertexNormals();add(g,mm,Math.cos(a)*d,h/2-6,Math.sin(a)*d).castShadow=false}
@@ -809,13 +809,82 @@ function doorSnd(g){if(!AC||!doorB)return;const t=AC.currentTime;if(g.n){const n
  const s=AC.createBufferSource(),v=AC.createGain(),far=Math.hypot(P.x,P.z-g.z);s.buffer=doorB;s.playbackRate.value=g.d>0?1:.94;v.gain.value=.6/(1+far*.12);s.connect(v);v.connect(muf||AC.destination);
  const f=g.d>0?g.t:1-g.t;s.start(t,Math.min(2.2,f*GT));g.n={s,g:v}}
 // 탐사차(탈 수 있음, 사용자 2026-12-30): JAXA·도요타 여압 탐사차 사진을 본뜸(시안 tools/mars/rover_mock.html의 B). 앞은 +x
+// 탐사차 겉몸(사용자 2027-01-01: 지금 모양에 디테일 + 실감그래픽 전부. 시안은 tools/redsand/rover2_mock.js 4번). 먼지·얼룩·칠 벗겨짐, 리벳, 틈 그늘, 밤에 켜지는 창
+const RVB=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,
+ M=(c,r,m,e,o)=>L(c,Object.assign({roughness:r,metalness:m,env:e},o||{})),
+ mesh=(g,geo,m,x,y,z)=>add(geo,m,x||0,y||0,z||0,g),
+ rod=(g,a,b,r,m,n)=>{const d=b.clone().sub(a),o=mesh(g,new THREE.CylinderGeometry(r,r,d.length(),n||10),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o},
+ // 축이 x 또는 z 인 원통
+ cx=(g,r,l,m,x,y,z,n)=>{const o=mesh(g,new THREE.CylinderGeometry(r,r,l,n||24),m,x,y,z);o.rotation.z=PI/2;return o},
+ cz=(g,r,l,m,x,y,z,n)=>{const o=mesh(g,new THREE.CylinderGeometry(r,r,l,n||24),m,x,y,z);o.rotation.x=PI/2;return o},
+ // 모서리 둥근 옆모습
+ sh=(pts,r)=>{const s=new THREE.Shape(),n=pts.length;for(let i=0;i<n;i++){const a=pts[(i+n-1)%n],b=pts[i],c=pts[(i+1)%n],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),q=Math.min(Array.isArray(r)?r[i]:r,l1/2,l2/2),
+  p1=[b[0]+(a[0]-b[0])/l1*q,b[1]+(a[1]-b[1])/l1*q],p2=[b[0]+(c[0]-b[0])/l2*q,b[1]+(c[1]-b[1])/l2*q];i?s.lineTo(p1[0],p1[1]):s.moveTo(p1[0],p1[1]);s.quadraticCurveTo(b[0],b[1],p2[0],p2[1])}s.closePath();return s},
+ // 옆모습을 폭 w 만큼 밀어낸 덩어리. bv 는 옆면 모서리를 둥글리는 폭, z0 는 가운데 자리
+ ext=(g,pts,r,w,bv,m,z0)=>{const geo=new THREE.ExtrudeGeometry(sh(pts,r),{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:5,curveSegments:10});geo.translate(0,0,-(w-2*bv)/2+(z0||0));return mesh(g,geo,m)},
+ solar=()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');q.fillStyle='#0d1c3a';q.fillRect(0,0,256,128);for(let i=0;i<8;i++)for(let j=0;j<4;j++){q.fillStyle=(i+j)%2?'#16306a':'#1a3a7c';q.fillRect(i*32+2,j*32+2,28,28)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return L(0xffffff,{map:t,roughness:.18,metalness:.5,env:1.1})},
+ dish=(g,x,y,z,r,tx,tz,m,MS)=>{const p=[];for(let i=0;i<=10;i++){const u=i/10*r;p.push(new THREE.Vector2(u,u*u*.55/r))}const d=new THREE.Group();mesh(d,new THREE.LatheGeometry(p,28),m);rod(d,V(0,0,0),V(0,r*.62,0),.012,MS,6);mesh(d,new THREE.SphereGeometry(r*.09,10,8),MS,0,r*.62,0);d.position.set(x,y+.28,z);d.rotation.set(tx,0,tz);g.add(d);rod(g,V(x,y,z),V(x,y+.3,z),.03,MS,8);return d},
+ lamp=(g,x,y,z,r)=>{const o=mesh(g,new THREE.CylinderGeometry(r,r,.05,16),glow(0xfff2cc),x,y,z);o.rotation.z=PI/2;return o},
+ // 아래 틀: 뼈대, 굴대, 버팀대, 바퀴 여섯(지금 바퀴 그대로), 흙받이
+ base=(g,DK,MS,fen)=>{box(4.7,.2,1.2,DK,0,1,0,g);for(const x of[-1.75,0,1.75]){cz(g,.07,2.0,MS,x,.6,0,10);for(const k of[-1,1]){rod(g,V(x-.28,.98,k*.52),V(x,.62,k*.78),.05,MS);rod(g,V(x+.28,.98,k*.52),V(x,.62,k*.78),.05,MS);
+   if(fen){const f=mesh(g,new THREE.CylinderGeometry(.74,.74,.56,22,1,true,PI/2+.35,PI-.7),fen,x,.6,k*1.05);f.rotation.x=PI/2}}}
+  if(!g.userData.game)RV.wh.forEach(w=>{const c=w.clone();c.rotation.set(0,0,0);g.add(c)})};
+return game=>{const g=new THREE.Group(),Y0={value:0},
+ // 실감그래픽(사용자 2027-01-01 "4" 전부): 붉은 먼지·흘러내린 얼룩·칠 벗겨짐(Decals/Weathering), 재질 차이(PBR), 밑과 틈의 그늘(AO), 리벳(요철), 밤에 켜지는 창과 등(Emissive)
+ dusty=(g.userData.game=game,(c,r,m,e,k,o)=>mat(c,Object.assign({roughness:r,metalness:m,env:e},o||{}),s=>{s.uniforms.uY0=Y0;s.uniforms.uK={value:k};s.fragmentShader='uniform float uY0,uK;float gD;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  {vec3 q=texture2D(tNoise,vW.xz*.9+vW.y*.7).rgb,q2=texture2D(tNoise,vW.xy*3.1+vW.z*2.7).rgb;float h=vW.y-uY0,up=normalize(vWN).y;
+  gD=clamp(smoothstep(2.1,1.15,h+q.r*.7)*.8+smoothstep(.5,.95,up)*.5*(.4+q.g)+smoothstep(.5,.8,q.b)*.16,0.,.88)*uK;
+  diffuseColor.rgb*=1.-.22*smoothstep(.5,.78,texture2D(tNoise,vec2((vW.x+vW.z)*2.3,vW.y*.1)).g)*step(up,.5);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.1,.11),smoothstep(.8,.86,q2.r)*.55);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.17,.075)*(.8+.4*q.g),gD);diffuseColor.rgb*=.66+.34*smoothstep(.95,1.7,h);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,gD);')})),
+ W=dusty(0xe6e3dc,.42,.12,.7,1),GY=dusty(0x8d9094,.5,.5,.6,1),DK=dusty(0x24262a,.6,.3,.3,.55),MS=dusty(0xb4b8bd,.32,.85,.9,.7),FE=dusty(0x2e3035,.7,.2,.2,.55,{side:THREE.DoubleSide}),DI=dusty(0xe6e3dc,.45,.12,.6,.6,{side:THREE.DoubleSide}),
+ OR=dusty(0xd2561f,.5,.1,.4,.8),SO=solar(),BK=M(0x101114,.95,0,.05),RD=glow(0xff3b2a),AM=glow(0xffa53a),
+ // 창: 낮에는 하늘이 비치는 유리, 밤에는 안쪽 불빛(따뜻한 실내등과 푸른 계기판)
+ GL=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const q=c.getContext('2d'),gr=q.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ffcf8a');gr.addColorStop(.6,'#c9803a');gr.addColorStop(1,'#3a2414');q.fillStyle=gr;q.fillRect(0,0,128,64);q.fillStyle='#1a1410';q.fillRect(20,30,22,34);q.fillRect(84,30,22,34);q.beginPath();q.arc(31,26,9,0,7);q.arc(95,26,9,0,7);q.fill();q.fillStyle='#4fd8e8';q.fillRect(0,56,128,5);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  return L(0x5a3d22,{roughness:.05,metalness:.45,env:2.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0})})();
+ Object.assign(g.userData,{Y0,night(k){GL.emissiveIntensity=k*1.5}});base(g,DK,MS,FE);
+ const decal=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return L(0xffffff,{map:t,transparent:true,roughness:.6})},
+  patch=decal(128,128,q=>{q.fillStyle='#f2efe8';q.beginPath();q.arc(64,64,62,0,7);q.fill();q.fillStyle='#1f3f8f';q.beginPath();q.arc(64,64,54,0,7);q.fill();q.save();q.beginPath();q.arc(64,64,54,0,7);q.clip();q.fillStyle='#d2561f';q.beginPath();q.arc(64,150,70,0,7);q.fill();q.restore();q.fillStyle='#f2efe8';q.font='800 34px system-ui,sans-serif';q.textAlign='center';q.fillText('RS',64,62);for(const[x,y]of[[30,40],[98,34],[86,70]]){q.beginPath();q.arc(x,y,3,0,7);q.fill()}}),
+  name=decal(512,96,q=>{q.fillStyle='#2a2c31';q.font='800 64px system-ui,sans-serif';q.textAlign='center';q.fillText('RED SAND 01',256,70)}),
+  RVG=new THREE.SphereGeometry(.017,6,4),AO=decal(8,64,q=>{const gr=q.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(20,8,4,0)');gr.addColorStop(1,'rgba(20,8,4,.6)');q.fillStyle=gr;q.fillRect(0,0,8,64)}),
+  haz=decal(256,32,q=>{q.fillStyle='#e8b020';q.fillRect(0,0,256,32);q.fillStyle='#1a1a1c';for(let i=-1;i<9;i++){q.beginPath();q.moveTo(i*32,32);q.lineTo(i*32+16,32);q.lineTo(i*32+48,0);q.lineTo(i*32+32,0);q.fill()}});
+ // 몸체: 지금 옆모습 그대로, 모서리만 살짝 깎는다. 아래는 회색 치마
+ ext(g,[[-2.55,1.35],[-2.55,3.05],[1,3.05],[2.1,2.68],[2.5,2.62],[2.5,1.35]],.07,2.3,.07,W);ext(g,[[-2.57,1.3],[-2.57,1.52],[2.52,1.52],[2.52,1.3]],.03,2.34,.03,GY);
+ // 앞유리: 고무 테, 유리, 살 둘, 차양, 지붕 등 둘
+ box(.03,.68,2.08,BK,2.505,2.22,0,g);box(.03,.56,1.96,GL,2.515,2.22,0,g);for(const z of[-.33,.33])box(.04,.56,.05,W,2.52,2.22,z,g);box(.34,.05,2.12,GY,2.6,2.6,0,g).rotation.z=-.22;
+ for(const z of[-.75,.75]){cx(g,.1,.12,BK,2.35,2.78,z,16);lamp(g,2.42,2.78,z,.08)}
+ for(let i=0;i<3;i++)box(.02,.035,1.5,BK,2.505,1.78+i*.07,0,g);
+ // 앞 범퍼, 전조등 셋, 견인 고리
+ box(.2,.22,2.4,DK,2.6,1.18,0,g);box(.012,.12,2.3,haz,2.705,1.18,0,g).rotation.y=0;for(const z of[-.6,0,.6]){cx(g,.15,.06,BK,2.51,1.6,z,18);if(!g.userData.game)lamp(g,2.53,1.6,z,.1)}
+ for(const z of[-.55,.55]){const t=mesh(g,new THREE.TorusGeometry(.07,.022,8,16),OR,2.76,1.12,z);t.rotation.x=PI/2}
+ for(const k of[-1,1]){const zf=k*1.153,pl=(w,h,m,x,y,o)=>{const p=mesh(g,new THREE.PlaneGeometry(w,h),m,x,y,k*(1.15+(o||.008)));if(k<0)p.rotation.y=PI;p.castShadow=false;return p},sm=(x,y,w,h)=>box(w,h,.012,BK,x,y,zf,g);
+  // 옆 창 둘(고무 테), 문(이음매·둥근 창·손잡이·손잡이 봉·발판)
+  box(.84,.64,.02,BK,1.85,2.22,zf,g);box(.72,.52,.02,GL,1.85,2.22,k*1.162,g);box(.64,.52,.02,BK,.4,2.45,zf,g);box(.52,.4,.02,GL,.4,2.45,k*1.162,g);
+  sm(-1.75,2.25,.025,1.34);sm(-.85,2.25,.025,1.34);sm(-1.3,2.92,.925,.025);sm(-1.3,1.58,.925,.025);cz(g,.19,.03,GL,-1.3,2.52,k*1.156);mesh(g,new THREE.TorusGeometry(.2,.03,8,24),MS,-1.3,2.52,k*1.17);
+  box(.22,.05,.05,MS,-1.03,2.08,k*1.185,g);rod(g,V(-.7,1.85,k*1.2),V(-.7,2.75,k*1.2),.02,MS,8);for(const y of[1.9,2.7])rod(g,V(-.7,y,k*1.15),V(-.7,y,k*1.2),.015,MS,6);
+  box(.85,.05,.3,GY,-1.3,1.24,k*1.28,g);for(const x of[-1.65,-.95])rod(g,V(x,1.24,k*1.15),V(x,1.24,k*1.4),.02,MS,6);
+  // 판 이음매, 옆 태양판(문 앞뒤로 나눔), 주황 줄, 이름과 기장
+  sm(1,2.2,.02,1.6);sm(-2.2,2.28,.02,1.45);sm(-.1,2.1,.9,.015);
+  box(.5,.5,.02,BK,-2.18,1.8,zf,g);box(.44,.44,.03,SO,-2.18,1.8,k*1.158,g);box(1.66,.5,.02,BK,.05,1.8,zf,g);box(1.6,.44,.03,SO,.05,1.8,k*1.158,g);
+  box(3.5,.07,.012,OR,-.78,2.99,zf,g);box(1.4,.07,.012,OR,1.78,1.75,zf,g);pl(.44,.44,patch,-.42,2.6);pl(.9,.17,name,.42,2.82);
+  // 리벳 줄(문 둘레, 판 이음매, 치마 위), 치마 위와 문 둘레의 옅은 그늘
+  {const rv=(x,y)=>mesh(g,RVG,MS,x,y,k*1.156);for(let i=0;i<9;i++){rv(-1.8,1.66+i*.15);rv(-.8,1.66+i*.15);rv(1.05,1.62+i*.15);rv(-2.25,1.66+i*.15)}for(let i=0;i<6;i++){rv(-1.68+i*.15,2.97);rv(-1.68+i*.15,1.53)}for(let i=0;i<21;i++)rv(-2.45+i*.24,1.56)}
+  pl(5,.3,AO,-.03,1.67,.004);{const a=pl(1,.16,AO,-1.3,1.66,.005);a.scale.y=1}
+  // 모서리 등(앞 주황, 뒤 빨강), 지붕 난간
+  box(.14,.07,.03,AM,2.32,1.66,k*1.16,g);box(.14,.07,.03,RD,-2.4,1.66,k*1.16,g);box(.03,.1,.16,RD,-2.565,1.66,k*.98,g);
+  rod(g,V(-2.4,3.22,k*1.06),V(.85,3.22,k*1.06),.025,MS,8);for(const x of[-2.4,-1.3,-.2,.85])rod(g,V(x,3.05,k*1.06),V(x,3.22,k*1.06),.02,MS,6)}
+ // 지붕: 태양판, 방열 날개, 장비함, 접시 안테나, 긴 안테나(끝에 빨간 등)
+ box(1.9,.04,1.7,GY,-1.05,3.08,0,g);box(1.8,.05,1.6,SO,-1.05,3.1,0,g);for(let i=0;i<5;i++)box(.03,.16,1.5,GY,-2.42+i*.07,3.13,0,g);
+ box(.8,.26,.7,GY,.35,3.18,-.4,g);for(let i=0;i<4;i++)box(.02,.16,.6,BK,.1+i*.16,3.19,-.4,g).scale.x=1;box(.82,.03,.72,OR,.35,3.32,-.4,g);
+ dish(g,.5,3.05,.55,.42,0,-.5,DI,MS);rod(g,V(-2.3,3.05,-.8),V(-2.3,4.25,-.8),.014,MS,6);mesh(g,new THREE.SphereGeometry(.045,10,8),RD,-2.3,4.27,-.8);
+ // 뒤: 문(둥근 창·돌림 손잡이), 지붕 사다리, 난간 달린 발판
+ box(.03,1.36,.96,BK,-2.555,2.2,-.15,g);box(.04,1.28,.88,W,-2.56,2.2,-.15,g);cx(g,.17,.05,GL,-2.585,2.58,-.15,20);{const t=mesh(g,new THREE.TorusGeometry(.14,.025,8,20),OR,-2.61,2.1,-.15);t.rotation.y=PI/2}
+ for(const z of[.62,.95])rod(g,V(-2.63,1.42,z),V(-2.63,3.2,z),.022,MS,8);for(let i=0;i<7;i++)rod(g,V(-2.63,1.6+i*.26,.62),V(-2.63,1.6+i*.26,.95),.016,MS,6);
+ box(.9,.05,1.5,GY,-3,1.38,0,g);for(let i=0;i<5;i++)box(.86,.055,.02,BK,-3,1.38,-.6+i*.3,g);box(.012,.1,1.5,haz,-3.455,1.38,0,g);
+ for(const z of[-.72,.72]){rod(g,V(-3.4,1.4,z),V(-3.4,2.1,z),.022,MS,8)}rod(g,V(-3.4,2.1,-.72),V(-3.4,2.1,.72),.022,MS,8);return g}})();
 const RV=(()=>{const g=new THREE.Group(),W=L(0xd9dbde,{roughness:.45,metalness:.25,env:.8}),MS=L(0xa9adb2,{roughness:.55,metalness:.7,env:.6}),DK=L(0x24262a,{roughness:.6,metalness:.3}),SOL=L(0x3a2a1e,{roughness:.2,metalness:.6,env:1}),G2=L(0x3a2c14,{roughness:.08,metalness:.8,env:1.3}),GY=L(0x8d9094,{roughness:.5,metalness:.5,env:.6}),BL=L(0x1f3f8f,{roughness:.5}),
   b=(w,h,d,m,x,y,z,r)=>{const o=box(w,h,d,m,x,y,z,g);if(r)o.rotation.z=r;return o},c=(r0,r1,h,m,x,y,z,ax,n)=>{const o=add(new THREE.CylinderGeometry(r0,r1,h,n||16),m,x,y,z,g);if(ax==='z')o.rotation.x=Math.PI/2;if(ax==='x')o.rotation.z=Math.PI/2;return o};
- for(const x of[-1.75,0,1.75])for(const k of[-1,1])b(1.3,.1,.6,DK,x,1.28,k*1.05);
- b(4.9,.35,1.5,DK,0,.85,0);b(3.6,1.7,2.3,W,-.75,2.2,0);b(1.5,1.3,2.3,W,1.75,2,0);b(1.2,.5,2.3,W,1.55,2.83,0,-.42);
- b(.06,.55,2,G2,2.52,2.25,0);for(const z of[-.5,0,.5])b(.08,.55,.05,W,2.53,2.25,z);
- for(const k of[-1,1]){b(.7,.5,.04,G2,1.9,2.25,k*1.16);b(3.2,.5,.04,SOL,-.75,1.65,k*1.16);c(.22,.22,.02,BL,-.2,2.6,k*1.16,'z',16)}
- c(.42,.05,.2,W,1.2,3.4,.5,'y',18).rotation.z=-.5;c(.03,.03,.5,GY,1.2,3.2,.5);b(1,.3,.8,GY,-1.2,3.2,0);c(.02,.02,1.1,GY,-2.3,3.6,-.8,'y',6);b(.9,.06,1.4,GY,-2.95,1.4,0);
+ const bd=RVB(true);g.add(bd);
  const r=new THREE.Group(),body=weld([g],r);for(const z of[-.6,0,.6])add(new THREE.CylinderGeometry(.1,.1,.06,10),glow(0xfff2cc),2.53,1.6,z,r).rotation.z=Math.PI/2;scene.add(r);
  // 바퀴 여섯: 굴러가는 것이 보이게 돌기와 살을 달고, 앞뒤 바퀴는 서로 반대로 꺾인다
  const wg=new THREE.Group(),wt=new THREE.Group(),wh=[],wc=(q,h,m,n)=>{add(new THREE.CylinderGeometry(q,q,h,n),m,0,0,0,wg).rotation.x=Math.PI/2};wc(.56,.48,MS,24);wc(.42,.5,DK,20);wc(.15,.56,MS,12);
@@ -831,7 +900,7 @@ const RV=(()=>{const g=new THREE.Group(),W=L(0xd9dbde,{roughness:.45,metalness:.
  for(const k of[-1,1]){q(.05,1,.035,CW,2.45,2.5,k*.36,.18);for(let i=0;i<4;i++)q(.02,.035,.05,i%2?CW:CO,2.0,2.07+.05*(i>>1),k*(.27+.08*(i%2)))}q(.5,.1,2.3,CW,2.2,3,0,.1);q(1.7,.06,2.3,CW,1.2,3.03,0);q(.08,1.8,2.3,CW,.38,2.2,0);q(.03,.12,1.2,CO,.44,2.55,0);q(2.1,.06,2.3,CD,1.4,1.38,0);q(.5,.08,.6,CD,1.1,1.75,0);
  weld([n0],n);const sc=document.createElement('canvas');sc.width=256;sc.height=112;const st=new THREE.CanvasTexture(sc);st.encoding=THREE.sRGBEncoding;const sp=add(new THREE.PlaneGeometry(.29,.127),new THREE.MeshBasicMaterial({map:st,toneMapped:false,fog:false}),1.94,2.16,0,n);sp.rotation.set(0,-Math.PI/2,0);sp.rotateX(-.35);
  n.visible=false;r.add(n);const GH=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});body.forEach(m=>m.mt=m.material);
- return{r,wh,v:0,st:0,sit(on){n.visible=on;body.forEach(m=>m.material=on?GH:m.mt)}, // 탔을 때 겉몸은 그림자만 남긴다
+ return{r,wh,v:0,st:0,Y0:bd.userData.Y0,night:bd.userData.night,sit(on){n.visible=on;body.forEach(m=>m.material=on?GH:m.mt)}, // 탔을 때 겉몸은 그림자만 남긴다
   scr(v,c){const g=sc.getContext('2d');g.fillStyle='#07161a';g.fillRect(0,0,256,112);g.textAlign='center';g.fillStyle='#bff4ff';g.font='700 58px ui-monospace,Menlo,Consolas,monospace';g.fillText(Math.round(Math.abs(v)*3.6),88,64);g.font='600 18px system-ui,sans-serif';g.fillStyle='#6fb9c8';g.fillText('km/h',192,62);
    g.fillStyle='#17343a';g.fillRect(18,82,220,14);g.fillStyle=c<15?'#ff6a4d':'#7fe0b0';g.fillRect(18,82,220*c/100,14);st.needsUpdate=true}}})();
 // 깃발과 찢긴 천막 천(사용자 결정 2026-12-30: 시안 2 화성 지평선 깃발 · 천막 세 가닥, tools/redsand/windlight_mock.html). 맑으면 처져 살랑거리고 폭풍이면 뻗어 펄럭인다. 흔들림은 그래픽 칩이 계산한다
@@ -1136,7 +1205,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.35';
+const VER='Red Sand BETA 0.36';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1431,7 +1500,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/
   for(const o of IT){const dx=o.x-P.x,dz=o.z-P.z,q=Math.hypot(dx,dz);if(q<o.r&&q<best&&(dx*sn+dz*cs)/q>.2&&o.look()){best=q;near=o}}
   if(P.rv)near=RI;
  }
- gates(dt);rvPlace(playing?dt:0);lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?(.0035+.004*Math.max(0,Math.sin(ts*.0011)))*U.uStorm.value:0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1));if(P.rv)rvCam()}gun(dt);
+ gates(dt);rvPlace(playing?dt:0);RV.Y0.value=RV.r.position.y;RV.night(U.uNight.value);lod();evSync();hear(dt);env(dt);pace(dt);cam.position.set(P.x,H(P.x,P.z)+EYE+Math.sin(P.bob)*.05,P.z);shake*=Math.exp(-dt*2.4);{const g=playing&&!modal?shake+(S.storm&&!P.in?(.0035+.004*Math.max(0,Math.sin(ts*.0011)))*U.uStorm.value:0):0,n=ts*.001;cam.rotation.set(P.pitch+g*Math.sin(n*37+Math.sin(n*13)*2),P.yaw+g*Math.sin(n*31+2),g*.8*Math.sin(n*27+1));if(P.rv)rvCam()}gun(dt);
  {const w=U.uStorm.value,fk=w>.5?1-.3*Math.pow(Math.max(0,Math.sin(ts*.0013)*Math.sin(ts*.0171)*Math.sin(ts*.0057+1)),2)*4:1;lamp.intensity=(P.in?.62-.2*U.uDay.value:.5)*Math.max(.55,fk)}warm.intensity=P.in?1.5:.9;if(windG)windG.gain.value+=((!playing||modal?0:P.in?.03+.05*U.uStorm.value:P.rv?.07+.14*U.uStorm.value:.2+.4*U.uStorm.value)-windG.gain.value)*.05;
  R.render(scene,cam);
  acc+=dt;if(acc>.1){acc=0;
