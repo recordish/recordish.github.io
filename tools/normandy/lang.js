@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => { let f = q.url.split('?')[0]; if (f ===
   const loc = { en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', es: 'es-MX', pt: 'pt-BR', id: 'id-ID', de: 'de-DE', it: 'it-IT', th: 'th-TH', sv: 'sv-SE', fr: 'fr-FR', vi: 'vi-VN', nl: 'nl-NL' }
   const one = async l => {
     const want = l === 'nl' ? 'en' : l, c = await b.newContext({ locale: loc[l], viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(e.message))
-    await p.goto(`http://localhost:${PORT}/?gb=old`); await p.waitForFunction('window.G', null, { timeout: 90000 }); await p.evaluate(() => window.G.manual(true))
+    await p.goto(`http://localhost:${PORT}/?gb=old&fr=old&de=old&us=old`); await p.waitForFunction('window.G', null, { timeout: 90000 }); await p.evaluate(() => window.G.manual(true))
     ok(`${l} → ${want}`, await p.evaluate(() => document.documentElement.lang) === want && await p.textContent('#pG') === TX[want].resume)
     if (l !== 'nl') {
       await p.screenshot({ path: O + `nl_${l}_1.png`, timeout: 60000 })

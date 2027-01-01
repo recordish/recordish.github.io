@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.27', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.28', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -1093,7 +1093,7 @@ press('#bF', () => { fireHeld = true }, () => { fireHeld = false }); press('#bA'
 const nation = k => { NC = k; DE = k === 'DE'; FR = k === 'FR'; US = k === 'US'; NG = NA[k]; store.set('nation', k); setGun(); paint() }
 const toPick = () => { mode = 'title'; show('#mT') }
 $('#eG').onclick = toPick; // 새 그래픽으로 만든 나라(NEW)는 us/ gb/ fr/ de/ 화면에서 한다(tools/normandy/us). 주소에 us=old 처럼 나라=old 가 있으면 그 나라는 예전 것을 그대로 한다(새 화면을 못 여는 기기는 새 화면이 이 주소로 돌려보낸다)
-const NEW = { US: 1, GB: 1 }, isOld = k => new RegExp('[?&]' + k.toLowerCase() + '=old\\b').test(location.search)
+const NEW = { US: 1, GB: 1, FR: 1, DE: 1 }, isOld = k => new RegExp('[?&]' + k.toLowerCase() + '=old\\b').test(location.search)
 for (const k in NA) $('#n' + k).onclick = () => { nation(k); if (NEW[k] && !isOld(k)) { location.href = k.toLowerCase() + '/' + location.search; return } begin() }
  $('#pR').onclick = begin; $('#pG').onclick = () => { sfx.init(); play() }; $('#dG').onclick = revive; $('#pau').onclick = pause
 // 설정은 첫 화면과 일시정지에서 열고, 닫으면 온 곳으로 돌아간다. 칸의 차례와 글은 Red Sand 설정과 같다
