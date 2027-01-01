@@ -305,7 +305,7 @@ const MH={R:[[-.06,-.16,-.30],[-.6,.45,.6],[-.8,0,-.55]],L:[[.045,.06,-.5],[.5,-
 function unmount(){const g=G.mt;if(!g)return;G.mt=null;vm.g.visible=true;const P=G.pl;P.x=g.slot.x;P.z=g.slot.z;P.y=g.slot.y}
 function mounted(dt){const P=G.pl,k=G.key,g=G.mt;if(k.w||k.s||k.a||k.d||Math.hypot(k.jx||0,k.jy||0)>.5||P.dead||G.ending){unmount();return}
   const y0=g.ry+Math.PI;P.yaw=y0+clamp(wrap(P.yaw-y0),-1,1);P.pitch=clamp(P.pitch,-.4,.35);const m=g.mdl;m.rotation.y=P.yaw-Math.PI;m.rotation.x=-P.pitch;const mp=m.getWorldPosition(V()),f=V(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
-  P.x=mp.x-f.x*1.02;P.z=mp.z-f.z*1.02;P.y=g.slot.y;P.eye=mp.y+.33-f.y*1.02-P.y;P.sp=0;P.spr=0;P.still=0;camera(dt,0,null);G.mc-=dt;
+  P.x=mp.x-f.x*1.12;P.z=mp.z-f.z*1.12;P.y=g.slot.y;P.eye=mp.y+.27-f.y*1.12-P.y;P.sp=0;P.spr=0;P.still=0;camera(dt,0,null);G.mc-=dt;
   {const q=cam.quaternion,M=window.__MH||MH,ax=[V(1,0,0).applyQuaternion(q),V(0,1,0).applyQuaternion(q),V(0,0,-1).applyQuaternion(q)],dir=a=>V().addScaledVector(ax[0],a[0]).addScaledVector(ax[1],a[1]).addScaledVector(ax[2],a[2]),kk=Math.max(0,G.mc)/.085*.012;
     vm.g.visible=true;vm.g.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI));vm.g.position.copy(V(...M.body).applyQuaternion(q).add(cam.position));vm.g.updateMatrixWorld(true);m.updateMatrixWorld(true);vm.o.fing('R','trig',1);vm.o.fing('L','cup',1);
     for(const [s,pl] of [['R',.7],['L',-.55]]){const h=M[s],T=m.localToWorld(V(h[0][0],h[0][1],h[0][2]-kk));ik(vm.b[s+'_UpperArm'],vm.b[s+'_Forearm'],vm.b[s+'_Hand'],T,ax[1].clone().negate().addScaledVector(ax[0],pl),kit.handQ(s,dir(h[1]).normalize(),dir(h[2]).normalize()))}}
