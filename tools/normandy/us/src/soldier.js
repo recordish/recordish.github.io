@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+import {clone as SKC} from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {V,R,rr,clamp,lerp,ss,H,N} from './world.js';
+const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),va=V(),vb=V(),vc=V(),vd=V(),ve=V(),vf=V(),m4=new THREE.Matrix4();
+const wp=(b,o)=>o.setFromMatrixPosition(b.matrixWorld),wq=(b,o)=>{b.matrixWorld.decompose(vf,o,V());return o};
+function setWQ(b,q){wq(b.parent,q3).invert();b.quaternion.copy(q3.multiply(q));b.updateWorldMatrix(false,true)}
+export function basis(F,Nn,o=new THREE.Quaternion()){const x=F.clone().normalize(),z=x.clone().cross(Nn).normalize(),y=z.clone().cross(x);return o.setFromRotationMatrix(m4.makeBasis(x,y,z))}
+// 두 뼈 팔: 어깨-팔꿈치-손을 목표에 맞춘다
+export function ik(up,fo,ha,T,pole,hq){wp(up,va);wp(fo,vb);wp(ha,vc);const a=va.distanceTo(vb),b=vb.distanceTo(vc);vd.copy(T).sub(va);let L=clamp(vd.length(),.08,(a+b)*.998);vd.normalize();const ca=clamp((a*a+L*L-b*b)/(2*a*L),-1,1),sa=Math.sqrt(1-ca*ca);ve.copy(pole).addScaledVector(vd,-pole.dot(vd)).normalize();const E=V().copy(va).addScaledVector(vd,a*ca).addScaledVector(ve,a*sa);
+  q1.setFromUnitVectors(V().copy(vb).sub(va).normalize(),V().copy(E).sub(va).normalize());wq(up,q2);setWQ(up,q1.clone().multiply(q2));
+  wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq)}
+// 쥔 모양: 방아쇠 손, 받치는 손, 주먹, 노리쇠, 수류탄
+const GRIP={trig:[[.35,.3,.3],[.35,.75,.45],[.95,1.15,.7],[1,1.2,.7],[1.05,1.2,.7]],cup:[[.15,.2,.2],[.55,.85,.5],[.65,.9,.55],[.7,.95,.55],[.75,1,.55]],fist:[[.5,.5,.5],[1.15,1.35,.9],[1.15,1.35,.9],[1.15,1.35,.9],[1.15,1.35,.9]],bolt:[[.3,.3,.3],[.7,.9,.6],[.8,1,.6],[.9,1,.6],[.9,1,.6]],nade:[[.4,.4,.3],[.8,1,.7],[.8,1,.7],[.85,1,.7],[.9,1,.7]]};
+// 총을 쥔 두 손의 손목 자리와 방향. 총의 자리 p와 축(gx 총구 쪽, gy 위, gz 오른쪽)에서 구한다. 오른손은 개머리판 목을 옆·아래에서 감싸고, 왼손은 총몸을 아래에서 받친다
+export function gripT(kit,p,gx,gy,gz,o=GT){const mk=(s,[G,f,n,back,off])=>{const F=V().addScaledVector(gx,f[0]).addScaledVector(gy,f[1]).addScaledVector(gz,f[2]).normalize(),N_=V().addScaledVector(gx,n[0]).addScaledVector(gy,n[1]).addScaledVector(gz,n[2]);N_.addScaledVector(F,-N_.dot(F)).normalize();return {p:p.clone().addScaledVector(gx,G[0]).addScaledVector(gy,G[1]).addScaledVector(gz,G[2]).addScaledVector(F,-back).addScaledVector(N_,-off),q:kit.handQ(s,F,N_)}};return {R:mk('R',o.R),L:mk('L',o.L)}}
+export const GT={R:[[-.37,-.02,0],[.55,.7,-.1],[-.3,.2,-.85],.075,.03],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.03]};
+export class Kit{
+  constructor(gl,rifle,T){this.root=gl.scene;this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
+    const S=THREE.MeshStandardMaterial,mk=(map,n,o)=>new S({map,normalMap:n,roughness:.92,...o});this.mat={};
+    for(const nat of ['us','de']){this.mat[nat]=[0,1,2].map(i=>mk(T[nat+'_body'],T.body_n,{color:new THREE.Color().setScalar([1,.86,.74][i]).multiply(new THREE.Color([0xffffff,0xfff4e4,0xf0f4ea][i]))}))}
+    this.heads={us:['a','b','c','d'].map(k=>mk(T['us_head_'+k],T[k==='a'?'head_n_a':'head_n_b'],{roughness:.62})),de:['b','c'].map(k=>mk(T['de_head_'+k],T.head_n_b,{roughness:.62}))};
+    this.gear=new S({vertexColors:true,roughness:.92,normalMap:T.cloth_n,normalScale:new THREE.Vector2(.9,.9),map:T.cloth_d});this.helm=new S({vertexColors:true,roughness:.62,metalness:.12,normalMap:T.hull_n,map:T.helm_d});
+    // 기본 자세의 손 방향
+    this.root.updateMatrixWorld(true);const b=n=>this.root.getObjectByName(n);this.hand={};for(const s of ['L','R']){const h=b(s+'_Hand'),f=b(s+'_Forearm');const F=wp(h,V()).sub(wp(f,V())).normalize();const th=V(0,0,1);const pn=F.clone().cross(th).normalize();if(pn.y>0)pn.negate();pn.y=pn.y;this.hand[s]={B:basis(F,pn).invert().multiply(wq(h,new THREE.Quaternion()))}}
+    const P=GRIP;this.G={};for(const k in P)this.G[k]={L:this.grip('L',P[k]),R:this.grip('R',P[k])};
+  }
+  handQ(s,F,P){return basis(F,P).multiply(this.hand[s].B)}
+  // 손가락: 쥔 모양마다 마디의 회전을 한 번만 구해 둔다. spec은 엄지부터 새끼까지 [첫 마디, 둘째, 셋째, 벌림]
+  grip(s,spec){const b=n=>this.root.getObjectByName(n),out=[],k=i=>wp(b(s+'_Finger'+i),V());if(!b(s+'_Finger0'))return out;const ac=k(1).sub(k(4)).normalize(),n=ac.clone().cross(k(2).sub(wp(b(s+'_Hand'),V())).normalize()).normalize();if(n.y>0)n.negate();
+    for(let i=0;i<5;i++){const B=['','1','2'].map(j=>b(s+'_Finger'+i+j)),d=wp(B[1],V()).sub(wp(B[0],V())).normalize(),t=i?n:n.clone().multiplyScalar(.55).addScaledVector(ac,-.85).normalize(),ax=d.clone().cross(t).normalize();
+      B.forEach((o,j)=>{const r=new THREE.Quaternion().setFromAxisAngle(ax,spec[i][j]);if(!j&&spec[i][3])r.multiply(new THREE.Quaternion().setFromAxisAngle(n,spec[i][3]));out.push([o.name,wq(o.parent,new THREE.Quaternion()).invert().multiply(r).multiply(wq(o,new THREE.Quaternion()))])})}return out}
+}
+const AW={hip:{p:[-.10,-.20,.30],f:[.42,.16,.9]},port:{p:[-.03,-.17,.30],f:[.78,.50,.38]},aim:{p:[-.115,.155,.36],f:[0,0,1]}};
+export class Soldier{
+  constructor(kit,sc,o){Object.assign(this,{kit,sc,nat:'us',x:0,z:0,y:0,yaw:Math.PI,st:'run',hp:1,t:R()*9,aim:0,port:1,sp:0,lean:0,fire:0,dead:0},o);const g=this.g=SKC(kit.root);this.b={};g.traverse(k=>{if(k.isBone)this.b[k.name]=k});
+    const nat=this.nat,hd=kit.heads[nat],head=hd[Math.floor(R()*hd.length)],bod=kit.mat[nat][Math.floor(R()*3)],lite=this.lite;this.hi=[];this.lo=[];
+    g.traverse(k=>{const n=(k.parent&&!k.isSkinnedMesh?'':(k.name||''))||'';if(!k.isSkinnedMesh)return;let nm=k.name,p=k.parent;const own=/body|gear|mask|helmet|arms/.test(nm)?nm:p.name;const base=own.replace(/_\d+$/,'');k.castShadow=k.receiveShadow=true;k.frustumCulled=false;
+      const mn=k.material.name;k.material=mn==='body'?bod:mn==='head'?head:mn==='helmet'?kit.helm:kit.gear;let on=false;
+      if(base==='body'){on=1;this.hi.push(k)}else if(base==='body_lo'){on=1;this.lo.push(k)}else if(base===nat+'_gear'){on=1;this.hi.push(k)}else if(base===nat+'_gear_lo'){on=1;this.lo.push(k)}else if(base===nat+'_helmet')on=1;else if(base==='us_mask'&&nat==='us'&&R()<.6)on=1;k.visible=!!on;k.userData.on=!!on});
+    const rem=[];g.traverse(k=>{if(k.isSkinnedMesh&&!k.userData.on)rem.push(k)});rem.forEach(k=>k.removeFromParent());
+    this.sz=rr(.97,1.04);g.scale.setScalar(this.sz);sc.add(g);this.mx=new THREE.AnimationMixer(g);this.ac={};for(const n in kit.clips){const a=this.ac[n]=this.mx.clipAction(kit.clips[n]);a.enabled=true;a.setEffectiveWeight(0);a.play();if(n==='crin'){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}else a.time=R()*kit.clips[n].duration}
+    this.w={run:0,run2:0,walk:0,idle:0,crouch:0,hurt:0};this.gun=kit.rifle.lo.clone();sc.add(this.gun);this.gq=new THREE.Quaternion();this.gp=V();this.first=1;this.stp=rr(.94,1.06);this.pit=0;this.fing('R','trig');this.fing('L','cup')}
+  fing(s,k,f=1){for(const [n,q] of this.kit.G[k][s]){const o=this.b[n];if(f>=1)o.quaternion.copy(q);else o.quaternion.slerp(q,f)}}
+  pose(k){this.want=k}
+  update(dt,cam,far){const b=this.b,k=this.want||'idle';this.t+=dt;const d=cam.position.distanceTo(this.g.position);const near=d<13;for(const m of this.hi)m.visible=near;for(const m of this.lo)m.visible=!near;
+    if(this.dead)return this.fall(dt);
+    if(d>85&&far&1){this.acc=(this.acc||0)+dt;if(this.acc<.05){this.g.position.set(this.x,this.y,this.z);return}dt=this.acc;this.acc=0}
+    for(const n in this.w){this.w[n]=lerp(this.w[n],n===k?1:0,this.first?1:1-Math.exp(-dt*(k==='crouch'?6:9)));const a=this.ac[n];a.setEffectiveWeight(this.w[n]);}
+    this.ac.run.setEffectiveTimeScale(this.stp*Math.max(.7,this.sp/5.84));this.ac.run2.setEffectiveTimeScale(this.stp*Math.max(.7,this.sp/2.9));this.ac.walk.setEffectiveTimeScale(Math.max(.6,this.sp/1.05));this.ac.hurt.setEffectiveTimeScale(Math.max(.7,this.sp/3.45));this.mx.update(dt);
+    this.g.position.set(this.x,this.y,this.z);this.g.rotation.set(0,this.yaw,0);const L=1-Math.exp(-dt*7);this.lean=lerp(this.lean,k==='run'?.30:k==='run2'?.22:k==='crouch'?-.05:.05,L);
+    q1.setFromAxisAngle(V(1,0,0),0);this.g.updateWorldMatrix(true,true);
+    // 허리를 숙이고 고개는 앞을 본다
+    const side=V(Math.cos(this.yaw),0,-Math.sin(this.yaw));for(const [n,f] of [['Spine',.5],['Spine1',.5],['Neck',-.4],['Head',-.35]]){q2.setFromAxisAngle(side,this.lean*f+(n==='Head'?-this.pit*.5:0));setWQ(b[n],q2.multiply(wq(b[n],new THREE.Quaternion())))}
+    if(this.clb){const c=this.cph;for(const [s,k] of [['L',0],['R',Math.PI]]){const t=b[s+'_Thigh'],f=b[s+'_Calf'];q2.setFromAxisAngle(side,-(1.0+.42*Math.sin(c+k)));setWQ(t,q2.multiply(wq(t,new THREE.Quaternion())));q2.setFromAxisAngle(side,1.75+.35*Math.sin(c+k));setWQ(f,q2.multiply(wq(f,new THREE.Quaternion())))}this.climbHold();this.first=0;return}
+    if(this.aim>.01){const y=this.aim*-.42;q2.setFromAxisAngle(V(0,1,0),y);setWQ(b.Spine1,q2.multiply(wq(b.Spine1,new THREE.Quaternion())));q2.setFromAxisAngle(V(0,1,0),-y);setWQ(b.Neck,q2.multiply(wq(b.Neck,new THREE.Quaternion())))}
+    this.hold(dt);this.first=0}
+  hold(dt){const b=this.b,kit=this.kit,s=this.sz;wp(b.Spine2,vb);const c=vb.clone();const fy=V(Math.sin(this.yaw),0,Math.cos(this.yaw)),ry=V(-fy.z,0,fy.x);// 병사의 오른쪽
+    const A=AW.port,B=AW.aim,H_=AW.hip,a=this.aim,p=this.port;const mix=i=>lerp(lerp(H_.p[i],A.p[i],p),B.p[i],a),mf=i=>lerp(lerp(H_.f[i],A.f[i],p),B.f[i],a);
+    // 오른손잡이: 총 개머리판은 오른쪽, 총구는 왼쪽 위
+    const sw=Math.sin(this.ac.run.time/.6*6.283)*this.w.run*.05;const P=c.addScaledVector(ry,-mix(0)*1+sw*.5).addScaledVector(V(0,1,0),mix(1)+Math.abs(sw)*.3).addScaledVector(fy,mix(2)*s-this.fire*.05);
+    const F=V().addScaledVector(ry,-mf(0)*(1-a)*1).addScaledVector(V(0,1,0),mf(1)*(1-a)+Math.tan(this.pit)*a+this.fire*.06).addScaledVector(fy,mf(2)).normalize();this.fire=Math.max(0,this.fire-dt*5);
+    const up=V(0,1,0).addScaledVector(ry,.25*(1-a));const X=F,Z=X.clone().cross(up).normalize(),Y=Z.clone().cross(X);const Q=new THREE.Quaternion().setFromRotationMatrix(m4.makeBasis(X,Y,Z));if(this.first){this.gq.copy(Q)}else this.gq.slerp(Q,1-Math.exp(-dt*14));
+    const g=this.gun;g.quaternion.copy(this.gq);const off=V(lerp(.17,.17,a),0,0).applyQuaternion(this.gq);g.position.copy(P).add(off);g.updateMatrixWorld();
+    const gx=V(1,0,0).applyQuaternion(this.gq),gy=V(0,1,0).applyQuaternion(this.gq),gz=V(0,0,1).applyQuaternion(this.gq);
+    const T=gripT(kit,g.position,gx,gy,gz),down=V(0,-1,0);ik(b.R_UpperArm,b.R_Forearm,b.R_Hand,T.R.p,down.clone().addScaledVector(ry,.75).addScaledVector(fy,-.4),T.R.q);ik(b.L_UpperArm,b.L_Forearm,b.L_Hand,T.L.p,down.clone().addScaledVector(ry,-.55),T.L.q)}
+  climbHold(){const b=this.b,kit=this.kit,c=this.cph;wp(b.Spine2,vb);const P=vb.clone(),fy=V(Math.sin(this.yaw),0,Math.cos(this.yaw)),ry=V(-fy.z,0,fy.x),U=V(0,1,0),sw=Math.sin(c)*.20;const R_=P.clone().addScaledVector(fy,.36).addScaledVector(U,.36+sw),L_=P.clone().addScaledVector(fy,.36).addScaledVector(U,.36-sw);
+    ik(b.R_UpperArm,b.R_Forearm,b.R_Hand,R_,V(0,-1,0).addScaledVector(ry,.8),kit.handQ('R',U.clone().multiplyScalar(.75).addScaledVector(fy,.5).addScaledVector(ry,-.3),ry.clone().negate().addScaledVector(fy,.3)));ik(b.L_UpperArm,b.L_Forearm,b.L_Hand,L_,V(0,-1,0).addScaledVector(ry,-.8),kit.handQ('L',U.clone().multiplyScalar(.75).addScaledVector(fy,.5).addScaledVector(ry,.3),ry.clone().addScaledVector(fy,.3)));
+    const X=U.clone().multiplyScalar(.85).addScaledVector(ry,.45).normalize(),Z=X.clone().cross(fy).normalize(),Y=Z.clone().cross(X);this.gun.quaternion.setFromRotationMatrix(m4.makeBasis(X,Y,Z));this.gun.position.copy(P).addScaledVector(fy,-.20).addScaledVector(U,-.02);this.gq.copy(this.gun.quaternion)}
+  show(v){if(this.vis===v)return;this.vis=v;this.g.visible=v;if(!this.nogun)this.gun.visible=v}
+  muzzle(){return V(.62,.057,0).applyQuaternion(this.gun.quaternion).add(this.gun.position)}
+  kill(dir,sp){if(this.dead)return;this.dead=1;this.hp=0;this.dt=0;this.from={};for(const n in this.b)this.from[n]=this.b[n].quaternion.clone();this.fp=this.b.Pelvis.position.clone();this.y0=this.y;this.v=V(Math.sin(this.yaw),0,Math.cos(this.yaw)).multiplyScalar(this.sp*.75);
+    this.back=this.sp<1.5||(dir&&R()<.3)?1:0;this.to={};const rest=this.kit.rest||(this.kit.rest=(()=>{const o={};this.kit.root.traverse(k=>{if(k.isBone)o[k.name]={q:k.quaternion.clone(),p:k.position.clone()}});return o})());
+    const E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));this.rest=rest;const j=.3;for(const n in this.b){let a=j;if(/Thigh/.test(n))a=.35;if(/UpperArm/.test(n))a=.75;if(/Calf|Forearm/.test(n))a=0;this.to[n]=rest[n].q.clone().multiply(E(rr(-a,a),rr(-a,a),rr(-a,a)))}
+    const bend=(n,amt)=>{const d=n.includes('Calf')?1:-1;this.to[n]=rest[n].q.clone().multiply(E(0,0,-amt*d*Math.sign(d)))};bend('L_Calf',rr(.1,1.1));bend('R_Calf',rr(0,.5));bend('L_Forearm',rr(.2,1.1));bend('R_Forearm',rr(.1,.9));this.roll=rr(-.35,.35);this.T=rr(.62,.85);this.gv=V(rr(-.8,.8),1.2,0).add(this.v.clone().multiplyScalar(.8));this.gw=V(rr(-2,2),rr(-2,2),rr(-2,2))}
+  fall(dt){this.dt+=dt;const t=this.dt;if(t>3)return;const u=clamp(t/this.T,0,1),f=Math.pow(u,2.3),bo=t>this.T?Math.sin(Math.min(1,(t-this.T)/.22)*Math.PI)*.045:0,k=ss(0,1,Math.min(1,t/(this.T*.95)));
+    for(const n in this.b){this.b[n].quaternion.slerpQuaternions(this.from[n],this.to[n],n==='Pelvis'?k:k*.96)}
+    this.v.multiplyScalar(Math.exp(-dt*(t<this.T?1.1:9)));this.x+=this.v.x*dt;this.z+=this.v.z*dt;const gy=H(this.x,this.z);
+    // 무릎이 꺾이며 앞이나 뒤로 넘어간다
+    const kb=Math.sin(Math.min(1,u*1.15)*Math.PI)*.75*(1-this.back*.4);const side=V(1,0,0);for(const s of ['L','R']){const th=this.b[s+'_Thigh'],c=this.b[s+'_Calf'];th.quaternion.multiply(q1.setFromAxisAngle(V(0,0,1),-kb*.8*(s==='L'?1:.7)));c.quaternion.multiply(q1.setFromAxisAngle(V(0,0,1),kb*1.4*(s==='L'?1:.7)))}
+    const hp=this.b.Pelvis.position;hp.copy(this.fp).lerp(this.rest.Pelvis.p,k);
+    const n=N(this.x,this.z),yq=q1.setFromAxisAngle(V(0,1,0),this.yaw).clone(),tq=q2.setFromUnitVectors(V(0,1,0),V(0,1,0).lerp(n,f*.6).normalize()).clone();const pq=new THREE.Quaternion().setFromEuler(new THREE.Euler((this.back?-1:1)*(Math.PI/2)*f,0,this.roll*f));this.g.quaternion.copy(tq).multiply(yq).multiply(pq);
+    const drop=lerp(0,.13,f);this.g.position.set(this.x,lerp(this.y0,gy,k)+drop+bo-kb*.24*(1-f),this.z);
+    // 총은 손을 떠나 떨어진다
+    const g=this.gun;this.gv.y-=9.8*dt;g.position.addScaledVector(this.gv,dt);const gh=H(g.position.x,g.position.z)+.03;if(g.position.y<gh){g.position.y=gh;this.gv.set(this.gv.x*.6,0,this.gv.z*.6);const X=V(1,0,0).applyQuaternion(g.quaternion);X.y=0;const nn=N(g.position.x,g.position.z);X.addScaledVector(nn,-X.dot(nn)).normalize();const Zz=nn.clone().multiplyScalar(-1),Yy=Zz.clone().cross(X);g.quaternion.slerp(q3.setFromRotationMatrix(m4.makeBasis(X,Yy,Zz)),.3)}else g.quaternion.premultiply(q3.setFromEuler(new THREE.Euler(this.gw.x*dt,this.gw.y*dt,this.gw.z*dt)))}
+  revive(o){this.dead=0;this.clb=0;this.hp=1;this.first=1;this.boat=null;this.off=0;this.goal=null;this.st='run';this.aim=0;this.port=1;this.sp=5;Object.assign(this,o);this.y=H(this.x,this.z);for(const n in this.b)if(this.rest)this.b[n].position.copy(this.rest[n].p);this.g.rotation.set(0,this.yaw,0)}
+  pos(h=1.1){return V(this.x,this.y+h,this.z)}
+}

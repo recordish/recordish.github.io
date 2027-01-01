@@ -68,3 +68,8 @@
 - 팔(2026-12-31 사용자 "팔꿈치도 따로 움직이게", 0.9.22): 위팔·아래팔이 저마다 뼈(11~14번)이고, 총과 손은 뼈 3번이다. `arms`가 총을 쥔 손 자리에서 팔꿈치를 거꾸로 계산하므로, 총을 움직이면 팔은 저절로 따라온다. 뼈를 더할 때는 체형 셰이더의 `wT`·`wA`·`wL` 번호 구분도 고친다
 - 내 화면의 손과 소매(2026-12-31 사용자 "내 화면 손과 소매도 개선", 0.9.23): 손은 `HSPEC`의 관절 자리(손목·손가락 마디, 총 좌표)에 살을 입힌 거리 함수를 `handGeo`가 겉면으로 뽑아 만든다(나라와 상관없이 한 번, 외부 파일 없음). 자세를 바꾸려면 `HSPEC` 숫자만 고친다. 소매는 `sleeve`. 총·노리쇠(`BOLT`)·왼팔·오른팔(`ARMS`)이 따로이고, `handMove`가 볼트 당기기(`P.bt`)와 장전 손동작을 맡는다. 총 전체를 숨길 때는 묶음 `gunM`을 숨긴다
 - 탄 묶음과 기관총 손(2026-12-31 사용자 요청, 0.9.24): 장전하면 오른손이 든 탄 묶음(`CLIP`, 미국은 8발 클립, 나머지는 5발 스트리퍼 클립)이 약실로 내려간다. 기관총을 잡으면 두 손과 소매(`mgArms`, 자세는 `HSPEC`의 `ML`·`MR`)와 탄띠(`BELT`)가 보인다. `MGV`는 묶음이다
+- 미국 편 새 그래픽(2027-01-01 사용자 결정 "전체다만들고 배포까지", 0.9.25): 첫 화면에서 미국을 누르면 `us/` 화면으로 간다(`public/normandy/us/`, 주소 normandy.recordish.com/us/). 원본은 `tools/normandy/us/`(`src/`, `a/` 재료, `page.html`)이고 `NM=<node_modules> bash tools/normandy/us/build.sh` 로 만든다(three 0.188, esbuild). 글은 game.js 의 `TX` 를 빌드 때 뽑아 쓰므로 미국 편 글은 game.js 에서 고친다. 임무 순서(0, 21~25)와 인원 18명, 조작 키는 예전과 같다
+  - 예전 미국 편은 game.js 에 그대로 있고 주소에 `?us=old` 를 붙이면 그것을 한다. WebGL2 가 없거나 재료를 못 받으면 `us/` 가 그 주소로 돌려보낸다. 자동 시험 `play.js` 의 US 는 예전 미국 편을 본다. 새 미국 편 자동 플레이는 `tools/normandy/us/bot.js`(`mkBot()`)
+  - 재료는 상업용으로 쓸 수 있는 것만 쓴다: 병사는 Microsoft Rocketbox(MIT), 바위·총·풀·바닥·하늘은 Poly Haven(CC0). 목록은 `us/a/LICENSES.txt`. Sketchfab 은 쓰지 않는다(사용자 결정). 동료 게임의 Ready Player Me 병사(비영리 전용)는 쓰지 않는다
+  - 손가락 뼈가 있는 병사 모형이라 총 쥔 손 모양을 `soldier.js` 의 `GRIP`(손가락 굽힘)과 `GT`(손 자리)로 맞춘다
+  - Worker `normandy-site` 는 `/us/`, `/us/us.js`, `/us/a/<파일>` 을 규칙으로 받아 준다(`tools/normandy/site/worker.js`)
