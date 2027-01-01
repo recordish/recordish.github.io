@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {V,R,rr,clamp,lerp,ss,noise,H,N,initH,TEX,std,gray,terrain,water,wh,lcvp,obstacles,ships,merge,bx} from './world.js';
 import * as LD from './land.js';import {BX} from './land.js';import * as CO from './coast.js';
-import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,GT} from './soldier.js';import {A} from './audio.js';
+import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,curlFit,GT} from './soldier.js';import {A} from './audio.js';
 import {Nav} from './nav.js';import {UI} from './ui.js';
 const $=i=>document.getElementById(i),Qs=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches||Qs.has('touch');
 const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');
@@ -299,16 +299,18 @@ function push(nx,nz,P){for(const c of cov){const ex=nx-c.x,ez=nz-c.z,e=Math.hypo
 function lift(x,z,py){const g=H(x,z);for(const h of CO.HS){if(h.brk||!h.st||x<h.x0+.3||x>h.x1-.3||z<h.z0+.3||z>h.z1-.3)continue;let best=g;const ok=v=>{if(v<=py+.55&&v>best)best=v};
     for(let f=1;f<h.F;f++){const s=h.st[f-1];if(!(x>s.x0&&x<s.x1&&z>s.a-.1&&z<s.b))ok(h.y+f*h.fh)}for(const s of h.st)if(x>s.x0&&x<s.x1&&z>=s.a&&z<=s.b)ok(lerp(s.y0,s.y1,(z-s.a)/(s.b-s.a)));return best}return g}
 // 기관총 잡기: 사수가 쓰러진 기관총 앞에서 [E]. 움직이면 놓는다
-function mount(g){const P=G.pl;G.mt=g;G.mc=0;P.crouch=0;P.ads=0;G.key.ads=0;P.yaw=g.ry+Math.PI;P.pitch=0;vm.gun.visible=false;vm.gn.visible=false;say('mgon',2.4)}
-// 기관총을 쥔 두 손: 오른손은 손잡이, 왼손은 개머리판 위(기관총 모형 좌표: 앞이 +z). [손목 자리, 손가락 방향, 손바닥이 보는 쪽]은 카메라 기준(오른쪽, 위, 앞)
-const MH={R:[[-.06,-.16,-.30],[-.6,.45,.6],[-.8,0,-.55]],L:[[.045,.06,-.5],[.5,-.1,.85],[.3,-.95,.1]],body:[0,-1.56,-.2]};// 모형의 +x 는 보는 사람 왼쪽이다
+function mount(g){const P=G.pl;G.mt=g;G.mc=0;G.mq=null;P.crouch=0;P.ads=0;G.key.ads=0;P.yaw=g.ry+Math.PI;P.pitch=0;vm.gun.visible=false;vm.gn.visible=false;say('mgon',2.4)}
+// 기관총을 쥔 두 손: 오른손은 손잡이, 왼손은 개머리판 위(기관총 모형 좌표: 앞이 +z). [손목 자리, 손가락 방향, 손바닥이 보는 쪽]. 방향은 기관총 기준(보는 사람 오른쪽, 위, 총구 쪽). 손목 자리는 손 뼈대가 총을 뚫지 않는 곳을 pen() 으로 훑어 골랐다
+const MH={R:[[-.08,-.21,-.32],[-.6,.45,.6],[-.8,0,-.55]],L:[[.04,.125,-.5],[.5,-.1,.85],[.3,-.95,.1]],body:[0,-1.56,-.2]};// 모형의 +x 는 보는 사람 왼쪽이다
 function unmount(){const g=G.mt;if(!g)return;G.mt=null;vm.g.visible=true;const P=G.pl;P.x=g.slot.x;P.z=g.slot.z;P.y=g.slot.y}
 function mounted(dt){const P=G.pl,k=G.key,g=G.mt;if(k.w||k.s||k.a||k.d||Math.hypot(k.jx||0,k.jy||0)>.5||P.dead||G.ending){unmount();return}
-  const y0=g.ry+Math.PI;P.yaw=y0+clamp(wrap(P.yaw-y0),-1,1);P.pitch=clamp(P.pitch,-.4,.35);const m=g.mdl;m.rotation.y=P.yaw-Math.PI;m.rotation.x=-P.pitch;const mp=m.getWorldPosition(V()),f=V(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
+  const y0=g.ry+Math.PI;P.yaw=y0+clamp(wrap(P.yaw-y0),-1,1);P.pitch=clamp(P.pitch,-.4,.35);const m=g.mdl;m.rotation.order='YXZ';m.rotation.y=P.yaw-Math.PI;m.rotation.x=-P.pitch;const mp=m.getWorldPosition(V()),f=V(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
   P.x=mp.x-f.x*1.12;P.z=mp.z-f.z*1.12;P.y=g.slot.y;P.eye=mp.y+.27-f.y*1.12-P.y;P.sp=0;P.spr=0;P.still=0;camera(dt,0,null);G.mc-=dt;
-  {const q=cam.quaternion,M=window.__MH||MH,ax=[V(1,0,0).applyQuaternion(q),V(0,1,0).applyQuaternion(q),V(0,0,-1).applyQuaternion(q)],dir=a=>V().addScaledVector(ax[0],a[0]).addScaledVector(ax[1],a[1]).addScaledVector(ax[2],a[2]),kk=Math.max(0,G.mc)/.085*.012;
-    vm.g.visible=true;vm.g.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI));vm.g.position.copy(V(...M.body).applyQuaternion(q).add(cam.position));vm.g.updateMatrixWorld(true);m.updateMatrixWorld(true);vm.o.fing('R','trig',1);vm.o.fing('L','cup',1);
-    for(const [s,pl] of [['R',.7],['L',-.55]]){const h=M[s],T=m.localToWorld(V(h[0][0],h[0][1],h[0][2]-kk));ik(vm.b[s+'_UpperArm'],vm.b[s+'_Forearm'],vm.b[s+'_Hand'],T,ax[1].clone().negate().addScaledVector(ax[0],pl),kit.handQ(s,dir(h[1]).normalize(),dir(h[2]).normalize()))}}
+  {const q=cam.quaternion,M=window.__MH||MH,mq=m.getWorldQuaternion(new THREE.Quaternion()),ax=[V(-1,0,0).applyQuaternion(mq),V(0,1,0).applyQuaternion(mq),V(0,0,1).applyQuaternion(mq)],dir=a=>V().addScaledVector(ax[0],a[0]).addScaledVector(ax[1],a[1]).addScaledVector(ax[2],a[2]),kk=Math.max(0,G.mc)/.085*.012;
+    vm.g.visible=true;vm.g.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI));vm.g.position.copy(V(...M.body).applyQuaternion(q).add(cam.position));vm.g.updateMatrixWorld(true);m.updateMatrixWorld(true);
+    for(const [s,pl] of [['R',.7],['L',-.55]]){const h=M[s],T=m.localToWorld(V(h[0][0],h[0][1],h[0][2]-kk));ik(vm.b[s+'_UpperArm'],vm.b[s+'_Forearm'],vm.b[s+'_Hand'],T,ax[1].clone().negate().addScaledVector(ax[0],pl),kit.handQ(s,dir(h[1]).normalize(),dir(h[2]).normalize()));
+      // 손가락: 잡은 뒤 한 번, 기관총 겉면에 닿기 직전까지 굽혀 둔다
+      if(!G.mq)G.mq={};if(!G.mq[s])G.mq[s]=curlFit(kit,vm.o,[m],s);for(const [n,qq] of G.mq[s])vm.b[n].quaternion.copy(qq)}}
   if(k.fire&&G.mc<=0){G.mc=.085;const o=cam.position.clone(),d=V(0,0,-1).applyQuaternion(cam.quaternion);d.x+=rr(-.012,.012);d.y+=rr(-.012,.012);d.normalize();const mz=mp.clone().addScaledVector(f,.95);fx.muzzle(mz,d,1.4);G.mf=.05;G.shake=Math.max(G.shake,.13);A.mg(0,0);noise2(P.x,P.z,60);
     let bt=1e9,bm=null;for(const q of foe){if(q.dead||q.gone||!q.vis)continue;for(let h=.2;h<=1.8;h+=.2){const c=V(q.x,q.y+h,q.z).sub(o),t=c.dot(d);if(t<0)continue;const e=c.lengthSq()-t*t,r=.3+t*.003;if(e<r*r&&t<bt){bt=t;bm=q}}}
     const w=blk(o,o.clone().addScaledVector(d,320),1),lt=w?w.t*320:400;fx.tracer(mz,o.clone().addScaledVector(d,Math.min(bm?bt:400,lt,220)));

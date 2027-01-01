@@ -84,7 +84,7 @@ export function village(sc,Q,cov){
     G.stone.push(cb(0x9a9486,w+.14,.5,.12,x,y+.2,z0-.05),cb(0x9a9486,.12,.5,d+.14,x0-.05,y+.2,z),cb(0x9a9486,.12,.5,d+.14,x1+.05,y+.2,z));for(const s of [-1,1])G.stone.push(cb(0x9a9486,w/2-.62+.07,.5,.12,x+s*(w/4+.31+.035),y+.2,z1+.05));
     // 창틀·덧문·문틀
     for(const [L_,zz,s] of [[fw,z1,1],[bw,z0,-1]])for(const q of L_){const dr=q[1]===0;if(dr){G.wood.push(cb(0x3f3226,.1,2.3,T+.06,q[0]-.67,y+1.15,zz-s*T/2),cb(0x3f3226,.1,2.3,T+.06,q[0]+.67,y+1.15,zz-s*T/2),cb(0x3f3226,1.44,.1,T+.06,q[0],y+2.25,zz-s*T/2),cb(sc_,.06,2.1,1.1,q[0]+.66,y+1.1,zz+s*.55,0,s*.12,0));continue}
-      G.stone.push(cb(0xb9b2a2,1.2,.08,.2,q[0],y+q[1]-.04,zz+s*.06));G.wood.push(cb(0xd8d0bb,.06,1.3,.06,q[0],y+(q[1]+q[2])/2,zz-s*.1),cb(0xd8d0bb,1,.06,.06,q[0],y+(q[1]+q[2])/2,zz-s*.1));
+      G.stone.push(cb(0xb9b2a2,1.2,.08,.2,q[0],y+q[1]-.04,zz+s*.06));if(!(s>0&&q[1]>2))G.wood.push(cb(0xd8d0bb,.06,1.3,.06,q[0],y+(q[1]+q[2])/2,zz-s*.1),cb(0xd8d0bb,1,.06,.06,q[0],y+(q[1]+q[2])/2,zz-s*.1));/* 바다 쪽 위층 창은 기관총 시야를 가리지 않게 창살이 없다 */
       for(const e of [-1,1])G.wood.push(cb(sc_,.46,1.32,.05,q[0]+e*.75,y+(q[1]+q[2])/2,zz+s*.04,0,-e*s*rr(0,.25),0))}
     // 살림: 탁자와 상자
     if(Q.hi){G.wood.push(cb(0x6b563f,1.5,.07,.8,x+w*.2,y+.85,z-d*.2));for(const e of [-1,1])for(const f of [-1,1])G.wood.push(cb(0x5a4431,.07,.75,.07,x+w*.2+e*.65,y+.47,z-d*.2+f*.32));G.wood.push(cb(0x5a4a38,.8,.6,.6,x-w*.3,y+.4,z+d*.25,0,.3,0))}
