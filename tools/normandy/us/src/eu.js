@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
+import {SimplifyModifier} from 'three/examples/jsm/modifiers/SimplifyModifier.js';
 import {V,R,rr,clamp,lerp,ss,noise,H,N,initH,TEX,std,gray,terrain,water,wh,lcvp,obstacles,ships,merge,bx} from './world.js';
 import * as LD from './land.js';import {BX} from './land.js';import * as CO from './coast.js';
 import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,curlFit,GT} from './soldier.js';import {A} from './audio.js';
@@ -23,6 +24,8 @@ const SEN=[[[17,-163],[4,-163]],[[-6.5,-155],[-6.5,-166]],[[-27,-157.6],[-27,-16
 const PH=[-31,-155.2],SAT=[-59.7,-135];
 const MGK=(Qs.get('mgk')||'.05,.02').split(',').map(Number);const SUP=+(Qs.get('sup')||.3),DR=+(Qs.get('dr')||.6),BRK=(Qs.get('brk')||'.005,.04,.15').split(',').map(Number);// 독일 편 기관총이 한 발에 상륙군을 쓰러뜨릴 확률(달릴 때, 멈췄을 때)
 
+// 경계 바위는 화면 가장자리에 248개나 있어 한 개를 단순하게 만든다(2,600 → 800 삼각형쯤. 사용자 승인 2027-01-01). k 는 덜어낼 꼭짓점의 비율, ?rk=0 이면 원래대로
+async function lite(g,k){if(!k)return g;try{const o=await new SimplifyModifier().modify(g,Math.floor(g.attributes.position.count*k));o.computeVertexNormals();return o}catch(e){return g}}
 // ── 불러오기 ──
 const MAN=window.__M;
 async function load(){
@@ -31,6 +34,7 @@ async function load(){
   await Promise.all(Object.keys(buf).filter(k=>/webp$/.test(k)).map(async k=>{const i=new Image();i.src=URL.createObjectURL(new Blob([buf[k]],{type:'image/webp'}));await i.decode();const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const n=k.replace('.webp','');if(/_d$|_body$|head_[a-d]$|diff|tuft|sky/.test(n)&&!/head_n/.test(n))t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;TEX[n]=t}));
   for(const k in TEX)if(/^(us|de|gb)_|^body_n|^head_n|^rifle|^nama|^woodte|^stk/.test(k)&&!/helm/.test(k))TEX[k].flipY=false;
   const L=new GLTFLoader(),gl=async k=>L.parseAsync(buf[k],'');const m=await Promise.all(['soldier','rifle','namaqualand_boulder_02','namaqualand_boulder_05','wooden_military_crate','grass_medium_01','stick_grenade'].map(n=>gl(n+'.glb')));
+  {let g;m[3].scene.updateMatrixWorld(true);m[3].scene.traverse(o=>{if(o.isMesh&&!g)g=o.geometry.clone().applyMatrix4(o.matrixWorld)});W.b5g=await lite(g,+(Qs.get('rk')??.68))}
   const env=new HDRLoader().parse(buf['env.hdr']);UI.bar(.93);await new Promise(r=>setTimeout(r,30));build(...m,env)}
 
 const FC=new THREE.Color(.33,.34,.342),FD=new THREE.Color(.105,.125,.165);
@@ -57,7 +61,7 @@ function build(so,ri,b2,b5,cr,gr,stk,env){
   // 나무와 생울타리, 풀
   const F=LD.foliage(U);LD.hedges(scene,[[-140,-197.5,80,-199,{k:0,h:3.6}],[-86.5,-112,-86.5,-196,{k:0,h:3}],[-150,-240,150,-250,{k:0,h:5}],[66,-128,140,-150,{k:0,h:3.4}]],F,mudm,0);
   {const T=[];for(let i=0;i<46;i++){const x=rr(-150,80),z=rr(-209,-158);if(Math.abs(x-34)<9&&z<-168)continue;if(BX.some(b=>x>b[0]-1&&x<b[1]+1&&z>b[2]-1&&z<b[3]+1))continue;T.push([x,z,rr(.95,1.5)])}const c2=[];LD.trees(scene,T,F,bark,c2,Q.hi);for(const c of c2)if(c.x>-81&&c.x<59&&c.z>-193)cov.push(c)}
-  CO.edges(scene,(()=>{let g;b5.scene.updateMatrixWorld(true);b5.scene.traverse(o=>{if(o.isMesh&&!g)g=o.geometry.clone().applyMatrix4(o.matrixWorld)});return g})(),gray(new THREE.MeshStandardMaterial({map:TEX.nama05_d,normalMap:TEX.nama05_n,roughness:.9,color:0xa8a79c}),'.25','1.16,1.06,.88'),Q);
+  CO.edges(scene,W.b5g,gray(new THREE.MeshStandardMaterial({map:TEX.nama05_d,normalMap:TEX.nama05_n,roughness:.9,color:0xa8a79c}),'.25','1.16,1.06,.88'),Q);
   {const m=gray(new THREE.MeshStandardMaterial({map:TEX.woodte_d,normalMap:TEX.woodte_n,roughness:.9,color:0xa8a79c}),'1.','1.16,1.06,.88');cr.scene.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=o.receiveShadow=true}});for(const [x,z,a] of [[4.4,-82.4,.4],[5.3,-81.6,1.3],[-10,-82.2,2],[-30,-33,.8],[9,-12,2.2],[-3.4,-103,.3],[2.6,-103.6,1.2],[-22,-106,.2],[21,-129.5,1.1],[-9,-141.8,.5],[-56,-129.4,.9],[-56.6,-140.4,.6],[-30,-158,.1],[12,-143.6,1.4]]){const c=cr.scene.clone();c.position.set(x,H(x,z)-.03,z);c.rotation.set(rr(-.07,.07),a,rr(-.07,.07));c.scale.setScalar(1.05);scene.add(c);if(z<-90)cov.push({x,z,r:.42,h:.45,k:'box'})}}
   {const gs=[];gr.scene.updateMatrixWorld(true);gr.scene.traverse(o=>{if(o.isMesh)gs.push(o.geometry.clone())});TEX.tuft.flipY=false;const m=new THREE.MeshStandardMaterial({map:TEX.tuft,alphaTest:.35,side:THREE.DoubleSide,roughness:.95,color:0x9a9a62});m.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float k_=position.y*position.y*6.;vec4 o_=instanceMatrix*vec4(0.,0.,0.,1.);transformed.x+=k_*(.10*sin(uT*2.1+o_.x*.5+o_.z*.3)+.05*sin(uT*5.3+o_.x));transformed.z+=k_*.05*sin(uT*3.+o_.z);')};
     const bad=(x,z)=>{for(const c of CO.CR)if(dist(x,z,c.x,c.z)<c.r*1.15)return 1;if(CO.trd(x,z)<1.7)return 1;for(const b of BX)if(x>b[0]-.4&&x<b[1]+.4&&z>b[2]-.4&&z<b[3]+.4)return 1;if(z<-104.5&&z>-113)return 1;if(Math.abs(x)<5.5&&z<-112&&z>-141)return 1;if(z<-129.5&&z>-140.5)return 1;return 0};
