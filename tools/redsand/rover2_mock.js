@@ -67,4 +67,40 @@ return[
  box(2.7,.14,.5,GY,-.65,3.44,0,g);box(.22,.3,2.1,DK,2.4,1.12,0,g);
  // 뒤 문, 접시 안테나, 꼭대기 등
  cx(g,.52,.1,MS,-2.68,2.3,0,28);{const t=mesh(g,new THREE.TorusGeometry(.26,.03,8,24),OR,-2.76,2.3,0);t.rotation.y=PI/2}for(const y of[1.05,1.3])box(.25,.04,.8,GY,-2.75,y,0,g);
- dish(g,-1.55,3.5,0,.45,0,.5,DI,MS);rod(g,V(.4,3.5,0),V(.4,4.1,0),.03,MS);mesh(g,new THREE.SphereGeometry(.07,10,8),glow(0xff5a3a),.4,4.13,0);return g}]];})();
+ dish(g,-1.55,3.5,0,.45,0,.5,DI,MS);rod(g,V(.4,3.5,0),V(.4,4.1,0),.03,MS);mesh(g,new THREE.SphereGeometry(.07,10,8),glow(0xff5a3a),.4,4.13,0);return g}],// 4: 지금 모양(상자꼴 몸체, 앞 운전실, 비스듬한 지붕)은 그대로 두고 디테일만 더한다(사용자 2027-01-01 "지금디자인을 디테일을살려서")
+['지금 모양 + 디테일',()=>{const g=new THREE.Group(),{W,OR,GL,DK,MS,GY,FE,DI}=mats(),SO=solar(),BK=M(0x15161a,.8,.1,.1),RD=glow(0xff3b2a),AM=glow(0xffa53a);base(g,DK,MS,FE);
+ const decal=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return L(0xffffff,{map:t,transparent:true,roughness:.6})},
+  patch=decal(128,128,q=>{q.fillStyle='#f2efe8';q.beginPath();q.arc(64,64,62,0,7);q.fill();q.fillStyle='#1f3f8f';q.beginPath();q.arc(64,64,54,0,7);q.fill();q.save();q.beginPath();q.arc(64,64,54,0,7);q.clip();q.fillStyle='#d2561f';q.beginPath();q.arc(64,150,70,0,7);q.fill();q.restore();q.fillStyle='#f2efe8';q.font='800 34px system-ui,sans-serif';q.textAlign='center';q.fillText('RS',64,62);for(const[x,y]of[[30,40],[98,34],[86,70]]){q.beginPath();q.arc(x,y,3,0,7);q.fill()}}),
+  name=decal(512,96,q=>{q.fillStyle='#2a2c31';q.font='800 64px system-ui,sans-serif';q.textAlign='center';q.fillText('RED SAND 01',256,70)}),
+  haz=decal(256,32,q=>{q.fillStyle='#e8b020';q.fillRect(0,0,256,32);q.fillStyle='#1a1a1c';for(let i=-1;i<9;i++){q.beginPath();q.moveTo(i*32,32);q.lineTo(i*32+16,32);q.lineTo(i*32+48,0);q.lineTo(i*32+32,0);q.fill()}});
+ // 몸체: 지금 옆모습 그대로, 모서리만 살짝 깎는다. 아래는 회색 치마
+ ext(g,[[-2.55,1.35],[-2.55,3.05],[1,3.05],[2.1,2.68],[2.5,2.62],[2.5,1.35]],.07,2.3,.07,W);ext(g,[[-2.57,1.3],[-2.57,1.52],[2.52,1.52],[2.52,1.3]],.03,2.34,.03,GY);
+ // 앞유리: 고무 테, 유리, 살 둘, 차양, 지붕 등 둘
+ box(.03,.68,2.08,BK,2.505,2.22,0,g);box(.03,.56,1.96,GL,2.515,2.22,0,g);for(const z of[-.33,.33])box(.04,.56,.05,W,2.52,2.22,z,g);box(.34,.05,2.12,GY,2.6,2.6,0,g).rotation.z=-.22;
+ for(const z of[-.75,.75]){cx(g,.1,.12,BK,2.35,2.78,z,16);lamp(g,2.42,2.78,z,.08)}
+ for(let i=0;i<3;i++)box(.02,.035,1.5,BK,2.505,1.78+i*.07,0,g);
+ // 앞 범퍼, 전조등 셋, 견인 고리
+ box(.2,.22,2.4,DK,2.6,1.18,0,g);box(.012,.12,2.3,haz,2.705,1.18,0,g).rotation.y=0;for(const z of[-.8,0,.8]){cx(g,.15,.06,BK,2.51,1.58,z,18);lamp(g,2.53,1.58,z,.11)}
+ for(const z of[-.55,.55]){const t=mesh(g,new THREE.TorusGeometry(.07,.022,8,16),OR,2.76,1.12,z);t.rotation.x=PI/2}
+ for(const k of[-1,1]){const zf=k*1.153,pl=(w,h,m,x,y,o)=>{const p=mesh(g,new THREE.PlaneGeometry(w,h),m,x,y,k*(1.15+(o||.008)));if(k<0)p.rotation.y=PI;p.castShadow=false;return p},sm=(x,y,w,h)=>box(w,h,.012,BK,x,y,zf,g);
+  // 옆 창 둘(고무 테), 문(이음매·둥근 창·손잡이·손잡이 봉·발판)
+  box(.84,.64,.02,BK,1.85,2.22,zf,g);box(.72,.52,.02,GL,1.85,2.22,k*1.162,g);box(.64,.52,.02,BK,.4,2.45,zf,g);box(.52,.4,.02,GL,.4,2.45,k*1.162,g);
+  sm(-1.75,2.25,.025,1.34);sm(-.85,2.25,.025,1.34);sm(-1.3,2.92,.925,.025);sm(-1.3,1.58,.925,.025);cz(g,.19,.03,GL,-1.3,2.52,k*1.156);mesh(g,new THREE.TorusGeometry(.2,.03,8,24),MS,-1.3,2.52,k*1.17);
+  box(.22,.05,.05,MS,-1.03,2.08,k*1.185,g);rod(g,V(-.7,1.85,k*1.2),V(-.7,2.75,k*1.2),.02,MS,8);for(const y of[1.9,2.7])rod(g,V(-.7,y,k*1.15),V(-.7,y,k*1.2),.015,MS,6);
+  box(.85,.05,.3,GY,-1.3,1.24,k*1.28,g);for(const x of[-1.65,-.95])rod(g,V(x,1.24,k*1.15),V(x,1.24,k*1.4),.02,MS,6);
+  // 판 이음매, 옆 태양판(문 앞뒤로 나눔), 주황 줄, 이름과 기장
+  sm(1,2.2,.02,1.6);sm(-2.2,2.28,.02,1.45);sm(-.1,2.1,.9,.015);
+  box(.5,.5,.02,BK,-2.18,1.8,zf,g);box(.44,.44,.03,SO,-2.18,1.8,k*1.158,g);box(1.66,.5,.02,BK,.05,1.8,zf,g);box(1.6,.44,.03,SO,.05,1.8,k*1.158,g);
+  box(3.5,.07,.012,OR,-.78,2.99,zf,g);box(1.4,.07,.012,OR,1.78,1.75,zf,g);pl(.44,.44,patch,-.42,2.6);pl(.9,.17,name,.42,2.82);
+  // 모서리 등(앞 주황, 뒤 빨강), 지붕 난간
+  box(.14,.07,.03,AM,2.32,1.66,k*1.16,g);box(.14,.07,.03,RD,-2.4,1.66,k*1.16,g);box(.03,.1,.16,RD,-2.565,1.66,k*.98,g);
+  rod(g,V(-2.4,3.22,k*1.06),V(.85,3.22,k*1.06),.025,MS,8);for(const x of[-2.4,-1.3,-.2,.85])rod(g,V(x,3.05,k*1.06),V(x,3.22,k*1.06),.02,MS,6)}
+ // 지붕: 태양판, 방열 날개, 장비함, 접시 안테나, 긴 안테나(끝에 빨간 등)
+ box(1.9,.04,1.7,GY,-1.05,3.08,0,g);box(1.8,.05,1.6,SO,-1.05,3.1,0,g);for(let i=0;i<5;i++)box(.03,.16,1.5,GY,-2.42+i*.07,3.13,0,g);
+ box(.8,.26,.7,GY,.35,3.18,-.4,g);for(let i=0;i<4;i++)box(.02,.16,.6,BK,.1+i*.16,3.19,-.4,g).scale.x=1;box(.82,.03,.72,OR,.35,3.32,-.4,g);
+ dish(g,.5,3.05,.55,.42,0,-.5,DI,MS);rod(g,V(-2.3,3.05,-.8),V(-2.3,4.25,-.8),.014,MS,6);mesh(g,new THREE.SphereGeometry(.045,10,8),RD,-2.3,4.27,-.8);
+ // 뒤: 문(둥근 창·돌림 손잡이), 지붕 사다리, 난간 달린 발판
+ box(.03,1.36,.96,BK,-2.555,2.2,-.15,g);box(.04,1.28,.88,W,-2.56,2.2,-.15,g);cx(g,.17,.05,GL,-2.585,2.58,-.15,20);{const t=mesh(g,new THREE.TorusGeometry(.14,.025,8,20),OR,-2.61,2.1,-.15);t.rotation.y=PI/2}
+ for(const z of[.62,.95])rod(g,V(-2.63,1.42,z),V(-2.63,3.2,z),.022,MS,8);for(let i=0;i<7;i++)rod(g,V(-2.63,1.6+i*.26,.62),V(-2.63,1.6+i*.26,.95),.016,MS,6);
+ box(.9,.05,1.5,GY,-3,1.38,0,g);for(let i=0;i<5;i++)box(.86,.055,.02,BK,-3,1.38,-.6+i*.3,g);box(.012,.1,1.5,haz,-3.455,1.38,0,g);
+ for(const z of[-.72,.72]){rod(g,V(-3.4,1.4,z),V(-3.4,2.1,z),.022,MS,8)}rod(g,V(-3.4,2.1,-.72),V(-3.4,2.1,.72),.022,MS,8);return g}]];})();
