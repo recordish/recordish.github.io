@@ -865,7 +865,7 @@ return game=>{const g=new THREE.Group(),Y0={value:0},
   RVG=new THREE.SphereGeometry(.017,6,4),AO=decal(8,64,q=>{const gr=q.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(20,8,4,0)');gr.addColorStop(1,'rgba(20,8,4,.6)');q.fillStyle=gr;q.fillRect(0,0,8,64)}),
   haz=decal(256,32,q=>{q.fillStyle='#e8b020';q.fillRect(0,0,256,32);q.fillStyle='#1a1a1c';for(let i=-1;i<9;i++){q.beginPath();q.moveTo(i*32,32);q.lineTo(i*32+16,32);q.lineTo(i*32+48,0);q.lineTo(i*32+32,0);q.fill()}});
  // 몸체: 지금 옆모습 그대로, 모서리만 살짝 깎는다. 아래는 회색 치마
- ext(g,[[-2.55,1.35],[-2.55,3.05],[1,3.05],[2.1,2.68],[2.5,2.62],[2.5,1.35]],.07,2.3,.07,W);ext(g,[[-2.57,1.3],[-2.57,1.52],[2.52,1.52],[2.52,1.3]],.03,2.34,.03,GY);
+ ext(g,[[-2.55,1.35],[-2.55,3.05],[1,3.05],[2.1,2.68],[2.5,2.62],[2.5,1.35]],.07,2.3,.07,W);ext(g,[[-2.57,1.3],[-2.57,1.52],[2.52,1.52],[2.52,1.3]],.03,2.34,.03,dusty(0x8d9094,.55,.5,.6,.1,null,0,1));
  // 앞유리: 고무 테, 유리, 살 둘, 차양, 지붕 등 둘
  box(.03,.68,2.08,BK,2.505,2.22,0,g);box(.03,.56,1.96,GL,2.515,2.22,0,g);for(const z of[-.33,.33])box(.04,.56,.05,W,2.52,2.22,z,g);box(.34,.05,2.12,GY,2.6,2.6,0,g).rotation.z=-.22;
  for(const z of[-.75,.75]){cx(g,.1,.12,BK,2.35,2.78,z,16);lamp(g,2.42,2.78,z,.08)}
@@ -1227,7 +1227,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.43';
+const VER='Red Sand BETA 0.44';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
