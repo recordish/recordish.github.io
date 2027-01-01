@@ -301,13 +301,15 @@ function lift(x,z,py){const g=H(x,z);for(const h of CO.HS){if(h.brk||!h.st||x<h.
 // 기관총 잡기: 사수가 쓰러진 기관총 앞에서 [E]. 움직이면 놓는다
 function mount(g){const P=G.pl;G.mt=g;G.mc=0;G.mq=null;P.crouch=0;P.ads=0;G.key.ads=0;P.yaw=g.ry+Math.PI;P.pitch=0;vm.gun.visible=false;vm.gn.visible=false;say('mgon',2.4)}
 // 기관총을 쥔 두 손: 오른손은 손잡이, 왼손은 개머리판 위(기관총 모형 좌표: 앞이 +z). [손목 자리, 손가락 방향, 손바닥이 보는 쪽]. 방향은 기관총 기준(보는 사람 오른쪽, 위, 총구 쪽). 손목 자리는 손 뼈대가 총을 뚫지 않는 곳을 pen() 으로 훑어 골랐다
-const MH={R:[[-.08,-.21,-.32],[-.6,.45,.6],[-.8,0,-.55]],L:[[.04,.125,-.5],[.5,-.1,.85],[.3,-.95,.1]],body:[0,-1.56,-.2]};// 모형의 +x 는 보는 사람 왼쪽이다
+const MH={R:[[-.08,-.12,-.32],[-.15,.2,1],[-1,0,-.1]],L:[[.04,.125,-.5],[.5,-.1,.85],[.3,-.95,.1]],body:[0,-1.7,-.2]};// 모형의 +x 는 보는 사람 왼쪽이다
 function unmount(){const g=G.mt;if(!g)return;G.mt=null;vm.g.visible=true;const P=G.pl;P.x=g.slot.x;P.z=g.slot.z;P.y=g.slot.y}
 function mounted(dt){const P=G.pl,k=G.key,g=G.mt;if(k.w||k.s||k.a||k.d||Math.hypot(k.jx||0,k.jy||0)>.5||P.dead||G.ending){unmount();return}
   const y0=g.ry+Math.PI;P.yaw=y0+clamp(wrap(P.yaw-y0),-1,1);P.pitch=clamp(P.pitch,-.4,.35);const m=g.mdl;m.rotation.order='YXZ';m.rotation.y=P.yaw-Math.PI;m.rotation.x=-P.pitch;const mp=m.getWorldPosition(V()),f=V(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
   P.x=mp.x-f.x*1.12;P.z=mp.z-f.z*1.12;P.y=g.slot.y;P.eye=mp.y+.27-f.y*1.12-P.y;P.sp=0;P.spr=0;P.still=0;camera(dt,0,null);G.mc-=dt;
   {const q=cam.quaternion,M=window.__MH||MH,mq=m.getWorldQuaternion(new THREE.Quaternion()),ax=[V(-1,0,0).applyQuaternion(mq),V(0,1,0).applyQuaternion(mq),V(0,0,1).applyQuaternion(mq)],dir=a=>V().addScaledVector(ax[0],a[0]).addScaledVector(ax[1],a[1]).addScaledVector(ax[2],a[2]),kk=Math.max(0,G.mc)/.085*.012;
     vm.g.visible=true;vm.g.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI));vm.g.position.copy(V(...M.body).applyQuaternion(q).add(cam.position));vm.g.updateMatrixWorld(true);m.updateMatrixWorld(true);
+    // 손이 기관총에 닿게: 어깨에서 손목 자리까지가 팔 길이보다 멀면 몸을 그만큼 당긴다(안 그러면 손이 총에서 떨어져 뜬다)
+    for(let i=0;i<2;i++){let sh=null,mo=0;const wpos=n=>V().setFromMatrixPosition(vm.b[n].matrixWorld);for(const s of ['R','L']){const h=M[s],a=wpos(s+'_UpperArm'),fo=wpos(s+'_Forearm'),L=a.distanceTo(fo)+fo.distanceTo(wpos(s+'_Hand')),d=m.localToWorld(V(h[0][0],h[0][1],h[0][2])).sub(a),ov=d.length()-L*.96;if(ov>mo){mo=ov;sh=d.normalize().multiplyScalar(ov)}}if(!sh)break;vm.g.position.add(sh);vm.g.updateMatrixWorld(true)}
     for(const [s,pl] of [['R',.7],['L',-.55]]){const h=M[s],T=m.localToWorld(V(h[0][0],h[0][1],h[0][2]-kk));ik(vm.b[s+'_UpperArm'],vm.b[s+'_Forearm'],vm.b[s+'_Hand'],T,ax[1].clone().negate().addScaledVector(ax[0],pl),kit.handQ(s,dir(h[1]).normalize(),dir(h[2]).normalize()));
       // 손가락: 잡은 뒤 한 번, 기관총 겉면에 닿기 직전까지 굽혀 둔다
       if(!G.mq)G.mq={};if(!G.mq[s])G.mq[s]=curlFit(kit,vm.o,[m],s);for(const [n,qq] of G.mq[s])vm.b[n].quaternion.copy(qq)}}
