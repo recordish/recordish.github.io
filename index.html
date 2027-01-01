@@ -858,7 +858,7 @@ return game=>{const g=new THREE.Group(),Y0={value:0},
  // 창: 낮에는 하늘이 비치는 유리, 밤에는 안쪽 불빛(따뜻한 실내등과 푸른 계기판)
  GL=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const q=c.getContext('2d'),gr=q.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ffcf8a');gr.addColorStop(.6,'#c9803a');gr.addColorStop(1,'#3a2414');q.fillStyle=gr;q.fillRect(0,0,128,64);q.fillStyle='#1a1410';q.fillRect(20,30,22,34);q.fillRect(84,30,22,34);q.beginPath();q.arc(31,26,9,0,7);q.arc(95,26,9,0,7);q.fill();q.fillStyle='#4fd8e8';q.fillRect(0,56,128,5);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
   return L(0x5a3d22,{roughness:.05,metalness:.45,env:2.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0})})();
- Object.assign(g.userData,{Y0,dusty,night(k){GL.emissiveIntensity=k*1.5}});base(g,DK,MS,FE);
+ Object.assign(g.userData,{Y0,dusty,night(k){GL.emissiveIntensity=k*1.5}});base(g,dusty(0x63666c,.68,.4,.3,.1,null,0,1),dusty(0x9a9da3,.45,.7,.7,.08,null,0,.7),FE);
  const decal=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return L(0xffffff,{map:t,transparent:true,roughness:.6})},
   patch=decal(128,128,q=>{q.fillStyle='#f2efe8';q.beginPath();q.arc(64,64,62,0,7);q.fill();q.fillStyle='#1f3f8f';q.beginPath();q.arc(64,64,54,0,7);q.fill();q.save();q.beginPath();q.arc(64,64,54,0,7);q.clip();q.fillStyle='#d2561f';q.beginPath();q.arc(64,150,70,0,7);q.fill();q.restore();q.fillStyle='#f2efe8';q.font='800 34px system-ui,sans-serif';q.textAlign='center';q.fillText('RS',64,62);for(const[x,y]of[[30,40],[98,34],[86,70]]){q.beginPath();q.arc(x,y,3,0,7);q.fill()}}),
   name=decal(512,96,q=>{q.fillStyle='#2a2c31';q.font='800 64px system-ui,sans-serif';q.textAlign='center';q.fillText('RED SAND 01',256,70)}),
@@ -1227,7 +1227,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.42';
+const VER='Red Sand BETA 0.43';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
