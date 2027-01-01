@@ -126,12 +126,6 @@ export function finishPendingLogout() {
   if (enabled && flag(localStorage, PENDING)) call('POST', '/logout').then(() => flag(localStorage, PENDING, null)).catch(() => {})
 }
 
-// 내가 써 본 서비스 [{ svc, first, last, visits }]
-export async function loadMyServices(user) {
-  if (!enabled) return []
-  return (await call('GET', '/account', { token: await user.getIdToken() })).uses
-}
-
 // 계정 삭제: 게임 저장 기록과 통합 계정을 지웁니다. 하나라도 실패하면 멈춰서 다시 시도할 수 있게 합니다
 export async function deleteEverywhere(user) {
   if (!enabled) return
