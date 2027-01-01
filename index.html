@@ -904,7 +904,7 @@ const RV=(()=>{const g=new THREE.Group(),W=L(0xd9dbde,{roughness:.45,metalness:.
  const r=new THREE.Group(),body=weld([g],r);for(const z of[-.6,0,.6])add(new THREE.CylinderGeometry(.1,.1,.06,10),glow(0xfff2cc),2.53,1.6,z,r).rotation.z=Math.PI/2;scene.add(r);
  // 바퀴 여섯: 굴러가는 것이 보이게 돌기와 살을 달고, 앞뒤 바퀴는 서로 반대로 꺾인다
  // 바퀴 디테일(사용자 2027-01-01): 어두운 통에 알루미늄 V자 돌기, 둥근 어깨, 테와 테 볼트, 움푹 들어간 원판과 살 다섯, 주황 축 덮개와 너트. 먼지는 차체와 같은 재질
- const wg=new THREE.Group(),wt=new THREE.Group(),wh=[],dz=bd.userData.dusty,WT=dz(0x6c6f75,.82,.25,.2,.1,null,0,1),WM=dz(0xc3c6cb,.45,.3,.45,.05,null,0,.5),WG=dz(0x8b8e94,.55,.6,.5,.12,null,0,.9),WO=dz(0x47494e,.5,.5,.5,.08,null,0,.6),
+ const wg=new THREE.Group(),wt=new THREE.Group(),wh=[],dz=bd.userData.dusty,WT=dz(0x6c6f75,.82,.25,.2,.1,null,0,1),WM=dz(0xc9ccd1,.36,.85,.9,.07,null,0,.5),WG=dz(0x8b8e94,.55,.6,.5,.12,null,0,.9),WO=dz(0x47494e,.5,.5,.5,.08,null,0,.6),
   wc=(q,h,m,n,z,x,y)=>{const o=add(new THREE.CylinderGeometry(q,q,h,n),m,x||0,y||0,z||0,wg);o.rotation.x=Math.PI/2;return o};
  wc(.55,.42,WT,28);wc(.4,.36,WG,24);wc(.15,.5,WM,14);wc(.085,.56,WO,12);
  for(const k of[-1,1]){add(new THREE.TorusGeometry(.525,.045,6,26),WT,0,0,k*.2,wg);add(new THREE.TorusGeometry(.41,.03,6,26),WM,0,0,k*.225,wg);
@@ -1227,7 +1227,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.40';
+const VER='Red Sand BETA 0.41';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
