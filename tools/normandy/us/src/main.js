@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {V,R,rr,clamp,lerp,ss,noise,H,N,initH,TEX,std,gray,terrain,water,wh,lcvp,obstacles,ships,craters,merge,bx,foot,face,trd} from './world.js';
 import * as LD from './land.js';import {BX} from './land.js';
-import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,GT} from './soldier.js';import {A} from './audio.js';
+import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,GT} from './soldier.js';import {A} from './audio.js';
 import {Nav} from './nav.js';import {UI} from './ui.js';
 const $=i=>document.getElementById(i),Qs=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches||Qs.has('touch');
 const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');
@@ -265,7 +265,7 @@ function view(dt){const P=G.pl,g=vm;g.kv-=(g.k*210+g.kv*19)*dt;g.k+=g.kv*dt*7.5;
   g.gun.updateMatrixWorld(true);const Gq=g.gun.quaternion,gx=V(1,0,0).applyQuaternion(Gq),gy=V(0,1,0).applyQuaternion(Gq),gz=V(0,0,1).applyQuaternion(Gq),at=(x,y,z)=>g.gun.position.clone().addScaledVector(gx,x).addScaledVector(gy,y).addScaledVector(gz,z);
   g.g.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI-.6));const o=V(.03+.02*a,-1.64+.03*(1-a),-.16).applyQuaternion(cam.quaternion).add(cam.position);g.g.position.copy(o);g.g.updateMatrixWorld(true);
   const dn=V(0,-1,0).applyQuaternion(cam.quaternion),rt=V(1,0,0).applyQuaternion(cam.quaternion),fw=V(0,0,-1).applyQuaternion(cam.quaternion),C=(x,y,z)=>V(x,y,z).applyQuaternion(cam.quaternion).add(cam.position);g.gn.visible=false;
-  {const f=1-Math.exp(-dt*14);g.o.fing('R',P.climb?'fist':th>0&&!g.rel?'nade':P.rl>0||P.bolt<1?'bolt':'trig',f);g.o.fing('L',P.climb?'fist':'cup',f)}
+  {const f=1-Math.exp(-dt*14);g.o.fing('R',P.climb?'fist':th>0&&!g.rel?'nade':P.rl>0||P.bolt<1&&g.r<.45?'bolt':g.r>.45?'pull':'trig',f);g.o.fing('L',P.climb?'fist':'cup',f)}
   if(P.climb){// 번갈아 밧줄을 잡는 손
     const U_=V(0,1,0),rx=P.climb.x,c=P.cp,ha=s=>{const w=c+(s>0?0:Math.PI),f=((w/(2*Math.PI))%1+1)%1,u=f<.35?ss(0,.35,f):1-(f-.35)/.65,y=cam.position.y-.30+u*.42,pull=f<.35?Math.sin(f/.35*Math.PI)*.07:0;return V(rx+s*.018,y,faceZ(rx,y)+.34+pull+.03)};const Rh=ha(1),Lh=ha(-1),cl=p=>{const d=p.clone().sub(cam.position);const L=d.length();if(L>.62)p.copy(cam.position).addScaledVector(d,.62/L);return p};
     const ww=V(1,0,0);ik(g.b.R_UpperArm,g.b.R_Forearm,g.b.R_Hand,cl(Rh),dn.clone().addScaledVector(rt,.9),kit.handQ('R',U_.clone().multiplyScalar(.75).add(V(-.35,0,-.5)),V(-1,0,-.25)));ik(g.b.L_UpperArm,g.b.L_Forearm,g.b.L_Hand,cl(Lh),dn.clone().addScaledVector(rt,-.9),kit.handQ('L',U_.clone().multiplyScalar(.75).add(V(.35,0,-.5)),V(1,0,-.25)));return}
@@ -273,7 +273,9 @@ function view(dt){const P=G.pl,g=vm;g.kv-=(g.k*210+g.kv*19)*dt;g.k+=g.kv*dt*7.5;
   let RQ=T.R.q.slerp(kit.handQ('R',gx.clone().addScaledVector(gy,.05).addScaledVector(gz,-.18),gz.clone().negate().addScaledVector(gy,-.65)),Math.max(hr,rh*.9));
   if(th>0){const k=g.tk,w=ss(.14,.34,k)*(1-ss(.44,.60,k)),f=ss(.42,.58,k);const c=C(.24+.10*w-.12*f,-.20+.34*w+.16*f,-.40+.28*w-.24*f);RT.lerp(c,th);RQ.slerp(kit.handQ('R',fw.clone().multiplyScalar(.35).add(V(0,1,0)),fw.clone().addScaledVector(rt,-.5)),th);if(!g.rel){g.gn.visible=true}}
   ik(g.b.R_UpperArm,g.b.R_Forearm,g.b.R_Hand,RT,dn.clone().addScaledVector(rt,.7),RQ);if(g.gn.visible){g.b.R_Hand.updateWorldMatrix(true,false);const m=g.b.R_Hand.matrixWorld,hp=V().setFromMatrixPosition(m);g.gn.position.copy(hp).addScaledVector(fw,.055).add(V(0,.075,0).applyQuaternion(cam.quaternion)).addScaledVector(rt,-.035);g.gn.quaternion.copy(cam.quaternion)}
-  ik(g.b.L_UpperArm,g.b.L_Forearm,g.b.L_Hand,LT,dn.clone().addScaledVector(rt,-.55),T.L.q)}
+  ik(g.b.L_UpperArm,g.b.L_Forearm,g.b.L_Hand,LT,dn.clone().addScaledVector(rt,-.55),T.L.q)
+  // 손가락을 총에 닿을 때까지 굽혀 쥔 모양을 맞춘다(한 번)
+  if(!g.fit&&G.t>.4&&P.ads<.05&&P.rl<=0&&P.bolt>=1&&th<=0&&!(g.dn>.02)){g.fit=1;if(!Qs.has('nofit')){g.gun.updateMatrixWorld(true);g.g.updateMatrixWorld(true);G.fitL=fitGrip(kit,g.o,[g.gun],'L','cup',[1,2,3,4])}}}
 
 // ── 배 ──
 function boatsStep(dt){boats.forEach((b,i)=>U.uB.value[i]?.set(b.x,b.z,b.yaw));for(const b of boats){const z=b.z;if(b.z>b.z1){const nr=clamp((b.z-b.z1)/9,.18,1);b.z-=b.sp*nr*dt;if(b.z<=b.z1+.02)b.z=b.z1}else if(!b.stop)b.stop=G.t;b.dz=b.z-z;const mv=b.z>b.z1+1?1:.25;const t=G.t;const h0=wh(b.x,b.z-4,t),h1=wh(b.x,b.z+4,t);b.pit=lerp(b.pit||0,clamp((h0-h1)*.11,-.05,.05)*mv*1.2+.012*mv,dt*3);b.roll=lerp(b.roll||0,Math.sin(t*1.1+b.x)*.035*mv,dt*2);const gr=H(b.x,b.z-4)+.12;b.y=Math.max((h0+h1)*.5*(.3+.7*mv)-.18,gr-.10);b.g.position.set(b.x,b.y,b.z);b.g.rotation.set(b.pit*.6,b.yaw,b.roll,'YXZ');

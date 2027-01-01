@@ -12,7 +12,7 @@ window.mkBot=(o={})=>{const g=__g,G=g.G,P=G.pl,N=g.NAT,log=[],C=o.careful;let st
       if(G.stage===1){P.crouch=0;if(C&&on&&P.z<-6&&G.cv_){P.crouch=1;return}// 숨는 사람: 기관총이 쏘는 동안 가까운 장애물 뒤에 숙인다
         if(C){let b=null,bs=99;for(const c of g.cov){if(c.z<-80||c.z>P.z-3||P.z-c.z>22)continue;const q=Math.abs(c.x-P.x)*1.6+(P.z-c.z)*.5;if(q<bs&&Math.abs(c.x)<30){bs=q;b=c}}const t=b&&P.z>-66?[b.x,b.z+b.r+.8]:[5.5,-82.4];G.cv_=D(...t)<1.1;if(G.cv_&&on){P.crouch=1;return}go(t[0],t[1],dt,k)}else go(1,-80,dt,k);return}
       if(G.act){k.e=1;return}
-      const t=C?vis(48,m=>!(m.mg&&m.mg.k==='bk')):null;if(t){P.crouch=t.mg?0:0;aim(t,dt,k,t.mg&&t.mg.k!=='up'?1.45:t.want==='crouch'?.8:1.3);return}P.crouch=0;
+      const t=C?vis(48,m=>!(m.mg&&m.mg.k==='bk')):null;if(t){P.crouch=t.mg?0:0;aim(t,dt,k,t.mg?(t.mg.k==='up'?1.2:1.45):t.want==='crouch'?.8:1.3);return}P.crouch=0;
       if(G.stage===5){const n=g.mgs.filter(q=>q.k==='bk'&&q.g===0&&!q.dead).sort((a,b)=>D(a.x,a.z)-D(b.x,b.z))[0];if(P.z>-91){if(P.z>-84.6&&Math.abs(P.x)>2)go(0,-82.6,dt,k);else go(0,-92.5,dt,k)}else if(n)go(n.x,n.z-2.6,dt,k,1,1)}
       if(G.stage===6){if(P.z>-91&&Math.abs(P.x)>2&&P.z<-84.6)go(0,-90,dt,k,1,1);else go(0,-135,dt,k,1,1)}return}
     if(N==='FR'){const S=G.stage,live=g.foe.filter(e=>!e.dead&&!e.gone&&!e.mg&&D(e.x,e.z)<20&&!g.blk(g.V(P.x,P.y+1.5,P.z),g.V(e.x,e.y+1.4,e.z))).sort((a,b)=>D(a.x,a.z)-D(b.x,b.z)),e=live[0],d=e?D(e.x,e.z):99,back=e&&Math.abs(g.turn(e.face,P.x-e.x,P.z-e.z))>1.2;

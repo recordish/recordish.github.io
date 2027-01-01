@@ -74,7 +74,13 @@ export function village(sc,Q,cov){
     for(const s of [-1,1]){const g=roofG(L,d+.8,.42);g.applyMatrix4(M4(V(x+s*(run/2-.02),y+h+ph-Math.sin(an)*L/2+.1,z),E(0,0,-s*an)));rf.push(tint(g,rc))}
     G.brk.push(cb(0xd0b8a8,.75,ph*.9+.9,.75,x+w*.27,y+h+ph*.5,z-d*.2));G.wood.push(cb(0x4a3a2c,.16,.16,d+.8,x,y+h+ph+.1,z));
     // 바닥과 층
-    G.wood.push(cb(0x8a7458,w-T*2,.1,d-T*2,x,y+.09,z));for(let f=1;f<=F;f++)G.wood.push(cb(f===F?0xb5a78c:0x7d6a50,w-T*2,.14,d-T*2,x,y+f*FH-.07,z));
+    G.wood.push(cb(0x8a7458,w-T*2,.1,d-T*2,x,y+.09,z),cb(0xb5a78c,w-T*2,.14,d-T*2,x,y+F*FH-.07,z));
+    const SW=1.15,zA=z0+T+1.3,zB=z1-T-1.3,st=[];for(let f=0;f<F-1;f++){const sd=f%2?1:-1,sx0=sd<0?x0+T:x1-T-SW,sx1=sx0+SW,fy=y+(f+1)*FH,n=13,dz=(zB-zA)/n;st.push({x0:sx0,x1:sx1,a:zA,b:zB,y0:y+f*FH+(f?0:.12),y1:fy});
+      for(let i=0;i<n;i++)G.wood.push(cb(0x6b563f,SW-.08,.05,dz+.04,sx0+SW/2,y+f*FH+(i+1)*FH/n-.03,zA+(i+.5)*dz),cb(0x5a4431,SW-.08,FH/n,.03,sx0+SW/2,y+f*FH+(i+.5)*FH/n,zA+i*dz));
+      for(const q of [sx0+.04,sx1-.04])G.wood.push(cb(0x4a3a2a,.06,.24,Math.hypot(zB-zA,FH),q,y+f*FH+FH/2-.1,(zA+zB)/2,-Math.atan2(FH,zB-zA),0,0));
+      const mx0=sd<0?sx1:x0+T,mx1=sd<0?x1-T:sx0,c=0x7d6a50;G.wood.push(cb(c,mx1-mx0,.14,d-T*2,(mx0+mx1)/2,fy-.07,z),cb(c,SW,.14,zA-.1-z0-T,sx0+SW/2,fy-.07,(z0+T+zA-.1)/2),cb(c,SW,.14,z1-T-zB,sx0+SW/2,fy-.07,(zB+z1-T)/2));
+      const rx=sd<0?sx1:sx0;for(let i=0;i<5;i++)G.wood.push(cb(0x4a3a2a,.05,.9,.05,rx,fy+.45,zA+i*(zB-zA)/4));G.wood.push(cb(0x4a3a2a,.05,.06,zB-zA,rx,fy+.9,(zA+zB)/2))}
+    HS[HS.length-1].st=st;
     G.stone.push(cb(0x9a9486,w+.14,.5,.12,x,y+.2,z0-.05),cb(0x9a9486,.12,.5,d+.14,x0-.05,y+.2,z),cb(0x9a9486,.12,.5,d+.14,x1+.05,y+.2,z));for(const s of [-1,1])G.stone.push(cb(0x9a9486,w/2-.62+.07,.5,.12,x+s*(w/4+.31+.035),y+.2,z1+.05));
     // 창틀·덧문·문틀
     for(const [L_,zz,s] of [[fw,z1,1],[bw,z0,-1]])for(const q of L_){const dr=q[1]===0;if(dr){G.wood.push(cb(0x3f3226,.1,2.3,T+.06,q[0]-.67,y+1.15,zz-s*T/2),cb(0x3f3226,.1,2.3,T+.06,q[0]+.67,y+1.15,zz-s*T/2),cb(0x3f3226,1.44,.1,T+.06,q[0],y+2.25,zz-s*T/2),cb(sc_,.06,2.1,1.1,q[0]+.66,y+1.1,zz+s*.55,0,s*.12,0));continue}
@@ -83,7 +89,9 @@ export function village(sc,Q,cov){
     // 살림: 탁자와 상자
     if(Q.hi){G.wood.push(cb(0x6b563f,1.5,.07,.8,x+w*.2,y+.85,z-d*.2));for(const e of [-1,1])for(const f of [-1,1])G.wood.push(cb(0x5a4431,.07,.75,.07,x+w*.2+e*.65,y+.47,z-d*.2+f*.32));G.wood.push(cb(0x5a4a38,.8,.6,.6,x-w*.3,y+.4,z+d*.25,0,.3,0))}
     // 막는 조각: 옆벽, 문 양옆, 문 위(총알만), 지붕(총알만)
-    const top=y+h+ph*.5;box(x0,x0+T,z0,z1,y-1,top);box(x1-T,x1,z0,z1,y-1,top);for(const [zz0,zz1] of [[z1-T,z1],[z0,z0+T]]){box(x0,x-.62,zz0,zz1,y-1,top);box(x+.62,x1,zz0,zz1,y-1,top);box(x-.62,x+.62,zz0,zz1,y+2.2,top,2)}box(x0,x1,z0,z1,y+FH-.15,top,1)};
+    // 창은 총알이 지나간다: 상자의 여덟째 값이 구멍 목록 [가운데, 아래, 위, 반폭], 아홉째가 벽이 뻗는 쪽(0 x, 1 z). 문 위 벽은 위층에서 나가지 못하게 막는다
+    const top=y+h+ph*.5,hl=(b,L,ax)=>{b[7]=L.map(q=>[q[0],y+q[1],y+q[2],q[3]]);b[8]=ax};hl(box(x0,x0+T,z0,z1,y-1,top),sw,1);hl(box(x1-T,x1,z0,z1,y-1,top),sw,1);for(const [zz0,zz1,L] of [[z1-T,z1,fw],[z0,z0+T,bw]]){hl(box(x0,x-.62,zz0,zz1,y-1,top),L,0);hl(box(x+.62,x1,zz0,zz1,y-1,top),L,0);hl(box(x-.62,x+.62,zz0,zz1,y+2.2,top),L,0)}
+    for(let f=1;f<=F;f++)box(x0,x1,z0,z1,y+f*FH-.2,y+f*FH,1);box(x0,x1,z0,z1,y+h,top,1)};
   // 앞줄과 뒷줄
   let k=0;for(const e of [-1,1])[[12,9.5],[27,10.5],[42,9],[56,10],[72,11],[90,10],[110,12]].forEach(([x,w],i)=>{if(e>0&&i>3)return;const far=x>60;house(e*x,-121+rr(-.8,.8),w,11,far?2:[3,2,4,2][(i+(e>0?1:0))%4],(e>0&&i===1)||(e<0&&i===0),k++);if(!(e<0&&i===3))house(e*(x-4),-147.5,w,9,far?2:[2,3,2,2][(i+(e>0?0:1))%4],e>0&&i===0,k++)});
   // 집 사이 골목을 막는 뜰 담
