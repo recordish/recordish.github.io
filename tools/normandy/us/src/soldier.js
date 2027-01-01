@@ -10,7 +10,7 @@ export function ik(up,fo,ha,T,pole,hq){wp(up,va);wp(fo,vb);wp(ha,vc);const a=va.
   q1.setFromUnitVectors(V().copy(vb).sub(va).normalize(),V().copy(E).sub(va).normalize());wq(up,q2);setWQ(up,q1.clone().multiply(q2));
   wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq)}
 // 쥔 모양: 방아쇠 손, 받치는 손, 주먹, 노리쇠, 수류탄
-const GRIP={trig:[[-.5,.7,.8,0,1.3],[-.3,.3,.4],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.3,-.15,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[0,0,0],[.1,.1,0],[.2,.1,0],[.3,.1,0],[.3,.1,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
+const GRIP={trig:[[-.5,.7,.8,0,1.3],[-.3,.3,.4],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.3,-.15,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[-.25,-.1,0],[.1,.1,0],[.12,.05,0],[.15,.05,0],[.18,.05,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
 GRIP.pull=GRIP.trig.map((a,i)=>i===1?[-.1,.62,.55]:a);// 방아쇠를 당긴 검지
 // 닿을 때까지 굽히기: 손가락을 편 데서부터 조금씩 굽히다가 마디가 총 겉면에 닿기 직전에 멈춘다. o 는 총을 쥔 자세로 놓인 병사(1인칭 손), meshes 는 총 모형
 export function fitGrip(kit,o,meshes,side,name,fingers){const rc=new THREE.Raycaster(),spec=GRIP[name].map(a=>a.slice()),hit=(a,b)=>{const d=b.clone().sub(a),L=d.length();rc.set(a,d.normalize());rc.far=L;return rc.intersectObjects(meshes,true).length>0};
