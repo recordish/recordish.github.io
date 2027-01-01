@@ -421,7 +421,8 @@ const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),typeof c==='number
 function H0(x,z){const d=Math.hypot(x,z);let r=clamp((d-24)/50,0,1);r=r*r*(3-2*r);
  let h=r*(6*Math.sin(x*.021+1.3)*Math.cos(z*.017)+3*Math.sin(x*.05+z*.043)+1.1*Math.sin(x*.13)*Math.sin(z*.11));
  for(const[mx,mz,mr,mh,k]of HILL){const dx=x-mx,dz=z-mz;if(Math.abs(dx)>mr*1.3||Math.abs(dz)>mr*1.3)continue;const a=Math.atan2(dz,dx),q=Math.hypot(dx,dz)/(mr*(1+.16*Math.sin(a*3+k)+.09*Math.sin(a*5+k*2.3)+.05*Math.sin(a*9+k)));if(q>=1)continue;
-  let u=clamp((1-q)*1.7,0,1);u=u*u*(3-2*u);h+=mh*u*(1+.1*Math.sin(dx*.11+k)*Math.sin(dz*.09)+.22*(1-q)*Math.sin(a*2+k))}
+  let u=clamp((1-q)*2.5,0,1);u=u*u*(3-2*u);u*=1-.16*Math.abs(Math.sin(a*6+k*1.7))*(1-u);const n=Math.max(3,Math.round(mh/7)),t=u*n,fl=Math.floor(t),fr=clamp((t-fl-.3)/.4,0,1);u=u*.25+.75*(fl+fr*fr*(3-2*fr))/n;
+  h+=mh*u*(1+.1*Math.sin(dx*.11+k)*Math.sin(dz*.09)+.2*(1-q)*Math.sin(a*2+k))}
  return h}
 // 걸어서·로버로 오를 수 있는 돌산(사용자 2026-12-31): [x, z, 반지름, 높이, 모양]. 기지와 보급 상자에서 떨어진 곳에만 둔다
 const HILL=[[175,125,72,34,1.1],[-195,65,62,26,2.7],[-60,-225,82,40,4.2],[155,-175,56,22,.4],[-205,-195,66,30,5.3],[40,235,76,36,3.3],[275,-25,64,28,1.9],[-300,-70,70,38,6.1],[-120,250,58,24,2.2]];
@@ -458,6 +459,7 @@ const KEEP=[[9.6,2.4,3.5],[13,6,3],[13,11,3],[13,16,3],[-13,9,2.5],[9,-13,4],[60
  const mk=(n,d0,d1,s0,s1,p)=>{const l=[];while(l.length<n){const a=rnd()*6.283,d=d0+Math.pow(rnd(),p)*d1,x=Math.cos(a)*d,z=Math.sin(a)*d,s=s0+Math.pow(rnd(),2.6)*s1;if(KEEP.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]+s))continue;if(Math.abs(x)<2.5&&z>0&&z<24)continue;
   l.push({x,z,s,a:rnd()*6.283,up:.22,f:.72+rnd()*.4,w:.75+rnd()*.5})}return l};
  const big=mk(170,13,280,.3,2.4,1.9),small=mk(900,9.5,120,.04,.2,1.4);
+ {let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;for(const[mx,mz,mr]of HILL)for(let i=0;i<34;i++){const a=r()*6.283,d=mr*(.2+.85*r()),s=1.3+Math.pow(r(),2.2)*4.6;big.push({x:mx+Math.cos(a)*d,z:mz+Math.sin(a)*d,s,a:r()*6.283,up:.1,f:.75+r()*.55,w:.7+r()*.6})}}
  [0,1,2].forEach(k=>{const p=plane();put(shape(5,p),shape(1,p),big.filter((s,i)=>i%3===k),48,true)});put(shape(0,plane()),null,small,60,false);
  big.forEach(s=>{stones.push([s.x,s.z,s.s*1.75,.85]);if(s.s>.45)RB.push([s.x,s.z,s.s*.82*Math.max(1,(1+s.w)/2)])});small.forEach(s=>s.s>.09&&stones.push([s.x,s.z,s.s*2,.6]));
 })();
@@ -484,7 +486,10 @@ const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
   col=mix(col,vec3(.60,.195,.092),smoothstep(.5,.75,m1.g+(m2.b-.5)*.3)*.55);
   col=mix(col,vec3(.19,.072,.036),smoothstep(.53,.72,1.-m1.b+(m2.r-.5)*.5)*.4*(1.-rip));
   if(uStorm>.01){float st=texture2D(tNoise,vec2(w.x*.035-uTime*.42,w.y*.13)).r*texture2D(tNoise,vec2(w.x*.011-uTime*.17,w.y*.05)).g;col=mix(col,vec3(.60,.235,.11),smoothstep(.2,.42,st)*.75*uStorm);}
-  {float sl=smoothstep(.93,.8,normalize(vWN).y+(m2.g-.5)*.08);if(sl>0.){float bd=texture2D(tNoise,vec2(.37,vW.y*.045+m1.r*.06)).r;col=mix(col,mix(vec3(.2,.07,.036),vec3(.47,.17,.085),bd)*(.7+.6*b.b),sl);gS*=1.-.6*sl;}}
+  {float ny=normalize(vWN).y,sl=max(smoothstep(.93,.8,ny+(m2.g-.5)*.08),smoothstep(10.5,15.,vW.y+(m2.r-.5)*5.));if(sl>0.){vec3 r1=texture2D(tNoise,w*.043+.11).rgb,r2=texture2D(tNoise,w*.19+vW.y*.07).rgb;
+   float yy=vW.y*.3+r1.r*1.1,lg=fract(yy),bd=mix(texture2D(tNoise,vec2(.37,floor(yy)*.0713)).r,texture2D(tNoise,vec2(.37,floor(yy+1.)*.0713)).r,smoothstep(.8,1.,lg));
+   vec3 rk=mix(vec3(.15,.055,.03),vec3(.5,.19,.095),smoothstep(.25,.75,bd))*(.84+.3*r2.g);rk*=.6+.4*smoothstep(0.,.22,lg);rk=mix(rk,vec3(.09,.035,.022),smoothstep(.7,.85,r2.b)*.3);
+   rk=mix(rk,vec3(.44,.13,.055),smoothstep(.95,.995,ny)*smoothstep(.4,.7,m2.b)*.4);col=mix(col,rk,sl);gS=mix(gS,(r2.rg-.5)*.9+(r1.gb-.5)*.5,sl);}}
   vec2 q=w/${AOS}.+.5;gAO=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?texture2D(tAO,q).r:1.;
   diffuseColor.rgb*=col*mix(1.,gAO,.35)*(.82+.18*smoothstep(.1,.5,hgt));}`)
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(normalize(normalize(vWN)-vec3(gS.x,0.,gS.y)),0.)).xyz);')
@@ -1205,7 +1210,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.36';
+const VER='Red Sand BETA 0.37';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
