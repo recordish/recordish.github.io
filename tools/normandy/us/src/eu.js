@@ -8,7 +8,7 @@ import * as LD from './land.js';import {BX} from './land.js';import * as CO from
 import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,curlFit,GT} from './soldier.js';import {A} from './audio.js';
 import {Nav} from './nav.js';import {UI} from './ui.js';
 const $=i=>document.getElementById(i),Qs=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches||Qs.has('touch');
-const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');
+const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');LD.LOWG.v=!Q.hi;
 const NAT=window.__N||'GB',GB=NAT==='GB',FR=NAT==='FR',DE=NAT==='DE',pn=NAT.toLowerCase();
 export const TOT={GB:28,FR:10,DE:24}[NAT],MAG=DE?5:10,ALLY=66,GUN=DE?'Kar98k':'Lee-Enfield No.4';
 const G={t:0,ph:'load',stage:0,key:{},shake:0,kills:0,pl:{x:.5,z:0,y:0,yaw:0,pitch:0,hp:100,sup:0,ads:0,crouch:0,ammo:MAG,cd:0,bolt:1,rl:0,bob:0,sp:0,eye:1.66,spr:0,gr:4}};
@@ -342,7 +342,7 @@ function view(dt){const P=G.pl,g=vm;g.kv-=(g.k*210+g.kv*19)*dt;g.k+=g.kv*dt*7.5;
   const q=cam.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(e)),yq=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI/2);g.gun.quaternion.copy(q).multiply(yq);g.gun.position.copy(p).applyQuaternion(cam.quaternion).add(cam.position);g.gun.visible=g.dn<.97;
   const bz=P.rl>0?1:P.bolt<1?ss(.12,.42,P.bolt)*(1-ss(.52,.80,P.bolt)):0,br=P.rl>0?1:P.bolt<1?ss(0,.13,P.bolt)*(1-ss(.82,.97,P.bolt)):0;g.bolt.position.set(-.237-bz*.085,.0507,0);g.ba.rotation.x=-br*1.25;
   g.gun.updateMatrixWorld(true);const Gq=g.gun.quaternion,gx=V(1,0,0).applyQuaternion(Gq),gy=V(0,1,0).applyQuaternion(Gq),gz=V(0,0,1).applyQuaternion(Gq),at=(x,y,z)=>g.gun.position.clone().addScaledVector(gx,x).addScaledVector(gy,y).addScaledVector(gz,z);
-  g.g.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI-.6));const o=V(.03+.02*a,-1.64+.03*(1-a),-.16).applyQuaternion(cam.quaternion).add(cam.position);g.g.position.copy(o);g.g.updateMatrixWorld(true);
+  g.g.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI-.6));const VB=window.__VB||[.03,-1.82,-.21],o=V(VB[0]+.02*a,VB[1]+.03*(1-a),VB[2]).applyQuaternion(cam.quaternion).add(cam.position);g.g.position.copy(o);g.g.updateMatrixWorld(true);
   const dn=V(0,-1,0).applyQuaternion(cam.quaternion),rt=V(1,0,0).applyQuaternion(cam.quaternion),fw=V(0,0,-1).applyQuaternion(cam.quaternion),C=(x,y,z)=>V(x,y,z).applyQuaternion(cam.quaternion).add(cam.position);g.gn.visible=false;
   {const f=1-Math.exp(-dt*14),hr0=P.bolt<1?ss(0,.10,P.bolt)*(1-ss(.86,1,P.bolt)):0,m0=Math.max(hr0,rl*.9,g.rel?th:0),gp=th>0&&!g.rel?'nade':g.r>.45?'pull':'trig';g.o.fing('R',gp,m0>0?1:f);if(m0>0&&gp!=='nade'&&gp!=='fist')g.o.fing('R','bolt',ss(.02,.25,m0));g.o.fing('L','cup',f)}
   const hr=P.bolt<1?ss(0,.10,P.bolt)*(1-ss(.86,1,P.bolt)):0,rh=P.rl>0?rl:0;const T=gripT(kit,g.gun.position,gx,gy,gz);const mR=Math.max(hr,rh*.9),arc=Math.sin(mR*Math.PI),RT=T.R.p.lerp(at(-.30-bz*.085,.055+br*.05,.085),mR).addScaledVector(gz,.085*arc+.010*mR+.03*Math.sin(Math.PI*Math.min(1,mR*3))).addScaledVector(gy,.06*arc+.004*mR-.055*Math.sin(Math.PI*Math.min(1,mR*3))).add(V(0,rh*Math.sin(t*9)*.02,0)),LT=T.L.p;
