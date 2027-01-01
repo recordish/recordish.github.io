@@ -836,9 +836,9 @@ const RVB=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,
   if(!g.userData.game)RV.wh.forEach(w=>{const c=w.clone();c.rotation.set(0,0,0);g.add(c)})};
 return game=>{const g=new THREE.Group(),Y0={value:0},
  // 실감그래픽(사용자 2027-01-01 "4" 전부): 붉은 먼지·흘러내린 얼룩·칠 벗겨짐(Decals/Weathering), 재질 차이(PBR), 밑과 틈의 그늘(AO), 리벳(요철), 밤에 켜지는 창과 등(Emissive)
- dusty=(g.userData.game=game,(c,r,m,e,k,o,pn)=>{const mm=mat(c,Object.assign({roughness:r,metalness:m,env:e},o||{}),s=>{s.uniforms.uK={value:k};s.uniforms.uP={value:pn||0};
+ dusty=(g.userData.game=game,(c,r,m,e,k,o,pn,tx)=>{const mm=mat(c,Object.assign({roughness:r,metalness:m,env:e},o||{}),s=>{s.uniforms.uK={value:k};s.uniforms.uP={value:pn||0};s.uniforms.uT={value:tx||0};
   s.vertexShader='varying vec3 vO,vON;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;');
-  s.fragmentShader='varying vec3 vO,vON;uniform float uK,uP;float gD,gH;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader='varying vec3 vO,vON;uniform float uK,uP,uT;float gD,gH;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   {vec3 an=abs(normalize(vON));vec2 pc=an.z>.6?vO.xy:an.x>.6?vO.zy:vO.xz,cs=vec2(.62,.57),pf=fract(pc/cs+.13),d=(.5-abs(pf-.5))*cs;
   vec3 q=texture2D(tNoise,pc*.9+vO.z*.3).rgb,q2=texture2D(tNoise,pc*3.1).rgb,q3=texture2D(tNoise,pc*11.).rgb;float h=vO.y,up=normalize(vWN).y,side=step(an.y,.6);
   float seam=(1.-smoothstep(.004,.013,min(d.x,d.y)))*uP,bolt=smoothstep(.024,.014,length(d-.05))*uP;
@@ -846,10 +846,11 @@ return game=>{const g=new THREE.Group(),Y0={value:0},
   diffuseColor.rgb*=1.-side*(.16*uP*smoothstep(.5,1.,pf.y)*q.g+.2*smoothstep(.5,.78,texture2D(tNoise,vec2(pc.x*2.3,pc.y*.1)).g));
   diffuseColor.rgb*=1.-.12*smoothstep(.72,.8,texture2D(tNoise,vec2(pc.x*.5,pc.y*8.)).r)*smoothstep(2.5,1.4,h);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.1,.11),smoothstep(.8,.86,q2.r)*.5);
+  diffuseColor.rgb*=1.+uT*((q2.g-.5)*.55+(q3.r-.5)*.35+(q.b-.5)*.3);
   diffuseColor.rgb*=1.-.55*seam;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.31,.33),bolt*.6);
   gD=clamp(smoothstep(2.1,1.15,h+q.r*.7)*.8+smoothstep(.5,.95,up)*.5*(.4+q.g)+smoothstep(.5,.8,q.b)*.16+seam*.25,0.,.88)*uK;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.17,.075)*(.8+.4*q.g),gD);diffuseColor.rgb*=.66+.34*smoothstep(.95,1.7,h);
-  gH=-.004*seam+.003*bolt+.0008*(q3.r-.5)+.0012*(q2.g-.5)*gD;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,gD);')
+  gH=-.004*seam+.003*bolt+.0008*(q3.r-.5)+.0012*(q2.g-.5)*gD+uT*(.003*(q3.r-.5)+.0035*(q2.g-.5));}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,gD);')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec3 bSx=dFdx(-vViewPosition),bSy=dFdy(-vViewPosition),bR1=cross(bSy,normal),bR2=cross(normal,bSx);float bDt=dot(bSx,bR1);vec3 bGr=sign(bDt)*(dFdx(gH)*bR1+dFdy(gH)*bR2);normal=normalize(abs(bDt)*normal-bGr);}`)});mm.extensions={derivatives:true};return mm}),
  W=dusty(0xe6e3dc,.42,.12,.7,1,null,1),GY=dusty(0x8d9094,.5,.5,.6,1),DK=dusty(0x24262a,.6,.3,.3,.55),MS=dusty(0xb4b8bd,.32,.85,.9,.7),FE=dusty(0x2e3035,.7,.2,.2,.55,{side:THREE.DoubleSide}),DI=dusty(0xe6e3dc,.45,.12,.6,.6,{side:THREE.DoubleSide}),
@@ -903,7 +904,7 @@ const RV=(()=>{const g=new THREE.Group(),W=L(0xd9dbde,{roughness:.45,metalness:.
  const r=new THREE.Group(),body=weld([g],r);for(const z of[-.6,0,.6])add(new THREE.CylinderGeometry(.1,.1,.06,10),glow(0xfff2cc),2.53,1.6,z,r).rotation.z=Math.PI/2;scene.add(r);
  // 바퀴 여섯: 굴러가는 것이 보이게 돌기와 살을 달고, 앞뒤 바퀴는 서로 반대로 꺾인다
  // 바퀴 디테일(사용자 2027-01-01): 어두운 통에 알루미늄 V자 돌기, 둥근 어깨, 테와 테 볼트, 움푹 들어간 원판과 살 다섯, 주황 축 덮개와 너트. 먼지는 차체와 같은 재질
- const wg=new THREE.Group(),wt=new THREE.Group(),wh=[],dz=bd.userData.dusty,WT=dz(0x2b2c31,.86,.2,.15,.38),WM=dz(0xc4c8cd,.34,.85,.9,.22),WG=dz(0x5f6267,.55,.55,.5,.4),WO=dz(0xe0601f,.5,.1,.4,.18),
+ const wg=new THREE.Group(),wt=new THREE.Group(),wh=[],dz=bd.userData.dusty,WT=dz(0x6c6f75,.82,.25,.2,.1,null,0,1),WM=dz(0xc3c6cb,.45,.3,.45,.05,null,0,.5),WG=dz(0x8b8e94,.55,.6,.5,.12,null,0,.9),WO=dz(0x47494e,.5,.5,.5,.08,null,0,.6),
   wc=(q,h,m,n,z,x,y)=>{const o=add(new THREE.CylinderGeometry(q,q,h,n),m,x||0,y||0,z||0,wg);o.rotation.x=Math.PI/2;return o};
  wc(.55,.42,WT,28);wc(.4,.36,WG,24);wc(.15,.5,WM,14);wc(.085,.56,WO,12);
  for(const k of[-1,1]){add(new THREE.TorusGeometry(.525,.045,6,26),WT,0,0,k*.2,wg);add(new THREE.TorusGeometry(.41,.03,6,26),WM,0,0,k*.225,wg);
@@ -1226,7 +1227,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.39';
+const VER='Red Sand BETA 0.40';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
