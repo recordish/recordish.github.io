@@ -53,7 +53,7 @@ async function session(env, req) {
 }
 // ---------- 회원 활동 기록 (관리자 페이지의 '활동 기록') ----------
 // 방침 9항에 알린 날(ACT_FROM)부터만, 추적 거부(Sec-GPC·DNT)를 켠 브라우저는 빼고 쌓는다. 메모 내용·이름·IP는 받지 않는다. 90일 뒤 지운다
-const ACT_FROM = Date.parse('2027-01-07T00:00:00+09:00');
+const ACT_FROM = Date.parse('2026-12-31T00:00:00+09:00');
 const REASON = ['spam', 'abuse', 'sexual', 'privacy', 'other'], ID = /^[\w-]{1,64}$/, END = /^[a-z0-9]{1,12}$/;
 // 화면이 보내는 활동. 여기 없는 이름과 값은 버린다. 로그인·접속·게임 저장은 서버가 직접 적는다
 const ACTS = {

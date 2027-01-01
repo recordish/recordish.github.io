@@ -84,10 +84,12 @@ export async function loadSystem() {
       return { ok: false, ms: null }
     }
   }
+  // 게임은 따로 배포되므로(tools/deploy-game.sh) 이 사이트에 든 사본이 아니라 배포 전용 브랜치에서 버전을 읽는다
+  const LIVE = 'https://raw.githubusercontent.com/recordish/recordish.github.io/'
   const version = (path, pattern) => fetch(path, { cache: 'no-store' }).then((r) => r.text()).then((t) => t.match(pattern)?.[1] ?? '모름', () => '모름')
   const [id, save, log, redsand, normandy, runs] = await Promise.all([
     ping('https://id.recordish.com/health'), ping(SAVE), ping(LOG),
-    version('/redsand/index.html', /const VER='([^']+)'/), version('/normandy/game.js', /const VER = '([^']+)'/),
+    version(LIVE + 'redsand-live/index.html', /const VER='([^']+)'/), version(LIVE + 'normandy-live/game.js', /const VER = '([^']+)'/),
     settle(getJson('https://api.github.com/repos/recordish/recordish.github.io/actions/runs?per_page=10&branch=main')),
   ])
   return { id, save, log, redsand, normandy, runs: runs.error ? null : runs.workflow_runs }

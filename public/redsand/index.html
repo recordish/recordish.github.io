@@ -1130,7 +1130,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.32';
+const VER='Red Sand BETA 0.33';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1340,7 +1340,10 @@ function gun(dt){const on=gunOn(),b=$('#fire');GF.forEach((o,i)=>o.visible=!S.gu
   if(x.pm.visible){for(let i=0;i<x.v.length;i++){const v=x.v[i];v.y-=3.7*dt;for(let j=0;j<3;j++)x.P0[i*3+j]+=v.getComponent(j)*dt}x.pm.geometry.attributes.position.needsUpdate=true;x.pm.material.opacity=e;x.pm.visible=e>0}}
  if(sh){b.querySelector('.en').style.strokeDashoffset=276.5*(1-gE/100);b.classList.toggle('lo',gE<Math.max(21,GW[gI].e))}}
 // 기지 바닥에 떨어져 있는 총 셋(사용자 2026-12-30 "기지에 떨어져있고 주워서 쓸수있음"). 주운 것은 S.guns에 저장한다
-const GF=[[-1.3,2.3,.5],[.1,3.1,2.2],[1.4,2.2,4]].map(([x,z,a],i)=>{const o=GN_.gs[i].o.clone(),g=new THREE.Group();o.visible=true;o.rotation.set(0,0,Math.PI/2);o.position.y=.03;g.add(o);g.position.set(x,.075,z);g.rotation.y=a;g.scale.setScalar(1.5);{const q=add(new THREE.RingGeometry(.2,.225,40),glow(GW[i].c,{transparent:true,opacity:.85}),0,-.028,0,g);q.rotation.x=-Math.PI/2;const h=add(new THREE.CircleGeometry(.2,32),glow(GW[i].c,{transparent:true,opacity:.14,depthWrite:false}),0,-.03,0,g);h.rotation.x=-Math.PI/2}g.traverse(m=>{if(m.isMesh){m.castShadow=!m.material.isMeshBasicMaterial;m.frustumCulled=true}});scene.add(g);
+// 문 오른쪽 벽(뼈대 기둥 둘 사이)에 걸려 있다(사용자 2026-12-31 "총들은 벽에걸려있다"): 걸이판 셋, 주우면 판과 걸이만 남는다
+const GF=[.53,.62,.71].map((th,i)=>{const R=7.62,x=Math.sin(th)*R,z=Math.cos(th)*R,w=grp(x,z,th+Math.PI,1.52),g=new THREE.Group(),o=GN_.gs[i].o.clone();o.visible=true;o.rotation.y=Math.PI/2;o.position.set(.1,0,.07);o.scale.setScalar(1.2);g.add(o);w.add(g);
+ add(rb(.66,.03,.5,.04),M.wh,0,-.09,.0,w).rotation.x=Math.PI/2;for(const q of[-.16,.1]){const c=cy(.012,.11,M.al,q,-.035,.06,w);c.rotation.x=Math.PI/2}add(new THREE.BoxGeometry(.4,.014,.012),glow(GW[i].c),0,-.31,.036,w);add(new THREE.BoxGeometry(.56,.04,.01),glow(GW[i].c,{transparent:true,opacity:.16,depthWrite:false}),0,-.31,.034,g);
+ w.traverse(m=>{if(m.isMesh){m.castShadow=false;m.frustumCulled=true}});
  it(x,z,()=>S.guns[i]?null:[GW[i].n,'줍기'],()=>{S.guns[i]=1;S.gw=i;setGun(i);toast(GW[i].n);blip(700,.12,'triangle',.08);keep()},2.1);return g});
 // 총 바꾸기: 단추, 자판 Q(다음)·1 2 3. 고른 총은 S.gw에 저장한다
 const gCl=new THREE.Color(),WH=new THREE.Color(1,1,1);
