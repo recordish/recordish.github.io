@@ -1,14 +1,27 @@
 import * as THREE from 'three';
 import {clone as SKC} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {V,R,rr,clamp,lerp,ss,H,N} from './world.js';
-const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),va=V(),vb=V(),vc=V(),vd=V(),ve=V(),vf=V(),m4=new THREE.Matrix4();
+const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),q4=new THREE.Quaternion(),vg=V(),va=V(),vb=V(),vc=V(),vd=V(),ve=V(),vf=V(),m4=new THREE.Matrix4();
 const wp=(b,o)=>o.setFromMatrixPosition(b.matrixWorld),wq=(b,o)=>{b.matrixWorld.decompose(vf,o,V());return o};
 function setWQ(b,q){wq(b.parent,q3).invert();b.quaternion.copy(q3.multiply(q));b.updateWorldMatrix(false,true)}
 export function basis(F,Nn,o=new THREE.Quaternion()){const x=F.clone().normalize(),z=x.clone().cross(Nn).normalize(),y=z.clone().cross(x);return o.setFromRotationMatrix(m4.makeBasis(x,y,z))}
 // 두 뼈 팔: 어깨-팔꿈치-손을 목표에 맞춘다
 export function ik(up,fo,ha,T,pole,hq){wp(up,va);wp(fo,vb);wp(ha,vc);const a=va.distanceTo(vb),b=vb.distanceTo(vc);vd.copy(T).sub(va);let L=clamp(vd.length(),.08,(a+b)*.998);vd.normalize();const ca=clamp((a*a+L*L-b*b)/(2*a*L),-1,1),sa=Math.sqrt(1-ca*ca);ve.copy(pole).addScaledVector(vd,-pole.dot(vd)).normalize();const E=V().copy(va).addScaledVector(vd,a*ca).addScaledVector(ve,a*sa);
   q1.setFromUnitVectors(V().copy(vb).sub(va).normalize(),V().copy(E).sub(va).normalize());wq(up,q2);setWQ(up,q1.clone().multiply(q2));
-  wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq)}
+  wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq);
+  // 손이 돌아간 만큼을 손목 한 마디에 몰지 않고 아래팔을 따라 조금씩 나눠 돌린다(비틀림 뼈 _Tw1~3, Kit 의 twist 가 만든다). 손목 소매가 사탕 껍질처럼 꼬이던 것
+  const tb=fo.userData.tb||(fo.userData.tb=fo.children.filter(c=>/_Tw\d/.test(c.name)));if(tb.length){let th=0;const ax=vg.copy(ha.position).normalize();if(hq&&ha.userData.q0){const d=q4.fromArray(ha.userData.q0).invert().premultiply(ha.quaternion);th=2*Math.atan2(ax.x*d.x+ax.y*d.y+ax.z*d.z,d.w);const c=fo.name[0]==='L'?-1.75:1.75;th-=Math.round((th-c)/6.2831853)*6.2831853;fo.userData.th=th}tb.forEach((t,j)=>t.quaternion.setFromAxisAngle(ax,th*(j+1)/tb.length))}}
+// 아래팔 비틀림 뼈: 아래팔 뼈 하나가 잡고 있던 살을 팔꿈치에서 손목까지 네 마디(아래팔, _Tw1~3)에 나눠 맡긴다. ik 가 손이 돌아간 각도를 1/3 씩 나눠 돌린다. 각도는 왼팔 -100°, 오른팔 +100° 를 가운데로 한 바퀴 안에서 고른다(사람 팔이 도는 쪽)
+function twist(root){root.updateMatrixWorld(true);const N=3,done=new Set(),v=V(),sks=new Set(),ms=[];root.traverse(k=>{if(k.isSkinnedMesh)ms.push(k)});
+  for(const s of ['L','R']){const fo=root.getObjectByName(s+'_Forearm'),ha=root.getObjectByName(s+'_Hand');if(!fo||!ha)continue;ha.userData.q0=ha.quaternion.toArray();const tw=[];for(let j=1;j<=N;j++){const t=new THREE.Bone();t.name=s+'_Tw'+j;fo.add(t);tw.push(t)}
+    const ax=ha.position.clone().normalize(),len=ha.position.length();
+    for(const k of ms){const sk=k.skeleton,iF=sk.bones.indexOf(fo);if(iF<0)continue;if(!sk.bones.includes(tw[0])){for(const t of tw){sk.bones.push(t);sk.boneInverses.push(sk.boneInverses[iF].clone())}sks.add(sk)}const id=tw.map(t=>sk.bones.indexOf(t)),g=k.geometry,key=g.uuid+s;if(done.has(key))continue;done.add(key);
+      const P=g.attributes.position,I=g.attributes.skinIndex,W=g.attributes.skinWeight,M=sk.boneInverses[iF].clone().multiply(k.bindMatrix);
+      for(let i=0;i<P.count;i++){const w={};let hit=0;for(let c=0;c<4;c++){const b=I.getComponent(i,c),x=W.getComponent(i,c);if(x<=0)continue;if(b===iF){hit=x}else w[b]=(w[b]||0)+x}if(!hit)continue;
+        const u=clamp(v.fromBufferAttribute(P,i).applyMatrix4(M).dot(ax)/len,0,1)*N,n=Math.min(N-1,Math.floor(u)),f=u-n,A=n?id[n-1]:iF,B=id[n];w[A]=(w[A]||0)+hit*(1-f);if(f>0)w[B]=(w[B]||0)+hit*f;
+        const L=Object.entries(w).sort((p,q)=>q[1]-p[1]).slice(0,4),sum=L.reduce((a,e)=>a+e[1],0);for(let c=0;c<4;c++){I.setComponent(i,c,L[c]?+L[c][0]:0);W.setComponent(i,c,L[c]?L[c][1]/sum:0)}}
+      I.needsUpdate=W.needsUpdate=true}}
+  for(const sk of sks){sk.boneMatrices=new Float32Array(sk.bones.length*16);if(sk.boneTexture){sk.boneTexture.dispose();sk.boneTexture=null}}}
 // 쥔 모양: 방아쇠 손, 받치는 손, 주먹, 노리쇠, 수류탄
 const GRIP={trig:[[-.5,.7,.8,0,1.3],[-.3,.3,.4],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.3,-.15,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[-.25,-.1,0],[.1,.1,0],[.12,.05,0],[.15,.05,0],[.18,.05,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
 GRIP.pull=GRIP.trig.map((a,i)=>i===1?[-.1,.62,.55]:a);// 방아쇠를 당긴 검지
@@ -29,7 +42,7 @@ export function gripT(kit,p,gx,gy,gz,o=GT){const mk=(s,[G,f,n,back,off])=>{const
 // 손이 총을 뚫지 않게 맞춘 값: 오른손은 목 아래로 2cm 내리고 4cm 바깥, 왼손은 4cm 아래(eu.js 의 pen() 으로 뚫는 마디를 잰다)
 export const GT={R:[[-.33,-.03,0],[.84,-.24,-.36],[.35,.2,-.9],.075,.04],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.04]};
 export class Kit{
-  constructor(gl,rifle,T){this.root=gl.scene;this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
+  constructor(gl,rifle,T){this.root=gl.scene;twist(this.root);this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
     const S=THREE.MeshStandardMaterial,mk=(map,n,o)=>new S({map,normalMap:n,roughness:.92,...o});this.mat={};
     for(const nat of ['us','de','gb','fr']){const bt=T[(nat==='fr'?'gb':nat)+'_body'];if(!bt)continue;this.mat[nat]=[0,1,2].map(i=>mk(bt,T.body_n,{color:new THREE.Color().setScalar([1,.86,.74][i]).multiply(new THREE.Color([0xffffff,0xfff4e4,0xf0f4ea][i]))}))}
     this.heads={us:['a','b','c','d'].map(k=>mk(T['us_head_'+k],T[k==='a'?'head_n_a':'head_n_b'],{roughness:.62})),de:['b','c'].map(k=>mk(T['de_head_'+k],T.head_n_b,{roughness:.62}))};
@@ -96,7 +109,7 @@ export class Soldier{
   muzzle(){return V(.62,.057,0).applyQuaternion(this.gun.quaternion).add(this.gun.position)}
   kill(dir,sp){if(this.dead)return;this.dead=1;this.hp=0;this.dt=0;this.from={};for(const n in this.b)this.from[n]=this.b[n].quaternion.clone();this.fp=this.b.Pelvis.position.clone();this.y0=this.y;this.v=V(Math.sin(this.yaw),0,Math.cos(this.yaw)).multiplyScalar(this.sp*.75);
     this.back=this.sp<1.5||(dir&&R()<.3)?1:0;this.to={};const rest=this.kit.rest||(this.kit.rest=(()=>{const o={};this.kit.root.traverse(k=>{if(k.isBone)o[k.name]={q:k.quaternion.clone(),p:k.position.clone()}});return o})());
-    const E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));this.rest=rest;const j=.3;for(const n in this.b){let a=j;if(/Thigh/.test(n))a=.35;if(/UpperArm/.test(n))a=.75;if(/Calf|Forearm/.test(n))a=0;this.to[n]=rest[n].q.clone().multiply(E(rr(-a,a),rr(-a,a),rr(-a,a)))}
+    const E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z));this.rest=rest;const j=.3;for(const n in this.b){let a=j;if(/Thigh/.test(n))a=.35;if(/UpperArm/.test(n))a=.75;if(/Calf|Forearm|_Tw/.test(n))a=0;this.to[n]=rest[n].q.clone().multiply(E(rr(-a,a),rr(-a,a),rr(-a,a)))}
     const bend=(n,amt)=>{const d=n.includes('Calf')?1:-1;this.to[n]=rest[n].q.clone().multiply(E(0,0,-amt*d*Math.sign(d)))};bend('L_Calf',rr(.1,1.1));bend('R_Calf',rr(0,.5));bend('L_Forearm',rr(.2,1.1));bend('R_Forearm',rr(.1,.9));this.roll=rr(-.35,.35);this.T=rr(.62,.85);this.gv=V(rr(-.8,.8),1.2,0).add(this.v.clone().multiplyScalar(.8));this.gw=V(rr(-2,2),rr(-2,2),rr(-2,2))}
   fall(dt){this.dt+=dt;const t=this.dt;if(t>3)return;const u=clamp(t/this.T,0,1),f=Math.pow(u,2.3),bo=t>this.T?Math.sin(Math.min(1,(t-this.T)/.22)*Math.PI)*.045:0,k=ss(0,1,Math.min(1,t/(this.T*.95)));
     for(const n in this.b){this.b[n].quaternion.slerpQuaternions(this.from[n],this.to[n],n==='Pelvis'?k:k*.96)}

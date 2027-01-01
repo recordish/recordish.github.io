@@ -10,7 +10,7 @@ const $=i=>document.getElementById(i),Qs=new URLSearchParams(location.search),to
 const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');
 export const TOT=18,MAG=5;
 const G={t:0,ph:'load',stage:0,key:{},shake:0,kills:0,pl:{x:.5,z:0,y:0,yaw:0,pitch:0,hp:100,sup:0,ads:0,crouch:0,ammo:5,cd:0,bolt:1,rl:0,bob:0,sp:0,eye:1.66,spr:0,gr:3}};
-let ren,scene,cam,post,fx,kit,nav,U={uT:{value:0}},cov=[],men=[],foe=[],boats=[],mgs=[],TK=[],guns=[],ropes=[],nades=[],vm,sun,beachO=[],topO=[],grassO=[],VO={};
+let ren,scene,cam,post,fx,kit,nav,U={uT:{value:0}},cov=[],men=[],foe=[],boats=[],mgs=[],TK=[],guns=[],ropes=[],nades=[],vm,sun,beachO=[],topO=[],grassO=[];
 const base=new URL('./a/',document.baseURI).href;
 const P_=()=>G.pl,dist=(a,b,c,d)=>Math.hypot(a-c,b-d),wrap=a=>((a+9.42477796)%6.28318531+6.28318531)%6.28318531-3.14159265;
 const Tm=[],later=(t,f)=>Tm.push([t,f]);
@@ -22,7 +22,6 @@ async function load(){
   const q=MAN.slice();await Promise.all(Array.from({length:8},async()=>{while(q.length)await get(q.shift())}));
   await Promise.all(Object.keys(buf).filter(k=>/webp$/.test(k)).map(async k=>{const i=new Image();i.src=URL.createObjectURL(new Blob([buf[k]],{type:'image/webp'}));await i.decode();const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const n=k.replace('.webp','');if(/_d$|_body$|head_[a-d]$|diff|tuft|sky/.test(n)&&!/head_n/.test(n))t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;TEX[n]=t}));
   for(const k in TEX)if(/^(us|de)_|^body_n|^head_n|^rifle|^nama|^woodte|^rf|^stk/.test(k)&&!/helm/.test(k))TEX[k].flipY=false;
-  for(const k in buf)if(/^v_/.test(k))VO[k.slice(2,-4)]=buf[k];
   const L=new GLTFLoader(),gl=async k=>L.parseAsync(buf[k],'');const m=await Promise.all(['soldier','rifle','namaqualand_boulder_02','namaqualand_boulder_05','wooden_military_crate','grass_medium_01','rock_face_01','rock_face_02','stick_grenade'].map(n=>gl(n+'.glb')));
   const env=new HDRLoader().parse(buf['env.hdr']);UI.bar(.93);await new Promise(r=>setTimeout(r,30));build(...m,env)}
 
@@ -114,7 +113,7 @@ function setup(){
 function zone(){const up=!!(G.pl.top||G.pl.climb&&G.pl.y>14);const z=G.pl.z;for(const g of topO)g.visible=up||G.pl.climb;for(const g of beachO)g.visible=!up||z>-122;for(const g of grassO)g.visible=Math.abs(g.userData.z-z)<44;G.up=up}
 const alive=()=>men.reduce((s,m)=>s+(m.mine&&!m.dead?1:0),0),foes=()=>foe.reduce((s,m)=>s+(!m.prop&&!m.dead?1:0),0);
 export function begin(){if(G.ph==='play')return;A.start();if(G.ph!=='menu')setup();G.ph='play';UI.play();say('u1',4)}
-function say(k,s=3){if(!k)return;G.said[k]=G.t;UI.sub(k,s);A.voice(VO[(UI.L==='ko'?'ko_':'en_')+k])}
+function say(k,s=3){if(!k)return;G.said[k]=G.t;UI.sub(k,s)}
 const once=(k,s)=>{if(G.said[k]===undefined)say(k,s)};
 function stage(n){G.stage=n;if(n>20){const P=G.pl;G.cp={stage:n,x:P.x,z:P.z}}UI.hud(G)}
 
@@ -263,7 +262,7 @@ function view(dt){const P=G.pl,g=vm;g.kv-=(g.k*210+g.kv*19)*dt;g.k+=g.kv*dt*7.5;
   const q=cam.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(e)),yq=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI/2);g.gun.quaternion.copy(q).multiply(yq);g.gun.position.copy(p).applyQuaternion(cam.quaternion).add(cam.position);g.gun.visible=g.dn<.97;
   const bz=P.rl>0?1:P.bolt<1?ss(.12,.42,P.bolt)*(1-ss(.52,.80,P.bolt)):0,br=P.rl>0?1:P.bolt<1?ss(0,.13,P.bolt)*(1-ss(.82,.97,P.bolt)):0;g.bolt.position.set(-.237-bz*.085,.0507,0);g.ba.rotation.x=-br*1.25;
   g.gun.updateMatrixWorld(true);const Gq=g.gun.quaternion,gx=V(1,0,0).applyQuaternion(Gq),gy=V(0,1,0).applyQuaternion(Gq),gz=V(0,0,1).applyQuaternion(Gq),at=(x,y,z)=>g.gun.position.clone().addScaledVector(gx,x).addScaledVector(gy,y).addScaledVector(gz,z);
-  g.g.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI-.6));const o=V(.03+.02*a,-1.64+.03*(1-a),-.16).applyQuaternion(cam.quaternion).add(cam.position);g.g.position.copy(o);g.g.updateMatrixWorld(true);
+  g.g.quaternion.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI-.6));const o=V(.03+.02*a,-1.82+.03*(1-a),-.21).applyQuaternion(cam.quaternion).add(cam.position);g.g.position.copy(o);g.g.updateMatrixWorld(true);
   const dn=V(0,-1,0).applyQuaternion(cam.quaternion),rt=V(1,0,0).applyQuaternion(cam.quaternion),fw=V(0,0,-1).applyQuaternion(cam.quaternion),C=(x,y,z)=>V(x,y,z).applyQuaternion(cam.quaternion).add(cam.position);g.gn.visible=false;
   {const f=1-Math.exp(-dt*14),hr0=P.bolt<1?ss(0,.10,P.bolt)*(1-ss(.86,1,P.bolt)):0,m0=Math.max(hr0,rl*.9,g.rel?th:0),gp=P.climb?'fist':th>0&&!g.rel?'nade':g.r>.45?'pull':'trig';g.o.fing('R',gp,m0>0?1:f);if(m0>0&&gp!=='nade'&&gp!=='fist')g.o.fing('R','bolt',ss(.02,.25,m0));g.o.fing('L',P.climb?'fist':'cup',f)}
   if(P.climb){// 번갈아 밧줄을 잡는 손

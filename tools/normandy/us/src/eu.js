@@ -12,7 +12,7 @@ const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.
 const NAT=window.__N||'GB',GB=NAT==='GB',FR=NAT==='FR',DE=NAT==='DE',pn=NAT.toLowerCase();
 export const TOT={GB:28,FR:10,DE:24}[NAT],MAG=DE?5:10,ALLY=66,GUN=DE?'Kar98k':'Lee-Enfield No.4';
 const G={t:0,ph:'load',stage:0,key:{},shake:0,kills:0,pl:{x:.5,z:0,y:0,yaw:0,pitch:0,hp:100,sup:0,ads:0,crouch:0,ammo:MAG,cd:0,bolt:1,rl:0,bob:0,sp:0,eye:1.66,spr:0,gr:4}};
-let ren,scene,cam,post,fx,kit,nav,U={uT:{value:0}},cov=[],men=[],foe=[],boats=[],mgs=[],TK=[],nades=[],vm,sun,grassO=[],VO={},W={},SMOKE=[];
+let ren,scene,cam,post,fx,kit,nav,U={uT:{value:0}},cov=[],men=[],foe=[],boats=[],mgs=[],TK=[],nades=[],vm,sun,grassO=[],W={},SMOKE=[];
 const base=new URL('./a/',document.baseURI).href;
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d),wrap=a=>((a+9.42477796)%6.28318531+6.28318531)%6.28318531-3.14159265;
 const Tm=[],later=(t,f)=>Tm.push([t,f]);
@@ -30,7 +30,6 @@ async function load(){
   const q=MAN.slice();await Promise.all(Array.from({length:8},async()=>{while(q.length)await get(q.shift())}));
   await Promise.all(Object.keys(buf).filter(k=>/webp$/.test(k)).map(async k=>{const i=new Image();i.src=URL.createObjectURL(new Blob([buf[k]],{type:'image/webp'}));await i.decode();const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const n=k.replace('.webp','');if(/_d$|_body$|head_[a-d]$|diff|tuft|sky/.test(n)&&!/head_n/.test(n))t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;TEX[n]=t}));
   for(const k in TEX)if(/^(us|de|gb)_|^body_n|^head_n|^rifle|^nama|^woodte|^stk/.test(k)&&!/helm/.test(k))TEX[k].flipY=false;
-  for(const k in buf)if(/^w_/.test(k))VO[k.slice(2,-4)]=buf[k];
   const L=new GLTFLoader(),gl=async k=>L.parseAsync(buf[k],'');const m=await Promise.all(['soldier','rifle','namaqualand_boulder_02','namaqualand_boulder_05','wooden_military_crate','grass_medium_01','stick_grenade'].map(n=>gl(n+'.glb')));
   const env=new HDRLoader().parse(buf['env.hdr']);UI.bar(.93);await new Promise(r=>setTimeout(r,30));build(...m,env)}
 
@@ -109,7 +108,7 @@ function setup(){
   G.ft=foes();mkNav();fx.p.length=0;for(let i=0;i<(touch?60:140);i++){amb(.12);fx.step(.12,cam)}dawn(1)}
 const alive=()=>men.reduce((s,m)=>s+(m.mine&&!m.dead?1:0),0),foes=()=>DE?ALLY-G.downs:foe.reduce((s,m)=>s+(!m.prop&&!m.dead&&!m.gone?1:0),0);
 export function begin(){if(G.ph==='play')return;A.start();if(G.ph!=='menu')setup();G.ph='play';UI.play();if(!DE)say(FR?'f1':'b1',4)}
-function say(k,s=3){if(!k)return;G.said[k]=G.t;UI.sub(k,s);A.voice(VO[(UI.L==='ko'?'ko_':'en_')+pn+'_'+k])}
+function say(k,s=3){if(!k)return;G.said[k]=G.t;UI.sub(k,s)}
 const once=(k,s)=>{if(G.said[k]===undefined)say(k,s)};
 function stage(n){G.stage=n;const P=G.pl;if(n===1||n===5||n===6||n>30&&n!==35)G.cp={stage:n,x:n===1?0:P.x,z:n===1?-3.5:P.z};UI.hud(G)}
 // 카지노가 무너진다

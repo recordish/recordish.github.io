@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.40', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.41', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }
@@ -1052,7 +1052,7 @@ function win(lost) { mode = 'end'; setTimeout(() => ACC.end(lost)); G.lost = !!l
 const lIcon = c => c ? FLAG[c] : '<svg class="language-flag globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'
 // 언어 고르는 창
 let lLayer = null
-const lClose = () => { if (lLayer) { lLayer.remove(); lLayer = null; $('#lg').focus() } }
+const lClose = () => { if (lLayer) { lLayer.remove(); lLayer = null; $($('#mS').classList.contains('on') ? '#lg' : '#tL').focus() } }
 const lOpen = () => {
   if (lLayer) return; const cur = lSaved(), d = lLayer = document.createElement('div'); d.id = 'lL'
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="lT"><h3 id="lT">${LANGS[L][1]}</h3>` + ['', ...Object.keys(LANGS)].map(c => `<button type="button" data-v="${c}"${c ? ` lang="${c}"` : ''} aria-pressed="${c === cur}">${lIcon(c)}<span>${c ? LANGS[c][0] : LANGS[L][2]}</span></button>`).join('') + `<button type="button" class="x">${LANGS[L][3]}</button></div>`
@@ -1061,7 +1061,7 @@ const lOpen = () => {
 }
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (lLayer) lClose(); else if ($('#mK').classList.contains('on')) kClose(); else if ($('#mS').classList.contains('on')) oClose(); else if (mode === 'play') pause() })
 function paint() {
-  X = mix(TX.en, TX[L]); document.documentElement.lang = L; $('#lg').innerHTML = lIcon(L) + '<span>' + LANGS[L][0] + '</span><i aria-hidden="true">▾</i>'; $('#lg').setAttribute('aria-label', LANGS[L][1] + ': ' + LANGS[L][0])
+  X = mix(TX.en, TX[L]); document.documentElement.lang = L; $('#lg').innerHTML = lIcon(L) + '<span>' + LANGS[L][0] + '</span><i aria-hidden="true">▾</i>'; $('#lg').setAttribute('aria-label', LANGS[L][1] + ': ' + LANGS[L][0]); $('#tL').innerHTML = $('#lg').innerHTML; $('#tL').setAttribute('aria-label', LANGS[L][1] + ': ' + LANGS[L][0])
   for (const [q, v] of Object.entries({ '#sd': sound ? X.son : X.soff, '#pV': VER + ' · Studio Safehouse', '#pT': X.pause, '#pH': TOUCH ? X.tch : '', '#pS': X.sens, '#pG': X.resume, '#pR': X.restart, '#dT': X.dead, '#dI': DE ? X.deadD : FR ? X.deadF : X.deadI, '#dG': X.again, '#eG': X.re, '#kB': X.hk[0], '#kT': X.hk[0], '#pO': X.acc.set, '#oT': X.acc.set, '#oL': X.acc.lang, '#oA': X.acc.box, '#oG': X.acc.game, '#bOut': X.acc.gout, '#bDel': X.acc.del, '#bF': X.F, '#bA': X.A, '#bR': X.R, '#bC': X.C, '#bG': X.G, '#bS': X.S, '#bB': X.B })) $(q).textContent = v
   for (const k in NA) { const b = $('#n' + k); b.children[1].textContent = X.n[k][3] || X.n[k][0]; b.setAttribute('aria-label', X.n[k].slice(0, 3).join('. ')) }
   // 약관·방침은 recordish.com 문서 하나를 함께 쓴다. 주소가 달라 고른 언어를 넘긴다
@@ -1101,7 +1101,7 @@ const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" 
 const oClose = () => { show(mode === 'pause' ? '#mP' : '#mT'); $(mode === 'pause' ? '#pO' : '#tS').focus() }
 $('#tS').onclick = $('#pO').onclick = () => { show('#mS'); $('#oX').focus() }; $('#oX').onclick = oClose
 const kClose = () => { show('#mS'); $('#kB').focus() }; $('#kB').onclick = () => { show('#mK'); $('#kX').focus() }; $('#kX').onclick = kClose
-$('#lg').onclick = lOpen; $('#sd').onclick = () => { sound = !sound; store.set('sound', sound ? 1 : 0); sfx.vol(); paint() }; $('#sens').oninput = e => { sens = +e.target.value; store.set('sens', sens) }
+$('#lg').onclick = $('#tL').onclick = lOpen; $('#sd').onclick = () => { sound = !sound; store.set('sound', sound ? 1 : 0); sfx.vol(); paint() }; $('#sens').oninput = e => { sens = +e.target.value; store.set('sens', sens) }
 /* 통합 계정(docs/AccountHandoff.md): recordish.com/sso.js 가 불려 오면 시작한다. 못 불러와도 게임은 그대로 된다 */
 const ACC = (() => {
   let R = null, sec = 0, msg = '', delT = 0
