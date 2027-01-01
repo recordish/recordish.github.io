@@ -1,7 +1,7 @@
 // NORMANDY D-DAY — 모래언덕과 절벽이 이어진 해안의 1인칭 상륙전(미국·영국·프랑스·독일). 구조와 규칙은 docs/NormandyHandoff.md
 (() => {
 'use strict'
-const VER = 'BETA 0.9.25', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
+const VER = 'BETA 0.9.26', $ = s => document.querySelector(s), T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z)
 const { sin, cos, min, max, abs, hypot, random, PI, floor, exp } = Math
 const clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rr = (a, b) => a + random() * (b - a)
 const sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v) }

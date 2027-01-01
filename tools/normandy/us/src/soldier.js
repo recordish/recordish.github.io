@@ -10,10 +10,10 @@ export function ik(up,fo,ha,T,pole,hq){wp(up,va);wp(fo,vb);wp(ha,vc);const a=va.
   q1.setFromUnitVectors(V().copy(vb).sub(va).normalize(),V().copy(E).sub(va).normalize());wq(up,q2);setWQ(up,q1.clone().multiply(q2));
   wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq)}
 // 쥔 모양: 방아쇠 손, 받치는 손, 주먹, 노리쇠, 수류탄
-const GRIP={trig:[[.35,.3,.3],[.35,.75,.45],[.95,1.15,.7],[1,1.2,.7],[1.05,1.2,.7]],cup:[[.15,.2,.2],[.55,.85,.5],[.65,.9,.55],[.7,.95,.55],[.75,1,.55]],fist:[[.5,.5,.5],[1.15,1.35,.9],[1.15,1.35,.9],[1.15,1.35,.9],[1.15,1.35,.9]],bolt:[[.3,.3,.3],[.7,.9,.6],[.8,1,.6],[.9,1,.6],[.9,1,.6]],nade:[[.4,.4,.3],[.8,1,.7],[.8,1,.7],[.85,1,.7],[.9,1,.7]]};
+const GRIP={trig:[[.25,.2,0],[-.3,-.2,0],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.1,0,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[0,0,0],[.1,.1,0],[.2,.1,0],[.3,.1,0],[.3,.1,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
 // 총을 쥔 두 손의 손목 자리와 방향. 총의 자리 p와 축(gx 총구 쪽, gy 위, gz 오른쪽)에서 구한다. 오른손은 개머리판 목을 옆·아래에서 감싸고, 왼손은 총몸을 아래에서 받친다
 export function gripT(kit,p,gx,gy,gz,o=GT){const mk=(s,[G,f,n,back,off])=>{const F=V().addScaledVector(gx,f[0]).addScaledVector(gy,f[1]).addScaledVector(gz,f[2]).normalize(),N_=V().addScaledVector(gx,n[0]).addScaledVector(gy,n[1]).addScaledVector(gz,n[2]);N_.addScaledVector(F,-N_.dot(F)).normalize();return {p:p.clone().addScaledVector(gx,G[0]).addScaledVector(gy,G[1]).addScaledVector(gz,G[2]).addScaledVector(F,-back).addScaledVector(N_,-off),q:kit.handQ(s,F,N_)}};return {R:mk('R',o.R),L:mk('L',o.L)}}
-export const GT={R:[[-.37,-.02,0],[.55,.7,-.1],[-.3,.2,-.85],.075,.03],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.03]};
+export const GT={R:[[-.37,-.008,0],[.55,.7,-.1],[-.3,.2,-.85],.075,.022],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.03]};
 export class Kit{
   constructor(gl,rifle,T){this.root=gl.scene;this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
     const S=THREE.MeshStandardMaterial,mk=(map,n,o)=>new S({map,normalMap:n,roughness:.92,...o});this.mat={};
