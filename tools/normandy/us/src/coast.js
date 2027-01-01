@@ -113,9 +113,10 @@ export function seawall(sc,conc){const A=[];for(let s=-1;s<=1;s+=2)for(let i=0;i
 // 철조망. 가운데 [-4,4]는 따로 두어 독일 편에서 뚫리면 사라진다
 export function wires(sc){const a=new THREE.Group(),g=new THREE.Group();LD.wire(a,[[-70,-89,-4,-89],[4,-89,64,-89]]);LD.wire(g,[[-4,-89,4,-89]]);sc.add(a,g);return g}
 // 갈 수 없는 경계: 해변 양옆은 바위, 마을 서쪽과 뒤는 두 겹 철조망, 바다는 통 줄
-export function edges(sc,ga,ma,Q){const L=[];const rk=(x,z,s)=>L.push(M4(V(x,Math.max(H(x,z),-.3)+s*.25,z),E(rr(-.3,.3),R()*6.28,rr(-.3,.3)),V(s*rr(.9,1.2),s*rr(.9,1.5),s*rr(.9,1.2))));
+export function edges(sc,ga,ma,Q){const L=[],KZ=[];const rk=(x,z,s)=>(KZ.push((x>0?'r':'l')+Math.floor(z/18)),L).push(M4(V(x,Math.max(H(x,z),-.3)+s*.25,z),E(rr(-.3,.3),R()*6.28,rr(-.3,.3)),V(s*rr(.9,1.2),s*rr(.9,1.5),s*rr(.9,1.2))));
   for(const e of [-1,1])for(let z=14;z>(e<0?-113:-192);z-=2.6){if(z<-114.5&&z>-127.5)continue;const s=rr(2.4,3.4);rk(e*(59.6+s*.55),z,s);rk(e*(61.5+s),z+rr(-1,1),s*rr(.9,1.3))}
-  inst(sc,ga,ma,L);const g=new THREE.Group();LD.wire(g,[[-59,-114.6,-81,-114.6],[-81.2,-114.6,-81.2,-192.6],[-81,-193,59,-193],[-59.4,-114.2,-81,-113.8],[-81.8,-114.6,-81.8,-192.6],[-81,-193.6,59,-193.6]]);sc.add(g);
+  // 한 덩어리로 두면 안 보이는 쪽까지 늘 그린다. 옆·앞뒤 18m 씩 나눠 보이는 것만 그리고, 휴대폰에서는 그림자를 뺀다
+  {const C={};L.forEach((m,i)=>(C[KZ[i]]=C[KZ[i]]||[]).push(m));for(const k in C)inst(sc,ga,ma,C[k],Q.hi)}const g=new THREE.Group();LD.wire(g,[[-59,-114.6,-81,-114.6],[-81.2,-114.6,-81.2,-192.6],[-81,-193,59,-193],[-59.4,-114.2,-81,-113.8],[-81.8,-114.6,-81.8,-192.6],[-81,-193.6,59,-193.6]]);sc.add(g);
   const B=[];for(let x=-58;x<59;x+=3){const c=new THREE.CylinderGeometry(.3,.3,.85,10);c.rotateZ(Math.PI/2);c.translate(x,.05,13.4);B.push(c)}add(sc,merge(B),new THREE.MeshStandardMaterial({color:0x6a4a38,roughness:.8}))}
 
 // 기관총 진지의 모래주머니 반원(바깥 기관총): 앞이 ry 쪽

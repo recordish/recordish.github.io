@@ -426,5 +426,5 @@ function pen(r=.011,o=vm.o,gun=vm.gun){const rc=new THREE.Raycaster(),out=[],one
 // 화면에 보일 글의 재료
 const info=()=>({n:NAT,tot:TOT,gun:GUN,suf:G.stage===5?` (${mgs.filter(g=>g.k==='bk'&&g.g===0&&g.dead).length}/2)`:'',them:DE?'ally':'DE',ex:GB?[G.sm,canS(),canB()]:null,key:[G.sm,canS(),canB(),mgs.filter(g=>g.dead).length].join()});
 window.__g={G,NAT,GT,pen,get kit(){return kit},lift,mount,unmount,step,render,begin,setup,bomb,reload,toss,smoke,cover,revive,stage,blk,chest,foes,alive,canS,canB,turn,PH,SAT,SEN,ruin,mkNav,get men(){return men},get foe(){return foe},get boats(){return boats},get cam(){return cam},get scene(){return scene},get vm(){return vm},get mgs(){return mgs},get nav(){return nav},get ren(){return ren},get nades(){return nades},cov,BX,V,H,size,Q,UI,A,CO,W,fx:()=>fx};
-UI.init({G,begin,revive,reload,toss,smoke,cover,info,touch,A});
+Soldier.lod=touch&&!Qs.has('nolod');UI.init({G,begin,revive,reload,toss,smoke,cover,info,touch,A});
 load().catch(e=>{console.error(e);UI.fail(e)});

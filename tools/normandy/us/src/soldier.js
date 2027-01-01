@@ -66,7 +66,9 @@ export class Soldier{
   pose(k){this.want=k}
   update(dt,cam,far){const b=this.b,k=this.want||'idle';this.t+=dt;const d=cam.position.distanceTo(this.g.position);const near=d<13;for(const m of this.hi)m.visible=near;for(const m of this.lo)m.visible=!near;
     if(this.dead)return this.fall(dt);
-    if(d>85&&far&1){this.acc=(this.acc||0)+dt;if(this.acc<.05){this.g.position.set(this.x,this.y,this.z);return}dt=this.acc;this.acc=0}
+    // 휴대폰(Soldier.lod): 멀거나 등 뒤에 있는 병사는 동작을 덜 자주 계산한다(24m 넘으면 두 번에 한 번, 60m 넘거나 등 뒤면 서너 번에 한 번). 몸과 총이 함께 움직이게 자리도 그때만 옮긴다
+    if(Soldier.lod){const e=cam.matrixWorld.elements,p=this.g.position,bk=d>8&&(p.x-cam.position.x)*e[8]+(p.y-cam.position.y)*e[9]+(p.z-cam.position.z)*e[10]>d*.35,gp=bk?.1:d>60?.066:d>24?.045:0;if(gp&&!this.first){this.acc=(this.acc||0)+dt;if(this.acc<gp)return;dt=this.acc;this.acc=0}}
+    else if(d>85&&far&1){this.acc=(this.acc||0)+dt;if(this.acc<.05){this.g.position.set(this.x,this.y,this.z);return}dt=this.acc;this.acc=0}
     for(const n in this.w){this.w[n]=lerp(this.w[n],n===k?1:0,this.first?1:1-Math.exp(-dt*(k==='crouch'?6:9)));const a=this.ac[n];a.setEffectiveWeight(this.w[n]);}
     this.ac.run.setEffectiveTimeScale(this.stp*Math.max(.7,this.sp/5.84));this.ac.run2.setEffectiveTimeScale(this.stp*Math.max(.7,this.sp/2.9));this.ac.walk.setEffectiveTimeScale(Math.max(.6,this.sp/1.05));this.ac.hurt.setEffectiveTimeScale(Math.max(.7,this.sp/3.45));this.mx.update(dt);
     this.g.position.set(this.x,this.y,this.z);this.g.rotation.set(0,this.yaw,0);const L=1-Math.exp(-dt*7);this.lean=lerp(this.lean,k==='run'?.30:k==='run2'?.22:k==='crouch'?-.05:.05,L);
