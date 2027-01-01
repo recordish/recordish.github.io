@@ -40,9 +40,10 @@ export function H0(x,z){
   return h;
 }
 // 자주 묻는 높이는 표로 만들어 둔다
-const GX=-76,GZ=-290,GS=.4,GW=381,GH=756;let HT=null;
-export function initH(){HT=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)HT[j*GW+i]=H0(GX+i*GS,GZ+j*GS)}
-export function H(x,z){if(HT){const a=(x-GX)/GS,b=(z-GZ)/GS;if(a>=0&&b>=0&&a<GW-1.001&&b<GH-1.001){const i=a|0,j=b|0,u=a-i,v=b-j,k=j*GW+i;return (HT[k]*(1-u)+HT[k+1]*u)*(1-v)+(HT[k+GW]*(1-u)+HT[k+GW+1]*u)*v}}return H0(x,z)}
+let GX=-76,GZ=-290,GS=.4,GW=381,GH=756,HT=null,HF=H0;
+// f: 다른 지도(영국·프랑스·독일의 마을 해안)의 높이 함수. 없으면 미국 편 절벽 해안
+export function initH(f,gx=-76,gz=-290,gw=381,gh=756){if(f)HF=f;GX=gx;GZ=gz;GW=gw;GH=gh;HT=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)HT[j*GW+i]=HF(GX+i*GS,GZ+j*GS)}
+export function H(x,z){if(HT){const a=(x-GX)/GS,b=(z-GZ)/GS;if(a>=0&&b>=0&&a<GW-1.001&&b<GH-1.001){const i=a|0,j=b|0,u=a-i,v=b-j,k=j*GW+i;return (HT[k]*(1-u)+HT[k+1]*u)*(1-v)+(HT[k+GW]*(1-u)+HT[k+GW+1]*u)*v}}return HF(x,z)}
 export const N=(x,z,e=.4)=>V(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();
 
 export const TEX={};
@@ -68,14 +69,14 @@ function mask(){const W=576,Hh=1248,c=document.createElement('canvas');c.width=W
 export const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(7.1,3.7);a*=.5;}return s;}`;
-export function terrain(U,hi){
-  const nx=hi?270:170,zs=[];const row=(a,b,s)=>{for(let z=a;z>b;z-=s)zs.push(z)};row(70,-34,hi?.8:1.4);row(-34,-100,hi?.6:1.1);row(-100,-119,hi?.45:.8);row(-119,-200,hi?.48:.8);row(-200,-268,hi?.8:1.3);row(-268,-420,6);
-  const xs=[];for(let i=0;i<=nx;i++){const t=i/nx*2-1;xs.push(Math.sign(t)*(Math.abs(t)*56+Math.pow(Math.abs(t),5)*190))}
+export function terrain(U,hi,o={}){
+  const nx=hi?270:170,zs=[];const row=(a,b,s)=>{for(let z=a;z>b;z-=s)zs.push(z)};if(o.rows)o.rows(row);else{row(70,-34,hi?.8:1.4);row(-34,-100,hi?.6:1.1);row(-100,-119,hi?.45:.8);row(-119,-200,hi?.48:.8);row(-200,-268,hi?.8:1.3);row(-268,-420,6)}
+  const xs=[];for(let i=0;i<=nx;i++){const t=i/nx*2-1;xs.push((o.cx||0)+Math.sign(t)*(Math.abs(t)*(o.hw||56)+Math.pow(Math.abs(t),5)*190))}
   const P=new Float32Array(xs.length*zs.length*3),I=[];let k=0;for(const z of zs)for(const x of xs){P[k++]=x;P[k++]=H(x,z);P[k++]=z}
   const w=xs.length;for(let j=0;j<zs.length-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i;I.push(a,a+1,a+w,a+1,a+w+1,a+w)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({roughness:1,metalness:0,normalMap:TEX.sand_n});g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(P.length/3*2),2));
-  const S=hi?1024:512,L=['sand','wet','peb','grass','cliff','mud'];U.tD={value:texArray(L.map(n=>n+'_d'),S)};U.tN={value:texArray(L.map(n=>n+'_n'),S)};U.tR={value:texArray(L.map(n=>n+'_r'),S/2)};U.tM={value:mask()};
+  const S=hi?1024:512,L=o.layers||['sand','wet','peb','grass','cliff','mud'];U.tD={value:texArray(L.map(n=>n+'_d'),S)};U.tN={value:texArray(L.map(n=>n+'_n'),S)};U.tR={value:texArray(L.map(n=>n+'_r'),S/2)};U.tM={value:(o.mask||mask)()};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vWn=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -86,14 +87,15 @@ export function terrain(U,hi){
     .replace('#include <map_fragment>',`
       vec2 p=vW.xz;float d=-p.y;float n1=fb(p*.09),n2=vn(p*.6),n3=fb(p*.35+9.);gM=smoothstep(.35,.65,vn(p*.23));gA=p*.30;gB=mat2(.8,.6,-.6,.8)*p*.19+.37;
       float w=d+3.*sin(p.x*.05)+2.*n1;float slope=1.-normalize(vWn).y;
-      float peb=smoothstep(92.,97.,w+n3*5.)*(1.-smoothstep(103.,109.,w+n3*6.));peb=max(peb,smoothstep(.60,.68,n3)*.8*smoothstep(12.,30.,d)*(1.-smoothstep(100.,104.,d)));
+${o.zone||`      float peb=smoothstep(92.,97.,w+n3*5.)*(1.-smoothstep(103.,109.,w+n3*6.));peb=max(peb,smoothstep(.60,.68,n3)*.8*smoothstep(12.,30.,d)*(1.-smoothstep(100.,104.,d)));
       float top=vW.y>14.?1.:0.;float gr=top;float cl=smoothstep(.36,.50,slope+n3*.14)*step(103.,d)*(1.-top);
+`}
       gWet=1.-smoothstep(26.,88.,d+n1*30.-12.);
       gPud=smoothstep(.50,.56,fb(vec2(p.x*.10,p.y*.045)+3.))*(1.-smoothstep(38.,72.,d))*smoothstep(-2.,6.,d)*(1.-peb);
-      vec3 mk=texture2D(tM,vec2((p.x+72.)/144.,(12.-p.y)/312.)).rgb;gScorch=smoothstep(.12,.75,mk.r*1.15+n3*.35-.2);float mud=top*smoothstep(.30,.62,mk.g+(n3-.5)*.55+smoothstep(.20,.42,slope)*.8);
+      vec3 mk=texture2D(tM,vec2((p.x+72.)/144.,(12.-p.y)/312.)).rgb;gScorch=smoothstep(.12,.75,mk.r*1.15+n3*.35-.2);float mud=${o.mud||'top*smoothstep(.30,.62,mk.g+(n3-.5)*.55+smoothstep(.20,.42,slope)*.8)'};
       vec3 cs=mix(td(0.,gA,gB,gM)*1.18,td(1.,gA*.8,gB*.9,gM)*vec3(1.12,1.06,1.0),clamp(gWet*.75+.25*smoothstep(.45,.6,n1),0.,1.));
       vec3 cp=td(2.,p*.42,gB*2.2,gM)*vec3(.66,.66,.65);vec3 cg=td(3.,gA*1.1,gB,gM);cg=mix(vec3(dot(cg,vec3(.3,.6,.1))),cg,.75)*vec3(.82,1.22,.72);
-      vec2 cu=vec2(p.x+p.y*.4,vW.y*1.3)*.11;vec3 cc=pow(texture(tD,vec3(cu,4.)).rgb,vec3(2.2));cc=mix(vec3(dot(cc,vec3(.3,.6,.1))),cc,.22)*vec3(.62,.58,.47);
+      vec2 cu=vec2(p.x+p.y*.4,vW.y*1.3)*.11;${o.cc||'vec3 cc=pow(texture(tD,vec3(cu,4.)).rgb,vec3(2.2));cc=mix(vec3(dot(cc,vec3(.3,.6,.1))),cc,.22)*vec3(.62,.58,.47);'}
       cg*=.55+.9*fb(p*.16+20.);
       vec3 cm=td(5.,gA*1.25,gB*1.1,gM)*vec3(1.55,1.34,1.05);cg=mix(cg,cm,mud);
       vec3 c=mix(cs,cp,peb);c=mix(c,cg,gr);c=mix(c,cc,cl);
@@ -107,10 +109,10 @@ export function terrain(U,hi){
       float swash=smoothstep(3.5,-1.,d+1.4*sin(uT*.55+p.x*.03)+n1*2.);gPud=max(gPud,swash*.9);
       c=mix(c,c*vec3(.42,.40,.38),gScorch*.75);gPud*=1.-gScorch*.6;
       c*=mix(1.,.50,gPud);gR=mix(gR,.13,gPud);q=mix(q,vec3(.5,.5,1.),gPud*.93);c*=.86+.3*n1;gG=q*2.-1.;
-      c*=mix(vec3(.88,.86,.83),vec3(1.),gr);c*=1.-gr*.62*smoothstep(.50,.60,fb(p*.21+40.))*smoothstep(112.,124.,d);diffuseColor.rgb=c;`)
+      c*=mix(vec3(.88,.86,.83),vec3(1.),gr);c*=1.-gr*.62*smoothstep(.50,.60,fb(p*.21+40.))*smoothstep(112.,124.,d);${o.post||''}diffuseColor.rgb=c;`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;')
     .replace('#include <normal_fragment_maps>',`vec3 wn=normalize(vWn);vec3 tt=normalize(vec3(1,0,0)-wn*wn.x),bb=normalize(cross(tt,wn));wn=normalize(tt*gG.x*1.25+bb*-gG.y*1.25+wn*max(gG.z,.2));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`)};
-  const o=new THREE.Mesh(g,m);o.receiveShadow=true;return o}
+  const ms=new THREE.Mesh(g,m);ms.receiveShadow=true;return ms}
 
 export function water(U){
   // 반복되는 물결 노멀
@@ -153,7 +155,7 @@ export function lcvp(){
   const ramp=new THREE.Group();ramp.position.set(0,.24,-L/2+.05);const Q=[bx(2.95,1.95,.09,0,.98,0)],E=[];for(let i=0;i<4;i++)Q.push(bx(.10,1.9,.09,-1.2+i*.8,.98,-.08));for(let i=0;i<7;i++)E.push(bx(2.7,.045,.05,0,.2+i*.28,.07));Q.push(bx(2.95,.12,.11,0,1.92,0),bx(2.95,.10,.11,0,.06,0));
   ramp.add(new THREE.Mesh(merge(Q,.35),hull),new THREE.Mesh(merge(E,.6),wood));g.add(ramp);g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});g.userData.ramp=ramp;return g}
 
-export function obstacles(sc,cov){
+export function obstacles(sc,cov,o={}){
   const rust=gray(std('rust',1,{color:0x9d958e,roughness:.85,metalness:.15}),'.45','1.15,1.1,1.05'),wood=std('wood',1,{color:0xc6bba8});
   // 체코 고슴도치: L자 강철 세 개
   const L=[];const beam=q=>{const a=bx(.14,.018,1.9,0,-.06,0),b=bx(.018,.14,1.9,-.06,0,0),c=bx(.14,.018,1.9,0,.06,0);for(const g of [a,b,c]){g.applyQuaternion(q);L.push(g)}};
@@ -166,7 +168,7 @@ export function obstacles(sc,cov){
   for(const [x,z] of [[-6,-9],[9,-7],[-17,-6],[20,-9],[-29,-10],[33,-8],[44,-10],[-42,-9],[-15,-32],[17,-30],[-30,-42],[38,-40]]){const y=H(x,z);lg(V(x,y-.4,z+3.4),V(x+rr(-.2,.2),y+2.4,z-1.6),.15);lg(V(x-.9,y-.4,z-2),V(x,y+2.2,z-1.2),.12);lg(V(x+.9,y-.4,z-2),V(x,y+2.2,z-1.2),.12);cov.push({x,z:z-1.4,r:.5,h:1.6,k:'log'})}
   for(let i=0;i<26;i++){const x=rr(-62,62),z=rr(-16,-2)+(i%2?-22:0),y=H(x,z);lg(V(x,y-.5,z),V(x+rr(-.25,.25),y+rr(1.4,2.5),z+rr(-.3,.3)),.11)}
   // 자갈 둑 위 말뚝 벽
-  for(let x=-90;x<90;x+=.36){const zz=-(98.6-3*Math.sin(x*.05)-2*noise(x*.07,3.3));if(noise(x*.14,8)>.66&&Math.abs(x)>5){const y=H(x,zz);lg(V(x,y-.8,zz),V(x+rr(-.03,.03),y+rr(.45,.95),zz+rr(-.06,.06)),rr(.14,.18))}}
+  if(!o.nowall)for(let x=-90;x<90;x+=.36){const zz=-(98.6-3*Math.sin(x*.05)-2*noise(x*.07,3.3));if(noise(x*.14,8)>.66&&Math.abs(x)>5){const y=H(x,zz);lg(V(x,y-.8,zz),V(x+rr(-.03,.03),y+rr(.45,.95),zz+rr(-.06,.06)),rr(.14,.18))}}
   const w=new THREE.Mesh(merge(T),wood);w.castShadow=w.receiveShadow=true;sc.add(w);
 }
 export function ships(sc){

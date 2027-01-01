@@ -17,11 +17,17 @@ export const GT={R:[[-.37,-.008,0],[.55,.7,-.1],[-.3,.2,-.85],.075,.022],L:[[.07
 export class Kit{
   constructor(gl,rifle,T){this.root=gl.scene;this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
     const S=THREE.MeshStandardMaterial,mk=(map,n,o)=>new S({map,normalMap:n,roughness:.92,...o});this.mat={};
-    for(const nat of ['us','de']){this.mat[nat]=[0,1,2].map(i=>mk(T[nat+'_body'],T.body_n,{color:new THREE.Color().setScalar([1,.86,.74][i]).multiply(new THREE.Color([0xffffff,0xfff4e4,0xf0f4ea][i]))}))}
+    for(const nat of ['us','de','gb','fr']){const bt=T[(nat==='fr'?'gb':nat)+'_body'];if(!bt)continue;this.mat[nat]=[0,1,2].map(i=>mk(bt,T.body_n,{color:new THREE.Color().setScalar([1,.86,.74][i]).multiply(new THREE.Color([0xffffff,0xfff4e4,0xf0f4ea][i]))}))}
     this.heads={us:['a','b','c','d'].map(k=>mk(T['us_head_'+k],T[k==='a'?'head_n_a':'head_n_b'],{roughness:.62})),de:['b','c'].map(k=>mk(T['de_head_'+k],T.head_n_b,{roughness:.62}))};
-    this.gear=new S({vertexColors:true,roughness:.92,normalMap:T.cloth_n,normalScale:new THREE.Vector2(.9,.9),map:T.cloth_d});this.helm=new S({vertexColors:true,roughness:.62,metalness:.12,normalMap:T.hull_n,map:T.helm_d});
+    this.gear=new S({vertexColors:true,roughness:.92,normalMap:T.cloth_n,normalScale:new THREE.Vector2(.9,.9),map:T.cloth_d});this.gearN={gb:new S({vertexColors:true,roughness:.92,normalMap:T.cloth_n,normalScale:new THREE.Vector2(.9,.9),map:T.cloth_d,color:0xd6c79a})};this.gearN.fr=this.gearN.gb;this.helm=new S({vertexColors:true,roughness:.62,metalness:.12,normalMap:T.hull_n,map:T.helm_d});
     // 기본 자세의 손 방향
     this.root.updateMatrixWorld(true);const b=n=>this.root.getObjectByName(n);this.hand={};for(const s of ['L','R']){const h=b(s+'_Hand'),f=b(s+'_Forearm');const F=wp(h,V()).sub(wp(f,V())).normalize();const th=V(0,0,1);const pn=F.clone().cross(th).normalize();if(pn.y>0)pn.negate();pn.y=pn.y;this.hand[s]={B:basis(F,pn).invert().multiply(wq(h,new THREE.Quaternion()))}}
+    // 영국 철모(챙 넓은 접시 모양)와 프랑스 코만도의 초록 베레: 미국 철모 자리를 기준으로 만들어 머리 뼈에 붙인다
+    {let hm=null;this.root.traverse(k=>{if(k.isSkinnedMesh&&/us_helmet/.test(k.name+k.parent.name)&&!hm)hm=k});const hb=b('Head');if(hm&&hb){hm.geometry.computeBoundingBox();const bb=hm.geometry.boundingBox.clone().applyMatrix4(hm.matrixWorld),c=bb.getCenter(V()),r=(bb.max.x-bb.min.x)/2,top=bb.max.y,inv=hb.matrixWorld.clone().invert();this.heads.gb=this.heads.us;this.heads.fr=this.heads.us;
+      const P2=(x,y)=>new THREE.Vector2(x,y),lat=(pts,n=22)=>new THREE.LatheGeometry(pts,n);
+      const br=lat([P2(.001,.0),P2(r*.45,-.012),P2(r*.80,-.045),P2(r*.96,-.088),P2(r*1.0,-.108),P2(r*1.42,-.128),P2(r*1.45,-.134),P2(r*1.0,-.116),P2(r*.92,-.09),P2(.001,-.02)]);br.scale(1,1,1.12);br.rotateX(-.06);br.translate(c.x,top+.012,c.z+.004);br.applyMatrix4(inv);br.computeVertexNormals();
+      const be=lat([P2(.001,.0),P2(r*.6,-.006),P2(r*1.02,-.03),P2(r*1.12,-.055),P2(r*1.02,-.078),P2(r*.93,-.085),P2(r*.93,-.118),P2(r*.88,-.118),P2(r*.86,-.08),P2(.001,-.03)],20);{const p=be.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);if(y>-.08)p.setXYZ(i,x+(.03+.25*x)*(1+y*9),y-Math.max(0,x)*.32*(1+y*9),p.getZ(i))}}be.rotateX(-.10);be.translate(c.x,top-.006,c.z+.012);be.applyMatrix4(inv);be.computeVertexNormals();
+      this.hat={gb:[br,new S({color:0x4f4c33,roughness:.78,metalness:.1,normalMap:T.hull_n})],fr:[be,new S({color:0x2c4630,roughness:1,normalMap:T.cloth_n})]}}}
     const P=GRIP;this.G={};for(const k in P)this.G[k]={L:this.grip('L',P[k]),R:this.grip('R',P[k])};
   }
   handQ(s,F,P){return basis(F,P).multiply(this.hand[s].B)}
@@ -33,11 +39,12 @@ export class Kit{
 const AW={hip:{p:[-.10,-.20,.30],f:[.42,.16,.9]},port:{p:[-.03,-.17,.30],f:[.78,.50,.38]},aim:{p:[-.115,.155,.36],f:[0,0,1]}};
 export class Soldier{
   constructor(kit,sc,o){Object.assign(this,{kit,sc,nat:'us',x:0,z:0,y:0,yaw:Math.PI,st:'run',hp:1,t:R()*9,aim:0,port:1,sp:0,lean:0,fire:0,dead:0},o);const g=this.g=SKC(kit.root);this.b={};g.traverse(k=>{if(k.isBone)this.b[k.name]=k});
-    const nat=this.nat,hd=kit.heads[nat],head=hd[Math.floor(R()*hd.length)],bod=kit.mat[nat][Math.floor(R()*3)],lite=this.lite;this.hi=[];this.lo=[];
+    const nat=this.nat,gn=nat==='gb'||nat==='fr'?'us':nat,hd=kit.heads[nat],head=hd[Math.floor(R()*hd.length)],bod=kit.mat[nat][Math.floor(R()*3)],lite=this.lite;this.hi=[];this.lo=[];
     g.traverse(k=>{const n=(k.parent&&!k.isSkinnedMesh?'':(k.name||''))||'';if(!k.isSkinnedMesh)return;let nm=k.name,p=k.parent;const own=/body|gear|mask|helmet|arms/.test(nm)?nm:p.name;const base=own.replace(/_\d+$/,'');k.castShadow=k.receiveShadow=true;k.frustumCulled=false;
-      const mn=k.material.name;k.material=mn==='body'?bod:mn==='head'?head:mn==='helmet'?kit.helm:kit.gear;let on=false;
-      if(base==='body'){on=1;this.hi.push(k)}else if(base==='body_lo'){on=1;this.lo.push(k)}else if(base===nat+'_gear'){on=1;this.hi.push(k)}else if(base===nat+'_gear_lo'){on=1;this.lo.push(k)}else if(base===nat+'_helmet')on=1;else if(base==='us_mask'&&nat==='us'&&R()<.6)on=1;k.visible=!!on;k.userData.on=!!on});
+      const mn=k.material.name;k.material=mn==='body'?bod:mn==='head'?head:mn==='helmet'?kit.helm:kit.gearN?.[nat]||kit.gear;let on=false;
+      if(base==='body'){on=1;this.hi.push(k)}else if(base==='body_lo'){on=1;this.lo.push(k)}else if(base===gn+'_gear'){on=1;this.hi.push(k)}else if(base===gn+'_gear_lo'){on=1;this.lo.push(k)}else if(base===nat+'_helmet')on=1;else if(base==='us_mask'&&nat==='us'&&R()<.6)on=1;k.visible=!!on;k.userData.on=!!on});
     const rem=[];g.traverse(k=>{if(k.isSkinnedMesh&&!k.userData.on)rem.push(k)});rem.forEach(k=>k.removeFromParent());
+    if(kit.hat&&kit.hat[nat]&&!this.nohat){const h=new THREE.Mesh(...kit.hat[nat]);h.castShadow=true;this.b.Head.add(h);this.hat=h}
     this.sz=rr(.97,1.04);g.scale.setScalar(this.sz);sc.add(g);this.mx=new THREE.AnimationMixer(g);this.ac={};for(const n in kit.clips){const a=this.ac[n]=this.mx.clipAction(kit.clips[n]);a.enabled=true;a.setEffectiveWeight(0);a.play();if(n==='crin'){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}else a.time=R()*kit.clips[n].duration}
     this.w={run:0,run2:0,walk:0,idle:0,crouch:0,hurt:0};this.gun=kit.rifle.lo.clone();sc.add(this.gun);this.gq=new THREE.Quaternion();this.gp=V();this.first=1;this.stp=rr(.94,1.06);this.pit=0;this.fing('R','trig');this.fing('L','cup')}
   fing(s,k,f=1){for(const [n,q] of this.kit.G[k][s]){const o=this.b[n];if(f>=1)o.quaternion.copy(q);else o.quaternion.slerp(q,f)}}

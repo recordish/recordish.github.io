@@ -1,13 +1,14 @@
-Normandy D-Day, United States campaign (us/) - third-party material
+Normandy D-Day, new-graphics campaigns (us/, gb/, fr/, de/) - third-party material
 
 Soldier body, skeleton and base motion
   Microsoft Rocketbox Avatar Library - MIT License
   Copyright (c) Microsoft Corporation
   https://github.com/microsoft/Microsoft-Rocketbox
-  Uniforms, helmets, faces and extra poses were reworked for this game.
+  Uniforms, helmets, berets, faces and extra poses were reworked for this game.
 
 Rocks, cliff faces, grass, rifle, stick grenade, crate, ground, wood, bark,
-concrete, sandbag and cloth surfaces, and the sky lighting
+concrete, sandbag, cloth, plaster, brick, roof tile, cobblestone and stone wall
+surfaces, and the sky lighting
   Poly Haven - CC0 (public domain)
   https://polyhaven.com
 

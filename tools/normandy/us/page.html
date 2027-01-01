@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>if(/^(www\.)?recordish\.com$|\.github\.io$/.test(location.hostname))location.replace('https://normandy.recordish.com/us/'+location.search);(function(){try{if(document.createElement('canvas').getContext('webgl2'))return}catch(e){}location.replace('../?us=old#us')})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex">
 <meta name="description" content="The Normandy coast, June 6, 1944. A first-person D-Day landing game in your browser.">
-<link rel="icon" type="image/svg+xml" href="../icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--BASE--><link rel="icon" type="image/svg+xml" href="../icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Normandy D-Day BETA</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -39,7 +39,7 @@ html,body{height:100%;overflow:hidden;background:#23272a;color:var(--ink);font-f
 #bA{right:calc(112px + var(--sr));bottom:calc(74px + var(--sb))}
 #bR{right:calc(106px + var(--sr));bottom:calc(142px + var(--sb))}
 #bC{right:calc(20px + var(--sr));bottom:calc(178px + var(--sb))}
-#bG{right:calc(86px + var(--sr));bottom:calc(208px + var(--sb))}
+#bG{right:calc(86px + var(--sr));bottom:calc(208px + var(--sb))}#bS{right:calc(20px + var(--sr));bottom:calc(246px + var(--sb))}#bB{right:calc(86px + var(--sr));bottom:calc(276px + var(--sb))}
 #bS{right:calc(152px + var(--sr));bottom:calc(232px + var(--sb));background:#4a5560b0}#bB{right:calc(20px + var(--sr));bottom:calc(244px + var(--sb));background:#4a5560b0}.t.off{display:none!important}
 #act{position:fixed;left:50%;bottom:calc(17% + var(--sb));transform:translateX(-50%);min-width:128px;min-height:48px;padding:0 18px;border:0;border-radius:6px;background:var(--amber);color:#1a1a12;font-size:15px;font-weight:700;display:none;touch-action:none}
 #joy{position:fixed;width:116px;height:116px;border-radius:50%;border:1.5px solid #e9e4d455;background:#1c1f1840;left:calc(22px + var(--sl));bottom:calc(76px + var(--sb));display:none;pointer-events:none}
@@ -100,11 +100,11 @@ canvas{display:block}#x{transition:opacity .15s}#x.k i{background:#ff8a5c}#mk{wi
 <div class="h" id="say" role="status"></div><div class="h" id="cov"></div><div class="h" id="bar"><b></b></div>
 <div class="h" id="life"><span id="lh"></span><i><b id="lf"></b></i></div><div class="h st" id="ammo"></div>
 <div id="joy"><b></b></div>
-<button class="t" id="bF"></button><button class="t" id="bA"></button><button class="t" id="bR"></button><button class="t" id="bC"></button><button class="t" id="bG"></button>
+<button class="t" id="bF"></button><button class="t" id="bA"></button><button class="t" id="bR"></button><button class="t" id="bC"></button><button class="t" id="bG"></button><!--EU-->
 <button id="act"></button><button id="pau" aria-label="Pause">II</button>
 <div class="m on" id="mL"><h2 class="st" id="lT"></h2><p><b id="lU"></b><br><span id="lM"></span></p><p class="dim" id="lH"></p><dl class="ks" id="kl"></dl><div id="lw"><div id="lp"><b id="lb"></b></div></div><button id="go" hidden></button><button class="s" id="lB"></button><p class="dim" id="lV"></p></div>
 <div class="m" id="mP"><h2 class="st" id="pT"></h2><button id="pG"></button><button class="s" id="pR"></button><button class="s" id="sd"></button><label><span id="pS"></span><input id="sens" type="range" min=".4" max="2.2" step=".1"></label><button class="s" id="pK"></button><dl class="ks" id="pKl" hidden></dl><button class="s" id="pB"></button><p class="dim" id="pV"></p></div>
 <div class="m" id="mD"><h2 class="st" id="dT"></h2><p id="dI"></p><button id="dG"></button></div>
 <div class="m" id="mE"><h2 class="st" id="eT"></h2><p id="eI"></p><p class="dim" id="eH"></p><button id="eA"></button><button class="s" id="eG"></button></div>
-<script>/*MAN*/</script><script src="us.js?v=/*V*/"></script><script async src="https://recordish.com/sso.js"></script>
+<script>/*MAN*/</script><script src="/*JS*/?v=/*V*/"></script><script async src="https://recordish.com/sso.js"></script>
 </body></html>

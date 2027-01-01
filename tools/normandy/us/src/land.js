@@ -44,10 +44,12 @@ export const conc=()=>{const m=std('conc',1,{color:0xffffff});m.onBeforeCompile=
     // 거푸집 줄, 빗물 자국, 이끼, 파편 자국
     float bd=abs(fract(w_.y*2.2)-.5);c_*=1.-.16*smoothstep(.46,.5,bd)*step(abs(vWn.y),.6);float st=fb(vec2(w_.x*1.4,w_.y*.16));c_*=mix(1.,.55,smoothstep(.45,.72,st)*step(abs(vWn.y),.6));float ms=fb(w_*.55+4.);c_=mix(c_,c_*vec3(.62,.72,.42),smoothstep(.50,.72,ms)*.75);
     vec2 cp=w_*1.15;vec2 ci=floor(cp);vec2 cf=fract(cp)-.5-(vec2(h21(ci),h21(ci+7.))-.5)*.6;float cr=h21(ci+3.);float ch=step(.72,cr)*(1.-smoothstep(.05,.05+.17*cr,length(cf)+.09*(vn(w_*9.)-.5)));c_=mix(c_,c_*.48+.02,ch*.85);diffuseColor.rgb=c_*.92;`)};return m};
-export function mgBunker(sc,m,x,z,ry){const y=H(x,z-2)+.05,g=new THREE.Group();
+export function mgBunker(sc,m,x,z,ry){const y=H(x-2*Math.sin(ry),z-2*Math.cos(ry))+.05,g=new THREE.Group();
   const A=[bx(8.4,1.25,.9,0,.05,.1),bx(8.6,.9,2.6,0,2.95,-.45),bx(2.4,1.7,.95,-3.0,1.65,.1),bx(2.4,1.7,.95,3.0,1.65,.1),bx(1,3.4,5,-3.7,1.2,-2.6),bx(1,3.4,5,3.7,1.2,-2.6),bx(2.9,3.4,.9,-2.75,1.2,-5),bx(2.9,3.4,.9,2.75,1.2,-5),bx(8.6,.55,5.6,0,3.05,-2.8),bx(.45,1.1,1.5,-1.75,1.6,.55,0,.5,0),bx(.45,1.1,1.5,1.75,1.6,.55,0,-.5,0),bx(11,2.6,3,0,-1.4,-.6)];
   add(g,merge(A,.22),m);g.position.set(x,y,z);g.rotation.y=ry;sc.add(g);g.updateMatrixWorld();
-  box(x-3.5,z-2.6,1.6,6,y-1,y+3.3);box(x+3.5,z-2.6,1.6,6,y-1,y+3.3);box(x-2.75,z-5,2.9,1.1,y-1,y+3.3);box(x+2.75,z-5,2.9,1.1,y-1,y+3.3);box(x,z,8.4,1.0,y-1,y+.7);box(x,z-2.8,8.6,5.6,y+2.6,y+3.4,1);
+  // 옆을 보는 벙커(카지노 옆)는 막는 상자도 돌려 놓는다
+  const q=Math.abs(Math.sin(ry))>.7?Math.sign(Math.sin(ry)):0,rb=(dx,dz,w,d,y0,y1,k)=>q?box(x+dz*q,z-dx*q,d,w,y0,y1,k):box(x+dx,z+dz,w,d,y0,y1,k);
+  rb(-3.5,-2.6,1.6,6,y-1,y+3.3);rb(3.5,-2.6,1.6,6,y-1,y+3.3);rb(-2.75,-5,2.9,1.1,y-1,y+3.3);rb(2.75,-5,2.9,1.1,y-1,y+3.3);rb(0,0,8.4,1.0,y-1,y+.7);rb(0,-2.8,8.6,5.6,y+2.6,y+3.4,1);
   return {g,muzzle:g.localToWorld(V(0,1.28,.95)),slot:g.localToWorld(V(0,-.05,-.75))}}
 // 모래주머니
 const bagG=()=>{const g=new THREE.BoxGeometry(.58,.19,.33,6,3,4),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i)/.29,y=p.getY(i)/.095,z=p.getZ(i)/.165;const k=1-.38*Math.pow(Math.abs(x),3.2);const r=1-.16*(z*z)*(y*y);p.setXYZ(i,x*.29*(1-.06*y*y),y*.095*k*(1-.22*z*z)+.006*Math.sin(x*9+z*7),z*.165*(1-.30*Math.pow(Math.abs(x),4))*r*(1-.12*y*y))}g.computeVertexNormals();const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)*2.2,p.getZ(i)*2.2+p.getY(i)*2);return g};

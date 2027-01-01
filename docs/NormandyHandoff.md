@@ -73,5 +73,17 @@
   - 재료는 상업용으로 쓸 수 있는 것만 쓴다: 병사는 Microsoft Rocketbox(MIT), 바위·총·풀·바닥·하늘은 Poly Haven(CC0). 목록은 `us/a/LICENSES.txt`. Sketchfab 은 쓰지 않는다(사용자 결정). 동료 게임의 Ready Player Me 병사(비영리 전용)는 쓰지 않는다
   - 손가락 뼈가 있는 병사 모형이라 총 쥔 손 모양을 `soldier.js` 의 `GRIP`(손가락 굽힘)과 `GT`(손 자리)로 맞춘다
   - Worker `normandy-site` 는 `/us/`, `/us/us.js`, `/us/a/<파일>` 을 규칙으로 받아 준다(`tools/normandy/site/worker.js`)
-- 다음 할 일(2027-01-01 사용자 결정 "다른국가들도 전부 완성하기"): 영국·프랑스·독일 편도 미국 편처럼 새 그래픽으로 만들고 배포한다. 미국 편의 `src/`(병사 `soldier.js`, 지형 `land.js`·`world.js`, 길찾기 `nav.js`, 화면 `ui.js`, 소리 `audio.js`)를 함께 쓰고, 임무 순서·글·인원·조작은 game.js 의 것을 그대로 따른다. 손 모양은 `GRIP`·`GT` 를 그대로 쓴다
-  - 만들 때 쓴 도구는 `tools/normandy/us/dev/`: `sh.js`(로컬 서버로 `us/?pr=1` 을 열어 `bot.js` 와 함께 장면을 찍는다, `go.sh` 가 빌드 후 여러 개를 함께 돌린다), `s3.py`(Blender `bpy` 로 Rocketbox 병사를 손가락 뼈까지 살려 `soldier.glb` 로 내보낸다. 원본은 github.com/microsoft/Microsoft-Rocketbox), `get.py`·`tex.py`(Poly Haven 재료 받기), `vo2.py`(ElevenLabs 목소리). 안의 폴더 경로는 만든 세션의 임시 폴더라 새로 맞춰야 한다
+- 영국·프랑스·독일 편 새 그래픽(2027-01-01 사용자 결정 "다른국가들도 전부 완성하기", 0.9.27~): 첫 화면에서 나라를 누르면 `gb/`·`fr/`·`de/` 화면으로 간다(game.js 의 `NEW` 에 있는 나라만). 세 나라는 코드 하나(`tools/normandy/us/src/eu.js` → `public/normandy/us/eu.js`)와 `us/a/` 재료를 함께 쓰고, 나라별 `index.html` 은 `<base href="../us/">` 와 `window.__N` 만 다르다. 빌드는 미국 편과 같은 `build.sh` 가 한 번에 한다
+  - 지도는 마을 해안 하나(`src/coast.js`): 바다(z>0) → 모래 해변 → 방파제(-84, 가운데 |x|<3.5 만 열림) → 철조망(-89, 가운데 |x|<4 틈) → 모래언덕 벙커 둘과 참호(-98~-101) → 바닷가 길(-105~-112) → 앞줄 집(-121) → 안길(-130~-140) → 뒷줄 집(-147) → 마을 뒤(-192). 예전 지도의 자리를 **z 만 84 내려** 옮겼다(예전 z - 84 = 새 z, x 는 그대로). 땅 높이는 `He`, 길·포장·그을음 자리는 `mask`, 땅 칠하기 규칙은 `GROUND`(world.js 의 `terrain(U,hi,o)` 에 넘긴다)
+  - 집(`village`)은 벽 조각으로 지어 1층은 앞뒤 문으로 들어갈 수 있고 창은 진짜 구멍이다. 위층은 보이기만 하고 올라가지 못한다(계단 없음). 막는 상자 `BX` 의 종류: 0 벽, 1 지붕(사람은 지나감), 2 문 위(총알만), 3 철조망(사람만 막고 총알은 지나감)
+  - 임무 순서·글·인원·조작은 game.js 그대로: 영국 0→1→5→6(연막 T, 브렌 엄호 Q, 28명), 프랑스 31~37(잠입, 10명), 독일 11(24명 대 66명). 미국 편처럼 기관총 잡기(E)와 우리 편 기관총, 위층 오르기는 넣지 않았다
+  - 병사: `soldier.js` 의 나라 `gb`·`fr` 은 미국 장비 모형에 영국 군복 색(`gb_body.webp`, `dev/gb.py` 가 미국 군복을 다시 칠해 만든다)을 입히고, 머리에 영국 철모·초록 베레를 따로 만들어 얹는다(`kit.hat`)
+  - 기관총(`mgs`): `g` 0 은 영국·독일 편(벙커 둘, 바깥 셋, 안길 하나, 앞줄 집 위층 창 셋), 2 는 프랑스 편(카지노 벙커, 안길 하나). 독일 편에서는 우리 편 총이라 상륙군을 쏜다
+  - 프랑스: 초병 9명(`SEN`)과 증원, 들킴(`G.al`)·의심(`sus`) 규칙은 예전 `stealth` 를 옮겼다. 새벽빛은 `dawn()`, 카지노는 `ruin(true)` 로 잔해가 되고 길찾기 그물을 다시 만든다(`mkNav`)
+  - 독일: 상륙군은 해변(`land`) → 철조망이 뚫리면 틈(`gap`) → 모래언덕(`in`)으로 온다. 균형 값은 주소로 바꿔 볼 수 있다: `?mgk=.05,.02`(우리 기관총이 한 발에 쓰러뜨릴 확률), `?sup=.3`(상륙군 사격이 기관총을 누를 확률), `?dr=.6`(참호 소총 명중률). 지금 값에서 숨기만 하면 지고 숨으며 쏘면 이긴다
+  - 목소리는 영어·한국어(`w_<언어>_<나라>_<글>.mp3`, `dev/vo3.py`), 건물 재질은 Poly Haven(CC0): plw 회벽, brk 벽돌, roof·slate 지붕, cob 돌 포장, stw 돌담
+  - 예전 세 나라 임무는 game.js 에 그대로 있고 `?gb=old`·`?fr=old`·`?de=old` 로 한다. 새 화면을 못 여는 기기는 그 주소로 돌려보낸다. `play.js` 는 예전 것을 본다
+  - 시험: `node tools/normandy/us/dev/try.js gb 1 600`(나라, 1 숨는 사람·0 달리는 사람, 초) 이 그리지 않고 자동 플레이(`eubot.js`)를 돌려 한 줄로 알려 준다. 장면 사진은 `PAGE=gb/ node dev/sh.js 묶음.json 960 540`
+  - Worker `normandy-site` 는 `/gb/`·`/fr/`·`/de/`·`/us/eu.js` 도 받아 준다
+  - 아직 안 한 것: 집 위층 오르기, 기관총 잡기, 실제 휴대폰에서 속도 재기
+  - 만들 때 쓴 도구는 `tools/normandy/us/dev/`: `sh.js`·`go.sh`·`try.js`(위), `s3.py`(Blender `bpy` 로 Rocketbox 병사를 손가락 뼈까지 살려 `soldier.glb` 로 내보낸다. 원본은 github.com/microsoft/Microsoft-Rocketbox), `get.py`·`tex.py`(Poly Haven 재료 받기, 미국·독일 군복), `gb.py`(영국 군복), `vo2.py`·`vo3.py`(ElevenLabs 목소리). `s3.py`·`tex.py`·`get.py`·`vo2.py` 안의 폴더 경로는 만든 세션의 임시 폴더라 새로 맞춰야 한다. 빌드에는 `npm i three@0.188 esbuild` 를 깐 폴더를 `NM=<그 폴더>/node_modules` 로 알려 준다
