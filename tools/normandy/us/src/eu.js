@@ -21,7 +21,7 @@ const PIT=[[-11,-100.2],[10,-99.9],[-16,-108],[17,-109],[7,-132],[-19,-138],[-30
 const DPOS=[[-12.2,-100],[-9.8,-99.8],[8.8,-99.8],[11.3,-99.7],[-6,-100.3],[-3,-100.5],[3.2,-100.4],[6,-100.1],[-15.6,-100.2],[15.2,-100.2],[-20.6,-103],[21.4,-103],[-16,-108],[-36,-102],[17,-109],[-7,-105.5],[7.5,-105.8],[-2.5,-106.5],[2.8,-107],[37,-102],[-42,-108],[-10.5,-106.4],[11.5,-106.6]];
 const SEN=[[[17,-163],[4,-163]],[[-6.5,-155],[-6.5,-166]],[[-27,-157.6],[-27,-161]],[[-44.5,-154],[-57,-154]],[[-67,-141],[-67,-130]],[[-30,-135],[-34,-135]],[[30,-134],[16,-134]],[[-10,-137],[-24,-137]],[[-76,-160],[-76,-148]]];
 const PH=[-31,-155.2],SAT=[-59.7,-135];
-const MGK=(Qs.get('mgk')||'.05,.02').split(',').map(Number);const SUP=+(Qs.get('sup')||.3),DR=+(Qs.get('dr')||.6);// 독일 편 기관총이 한 발에 상륙군을 쓰러뜨릴 확률(달릴 때, 멈췄을 때)
+const MGK=(Qs.get('mgk')||'.05,.02').split(',').map(Number);const SUP=+(Qs.get('sup')||.3),DR=+(Qs.get('dr')||.6),BRK=(Qs.get('brk')||'.005,.04,.15').split(',').map(Number);// 독일 편 기관총이 한 발에 상륙군을 쓰러뜨릴 확률(달릴 때, 멈췄을 때)
 
 // ── 불러오기 ──
 const MAN=window.__M;
@@ -95,12 +95,14 @@ function setup(){
     const add=(b,n)=>{for(let i=0;i<n;i++){const s=seat(i),m=new Soldier(kit,scene,{nat:'gb',st:'boat',boat:b,sx:s[0],sz_:s[1],yaw:Math.PI,del:.2+i*.42+rr(0,.2),x:b.x+s[0],z:b.z+s[1],mine:1});m.crb=i%3===1;men.push(m)}};add(me,9);add(boats[1],9);add(boats[2],9);
     for(const [x,z] of [[-8.5,-41.6],[11.5,-37.4],[1.6,-35.4],[-19,-36.4]].slice(0,Q.hi?4:2))men.push(new Soldier(kit,scene,{nat:'gb',st:'cov',x,z,yaw:Math.PI,wait:rr(8,20)}));
     const corpse=(x,z,yaw)=>{const m=new Soldier(kit,scene,{nat:'gb',st:'dead',x,z,y:H(x,z),yaw});m.want='run';m.update(.016,cam);m.sp=.1;m.kill();for(let i=0;i<90;i++)m.fall(.03);men.push(m);m.prop=1};for(const [x,z] of [[-6,-13],[8,-29],[-14,-50],[-1,-52],[21,-31],[-1,-69]].slice(0,Q.hi?6:3))corpse(x,z,Math.PI+rr(-.8,.8));
-    for(const [x,z] of PIT)foe.push(e(x,trY(x,z),{top:1}));Object.assign(P,{x:.5,z:me.z+.8,boat:me})}
+    for(const [x,z] of PIT)foe.push(e(x,trY(x,z),{top:1}));{const L=men.filter(m=>m.mine);toBren(L[4],1);toBren(L[13],1)}Object.assign(P,{x:.5,z:me.z+.8,boat:me})}
   if(FR){Object.assign(G,{stage:31,cp:{stage:31,x:35,z:-157.5}});Object.assign(P,{x:35,z:-157.5,yaw:Math.PI/2,crouch:1});
     for(let i=0;i<9;i++){const m=new Soldier(kit,scene,{nat:'fr',st:'trail',x:36.6+i*1.3,z:-157-i%2*1.4,yaw:-Math.PI/2,mine:1,sh:2});m.y=H(m.x,m.z);men.push(m)}
     SEN.forEach((p,i)=>{const m=e(p[0][0],p[0][1],{st:'sen',p,k2:0,wt:rr(1,3),face:Math.PI,sus:0,hunt:0,via:null,sh:1,si:i});foe.push(m)});for(let i=0;i<12;i++){const m=e(0,-150,{st:'sen',p:[[0,-150],[0,-150]],res:1,sus:0,hunt:0,face:0,k2:0,wt:0,sh:1});m.dead=1;m.gone=1;m.show(false);foe.push(m)}}
   if(DE){Object.assign(G,{stage:11,cp:{stage:11,x:0,z:-100.9}});Object.assign(P,{x:0,z:-100.9,yaw:Math.PI,pitch:-.03});
     for(const [x,z] of DPOS){const m=e(x,trY(x,z),{st:'def',mine:1,up:R()<.5,cd:rr(1,3),sh:rr(1,4),yaw:0});men.push(m)}
+    // 셋은 앞줄 집 위층 창으로 올라가 쏜다
+    CO.HS.filter(h=>!h.brk&&h.st&&h.F>1&&h.z1>-119&&Math.abs(h.x)<50).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)).slice(0,3).forEach((h,j)=>{const m=men[[17,12,14][j]],i=winFree(h,1,0);if(i>=0)upGo(m,h,1,...winAt(h,0,i))});
     for(let i=0;i<(Q.hi?40:30);i++){const m=new Soldier(kit,scene,{nat:i%5<3?'gb':i%5<4?'us':'fr',st:'res',x:0,z:40});m.dead=1;m.gone=1;m.show(false);foe.push(m)}
     for(const [x,z1] of [[-14,3],[13,3.6],[-36,2.5],[38,3],[0,4]]){const g=lcvp();scene.add(g);boats.push({g,x,z:z1+rr(0,4),z1,sp:5,ramp:1,open:1,ro:1,stop:-9,yaw:rr(-.06,.06)})}}
   for(const g of mgs){g.act=g.g===(FR?2:0);g.on=g.act?1:0;g.hp=g.k==='bk'?2:1;g.cd=rr(.2,1.4);g.n=0;g.aim=V(0,0,-20);g.sup=0;g.dead=!g.act;if(g.man){scene.remove(g.man.g,g.man.gun);g.man=null}g.mdl.visible=true;if(!g.act)continue;const m=e(g.slot.x,g.slot.z,{st:'gun',yaw:g.ry,mg:g,nogun:1});m.aim=1;m.gun.visible=false;m.y=g.slot.y;g.man=m;(DE?men:foe).push(m)}
@@ -178,11 +180,37 @@ const step3=(m,tx,tz,sp,dt)=>{const dx=tx-m.x,dz=tz-m.z,L=Math.hypot(dx,dz)||1;l
 function shootAt(m,f,acc){const a=m.muzzle(),t=f?f.pos(1.1):V(m.x+Math.sin(m.yaw)*60,m.y+rr(0,6),m.z+Math.cos(m.yaw)*60),d=t.clone().sub(a).normalize();m.fire=1;fx.muzzle(a,d,.8);if(R()<.5)fx.tracer(a,t);A.rifle(Math.max(4,a.distanceTo(cam.position)),pan(a));if(f&&R()<acc&&!f.dead&&!(f.mg&&f.mg.k==='bk')){fx.blood(f.pos(1.2),d);killMan(f,d)}}
 function seen(m,r,L){let b=null,bd=r;for(const f of L){if(f.dead||f.prop||f.gone||f.st==='res'||f.st==='boat')continue;const d=dist(f.x,f.z,m.x,m.z);if(d<bd&&!blk(V(m.x,m.y+1.5,m.z),V(f.x,f.y+(f.up>.5||f.mg?1.5:1.15),f.z))){bd=d;b=f}}return b}
 // 몸이 막히는 것에서 밀어낸다(초병과 잠입조)
-const shove=o=>{let hit=false;const y=H(o.x,o.z);for(const c of cov){if(c.z>-84||c.h<.5)continue;const d=dist(o.x,o.z,c.x,c.z),m=c.r+.3;if(d<m&&d>.01){o.x=c.x+(o.x-c.x)/d*m;o.z=c.z+(o.z-c.z)/d*m;hit=true}}for(const q of BX){if(q[6]===1||q[6]===2||q[4]>y+1.2||q[5]<y+.5)continue;const a=o.x-q[0]+.35,b=q[1]+.35-o.x,c=o.z-q[2]+.35,d=q[3]+.35-o.z;if(a>0&&b>0&&c>0&&d>0){hit=true;const k=Math.min(a,b,c,d);if(k===a)o.x-=a;else if(k===b)o.x+=b;else if(k===c)o.z-=c;else o.z+=d}}return hit};
+const shove=o=>{let hit=false;const y=o.y??H(o.x,o.z);for(const c of cov){if(c.z>-84||c.h<.5)continue;const d=dist(o.x,o.z,c.x,c.z),m=c.r+.3;if(d<m&&d>.01){o.x=c.x+(o.x-c.x)/d*m;o.z=c.z+(o.z-c.z)/d*m;hit=true}}for(const q of BX){if(q[6]===1||q[6]===2||q[4]>y+1.2||q[5]<y+.5)continue;const a=o.x-q[0]+.35,b=q[1]+.35-o.x,c=o.z-q[2]+.35,d=q[3]+.35-o.z;if(a>0&&b>0&&c>0&&d>0){hit=true;const k=Math.min(a,b,c,d);if(k===a)o.x-=a;else if(k===b)o.x+=b;else if(k===c)o.z-=c;else o.z+=d}}return hit};
 const walk=(o,x,z,v,dt)=>{const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d<.25){o.mv=0;return d}const ux=dx/d,uz=dz/d,m=Math.min(d,v*dt),k=o.slip>0?o.sd||1:0;o.slip=(o.slip||0)-dt;o.x+=(ux*(k?.25:1)-uz*k)*m;o.z+=(uz*(k?.25:1)+ux*k)*m;const px=o.x,pz=o.z;if(shove(o)&&!(o.slip>0)&&Math.hypot(px-o.x,pz-o.z)>m*.6){o.slip=rr(.8,1.8);o.sd=-(o.sd||1)}o.mv=v;return d};
 
+// ── 위층 이동: 문 → 계단 밑 → 계단 위 → 창 앞. 높이는 lift 가 정한다 ──
+const flo=o=>{for(const h of CO.HS)if(!h.brk&&h.st&&o.x>h.x0&&o.x<h.x1&&o.z>h.z0&&o.z<h.z1){const f=Math.round((o.y-h.y)/h.fh);return f>0?[h,Math.min(f,h.F-1)]:null}return null};
+const route=(h,f,tx,tz,m)=>{const bk=m.z<h.z,L=[[h.x,bk?h.z0-1.1:h.z1+1.1],[h.x,bk?h.z0+.9:h.z1-.9]];for(let k=0;k<f;k++){const s=h.st[k],sx=(s.x0+s.x1)/2;L.push([h.x,s.a-.6],[sx,s.a-.6],[sx,s.b+.5],[h.x,s.b+.5])}L.push([tx,tz]);return L};
+const along=(m,sp,dt)=>{const p=m.path[m.pi],dx=p[0]-m.x,dz=p[1]-m.z,L=Math.hypot(dx,dz);if(L<.15){if(++m.pi>=m.path.length){m.path=null;return 1}return 0}const k=Math.min(L,sp*dt);m.x+=dx/L*k;m.z+=dz/L*k;m.yaw+=wrap(Math.atan2(dx,dz)-m.yaw)*Math.min(1,dt*9);m.sp=sp;m.want=sp>4?'run':sp>1.6?'run2':'walk';m.y=lift(m.x,m.z,m.y+.06);m.port=1;m.aim=lerp(m.aim,0,dt*6);return 0};
+const upGo=(m,h,f,tx,tz)=>{m.rt=route(h,f,tx,tz,m);m.path=m.rt.slice();m.pi=0;m.ap=1;m.gt=0;m.hs=h;m.fl=0;m.tf=f;m.dn=0};
+const dnGo=m=>{m.path=m.rt.slice().reverse();m.pi=0;m.ap=0;m.fl=0;m.dn=1};
+// 0 가는 중, 1 위층에 닿음, 2 다시 밖으로 나옴, -1 문 앞까지 못 감
+const upStep=(m,sp,dt)=>{if(m.ap){m.gt+=dt;if(step3(m,m.path[0][0],m.path[0][1],sp+1.4,dt)<1.1)m.ap=0;else if(m.gt>14){m.path=null;m.hs=null;return -1}return 0}if(!along(m,sp,dt))return 0;if(m.dn){m.dn=0;m.hs=null;return 2}m.fl=m.tf;m.fy=m.y;return 1};
+const winAt=(h,bk,i)=>[h.x+(i-1)*h.w*.31,bk?h.z0+.75:h.z1-.75];
+const winFree=(h,f,bk)=>{const L=[0,1,2].filter(i=>{const [x,z]=winAt(h,bk,i);return !mgs.some(g=>g.k==='up'&&dist(g.x,g.z,x,z)<1.3&&Math.abs(g.slot.y-h.y-f*h.fh)<1)&&![...men,...foe].some(o=>!o.dead&&o.hs===h&&o.rt&&dist(o.rt[o.rt.length-1][0],o.rt[o.rt.length-1][1],x,z)<.8)});return L.length?L[Math.floor(R()*L.length)]:-1};
+// 영국 분대원이 가까운 집 위층 창으로 올라간다(내가 위층에 있으면 그 층으로 따라온다)
+const tryUp=(m,pf)=>{if(!pf&&R()>.3)return 0;const P=G.pl,hh=pf?pf[0]:CO.HS.find(h=>!h.brk&&h.st&&h.F>1&&dist(h.x,h.z,m.x,m.z)<18&&dist(h.x,h.z,P.x,P.z)<28);if(!hh||dist(hh.x,hh.z,m.x,m.z)>30||men.filter(o=>!o.dead&&o.hs===hh).length>=(pf?3:2)||mgs.some(g=>g.k==='up'&&g.act&&!g.dead&&dist(g.x,g.z,hh.x,hh.z)<hh.d))return 0;
+  let e=null,d=1e9;for(const q of foe)if(!q.dead&&!q.gone&&!q.prop){const k=dist(q.x,q.z,hh.x,hh.z);if(k<d){d=k;e=q}}const bk=e?e.z<hh.z:1,f=pf?pf[1]:1+Math.floor(R()*(hh.F-1)),i=winFree(hh,f,bk);if(i<0)return 0;upGo(m,hh,f,...winAt(hh,bk,i));m.wy=bk?Math.PI:0;m.st='up';return 1};
+// ── 우리 편 기관총: 브렌 사수는 소총 대신 브렌을 들고, 멈추면 끊어 쏜다. 영국 편에서는 독일 기관총을 누르고 소총수를 쓰러뜨린다. 독일 편에서는 상륙군의 브렌이 참호와 나를 쏜다 ──
+const toBren=(m,on)=>{if(!!m.bren===!!on)return;const v=m.gun.visible;scene.remove(m.gun);if(on){m.gunR=m.gun;m.gun=m.gunB||(m.gunB=LD.bren())}else m.gun=m.gunR;m.bren=on?1:0;m.gun.visible=v;scene.add(m.gun)};
+function brens(dt){const P=G.pl;if(G.stage<1)return;for(const s of DE?foe:men){if(!s.bren||s.dead||s.gone||s.st==='boat'||s.st==='res')continue;
+  if(s.sp>.6||s.path||s.z>-1){s.bt=1.2;s.bb=0;continue}
+  if((s.bt=(s.bt??1.2)-dt)<=0){s.bb=rr(.8,1.4);s.bt=s.bb+rr(1.6,3);s.bq=null}if(!(s.bb>0))continue;s.bb-=dt;
+  if(!s.bq||s.bq.dead){if(DE){const L=men.filter(e=>!e.dead&&!e.gone&&!e.mg&&dist(e.x,e.z,s.x,s.z)<90);s.bq=R()<BRK[2]&&!P.dead?P:L[Math.floor(R()*L.length)]||null}
+    else{const L=mgs.filter(g=>g.act&&!g.dead&&dist(g.x,g.z,s.x,s.z)<75),e=foe.filter(e=>!e.dead&&!e.mg&&!e.prop&&e.up>.5&&dist(e.x,e.z,s.x,s.z)<60);s.bq=L.length&&(R()<.6||!e.length)?L[Math.floor(R()*L.length)]:e[Math.floor(R()*e.length)]||null}
+    if(!s.bq){s.bb=0;continue}}
+  const q=s.bq,me=q===P,c=me?chest():q.mdl?q.muzzle.clone():q.pos(1.2);s.aim=1;s.port=.3;s.yaw+=wrap(Math.atan2(c.x-s.x,c.z-s.z)-s.yaw)*Math.min(1,dt*25);s.pit=Math.atan2(c.y-s.y-1.2,Math.max(1,dist(c.x,c.z,s.x,s.z)));
+  if((s.bn=(s.bn||0)-dt)>0)continue;s.bn=.12;const a=s.muzzle(),e=V(c.x+rr(-.8,.8),c.y+rr(-.3,.5),c.z+rr(-.6,.6)),d=e.clone().sub(a).normalize();s.fire=.6;fx.muzzle(a,d,1.1);fx.tracer(a,e);A.mg(a.distanceTo(cam.position),pan(a));
+  if(DE){if(me){if(R()<BRK[1]&&!blk(a,c))hurt(8);else near(e)}else if(R()<BRK[0]&&!blk(a,c)){fx.blood(c,d);q.kill(d);G.ks[3]++;s.bq=null;UI.hud(G)}}
+  else if(q.mdl){if(R()<.1)q.sup=Math.max(q.sup,1.6)}else if(R()<.02&&!blk(a,c)){fx.blood(c,d);killMan(q,d);s.bq=null}}}
+
 // ── 영국 분대: 줄지어 내려 장애물에서 장애물로, 방파제에 붙었다가 틈으로 들어가 나를 따라온다 ──
-function friends(dt){const P=G.pl;for(const m of men){
+function friends(dt){const P=G.pl,pf=flo(P);for(const m of men){
   if(m.st==='res')continue;const d=dist(m.x,m.z,P.x,P.z);m.show(d<190);
   if(m.dead){if(m.dt<3.2||!m.slp)m.update(dt,cam);m.slp=m.dt>=3?1:0;continue}
   if(m.st==='boat'){const b=m.boat;m.x=b.x+m.sx;m.z=b.z+m.sz_;m.y=b.y+.28;m.yaw=Math.PI+Math.sin(m.t*.4+m.sx*4)*.12;m.want=m.crb&&!b.open?'crouch':'idle';m.port=1;m.sp=0;m.lean=b.open?.1:.12;if(b.open){m.del-=dt;if(m.del<0){m.st='run';m.off=1;m.goal=null}}}
@@ -199,7 +227,11 @@ function friends(dt){const P=G.pl;for(const m of men){
     else{m.far=0;if(m.goal){const L=step3(m,m.goal[0],m.goal[1],4.6,dt);m.aim=lerp(m.aim,0,dt*6);m.port=1;m.gt=(m.gt||0)+dt;if(L<.6||m.gt>4){m.goal=null;m.gt=0;m.wait=rr(3,7);m.cd=rr(.5,1.6)}}
       else{m.sp=lerp(m.sp,0,dt*8);m.want='crouch';m.y=lerp(m.y,H(m.x,m.z),dt*10);if((m.lk=(m.lk||0)-dt)<0){m.lk=rr(.5,.9);m.tg=seen(m,62,foe)}const f=m.tg&&!m.tg.dead?m.tg:null;const yw=f?Math.atan2(f.x-m.x,f.z-m.z):Math.PI+.4*Math.sin(m.t*.3);m.yaw+=wrap(yw-m.yaw)*Math.min(1,dt*5);m.pit=f?Math.atan2(f.y+1.2-m.y-1,dist(f.x,f.z,m.x,m.z)):0;m.aim=lerp(m.aim,f?1:0,dt*6);m.port=.4;
         if(f&&m.cd<0&&m.aim>.85){m.cd=rr(1.5,3.2);if(f.mg&&R()<.5)f.mg.sup=Math.max(f.mg.sup,1.6);shootAt(m,f,.085)}
-        if(m.wait<0){m.wait=rr(1,3);let b=null,bs=99;for(let i=0;i<14;i++){const s=G.spots[Math.floor(R()*G.spots.length)];if(!s)break;const e=dist(s[0],s[1],P.x,P.z);if(e>12||e<2)continue;const q=e+rr(0,6)+(men.some(o=>o!==m&&!o.dead&&dist(o.x,o.z,s[0],s[1])<1.6)?20:0);if(q<bs){bs=q;b=s}}if(b&&dist(b[0],b[1],m.x,m.z)>1.5&&!nav.wall(m.x,m.z,b[0],b[1])){m.goal=b;m.gt=0}}}}}
+        if(m.wait<0&&!tryUp(m,pf)){m.wait=rr(1,3);let b=null,bs=99;for(let i=0;i<14;i++){const s=G.spots[Math.floor(R()*G.spots.length)];if(!s)break;const e=dist(s[0],s[1],P.x,P.z);if(e>12||e<2)continue;const q=e+rr(0,6)+(men.some(o=>o!==m&&!o.dead&&dist(o.x,o.z,s[0],s[1])<1.6)?20:0);if(q<bs){bs=q;b=s}}if(b&&dist(b[0],b[1],m.x,m.z)>1.5&&!nav.wall(m.x,m.z,b[0],b[1])){m.goal=b;m.gt=0}}}}}
+  else if(m.st==='up'){m.cd-=dt;if(m.path){const r=upStep(m,3.2,dt);if(r===1){m.wait=rr(16,28);m.cd=rr(.5,1.5)}else if(r){m.st='plt';m.goal=null;m.wait=rr(2,5)}}
+    else{m.sp=lerp(m.sp,0,dt*8);m.want='idle';m.y=m.fy;if((m.lk=(m.lk||0)-dt)<0){m.lk=rr(.5,.9);m.tg=seen(m,70,foe)}const f=m.tg&&!m.tg.dead?m.tg:null;m.yaw+=wrap((f?Math.atan2(f.x-m.x,f.z-m.z):m.wy+.3*Math.sin(m.t*.3))-m.yaw)*Math.min(1,dt*5);m.pit=f?Math.atan2(f.y+1.2-m.y-1.4,dist(f.x,f.z,m.x,m.z)):0;m.aim=lerp(m.aim,f?1:0,dt*6);m.port=.4;
+      if(f&&m.cd<0&&m.aim>.85){m.cd=rr(1.5,3.2);if(f.mg&&R()<.5)f.mg.sup=Math.max(f.mg.sup,1.6);shootAt(m,f,.085)}
+      m.wait-=dt;if(pf&&pf[0]===m.hs)m.wait=Math.max(m.wait,4);if(m.wait<0||dist(m.x,m.z,P.x,P.z)>45)dnGo(m)}}
   m.update(dt,cam,1)}
   // 브렌 엄호: 가까운 동료가 모래언덕 기관총으로 끊어 쏜다
   if(G.bt2>0){G.bt2-=dt;if((G.be=(G.be||0)-dt)<=0){G.be=.13;const s=men.filter(q=>!q.dead&&q.mine&&q.st!=='boat').sort((a,b)=>dist(a.x,a.z,P.x,P.z)-dist(b.x,b.z,P.x,P.z))[0],L=mgs.filter(g=>g.g===0&&g.z>-100&&!g.dead),n=L[Math.floor(R()*L.length)];if(s&&n){const a=s.pos(.9);A.mg(a.distanceTo(cam.position),pan(a));fx.tracer(a,V(n.muzzle.x+rr(-1,1),n.muzzle.y+rr(-.4,.6),n.muzzle.z))}}}}
@@ -210,7 +242,7 @@ function enemies(dt){const P=G.pl,pc=chest();let busy=0;for(const m of foe)if(m.
   if(m.dead){if(m.dt<3.2||!m.slp)m.update(dt,cam);m.slp=m.dt>=3?1:0;continue}
   if(m.st==='gun'){gunner(m,d,pc,dt);continue}
   const tr=CO.trd(m.x,m.z)<.9?.34:0;
-  m.cd-=dt;m.onP=0;if((m.lk=(m.lk||0)-dt)<0){m.lk=rr(.35,.7);const e=V(m.x,m.y+1.55+tr,m.z);m.see=!P.dead&&!P.boat&&d<66&&!blk(e,pc)&&!inSmoke(e,pc);if(m.see)m.las=[P.x,P.z];m.tg=m.see&&(R()<.65||!m.tg)?P:seen(m,60,men.filter(q=>q.st==='plt'))||(m.see?P:null)}
+  m.cd-=dt;m.onP=0;if((m.lk=(m.lk||0)-dt)<0){m.lk=rr(.35,.7);const e=V(m.x,m.y+1.55+tr,m.z);m.see=!P.dead&&!P.boat&&d<66&&!blk(e,pc)&&!inSmoke(e,pc);if(m.see)m.las=[P.x,P.z];m.tg=m.see&&(R()<.65||!m.tg)?P:seen(m,60,men.filter(q=>q.st==='plt'||q.st==='up'&&q.fl))||(m.see?P:null)}
   const T=m.tg&&!m.tg.dead?m.tg:null,far=!T&&G.stage<5&&G.stage>0&&m.z>-112;
   if(m.cd<1.5&&(T||far))m.up=1;const u=m.up>.5;m.want=u?'idle':'crouch';m.sp=0;m.y=lerp(m.y,H(m.x,m.z)+(u?tr:0),Math.min(1,dt*9));const ty=T?Math.atan2(T.x-m.x,T.z-m.z):m.las?Math.atan2(m.las[0]-m.x,m.las[1]-m.z):.5*Math.sin(m.t*.35+m.px);m.yaw+=wrap(ty-m.yaw)*Math.min(1,dt*5);m.pit=T?Math.atan2((T===P?pc.y:T.y+1)-m.y-1.4,dist(T.x,T.z,m.x,m.z)):far?-.06:0;m.aim=lerp(m.aim,u&&(T||far)?1:0,dt*5);m.port=.3;
   if(T===P&&m.see&&u)m.onP=1;
@@ -229,11 +261,14 @@ function gunner(m,d,pc,dt){const g=m.mg,P=G.pl;m.want=g.k==='up'?'crouch':'idle'
 const turn=(f,dx,dz)=>{const k=Math.atan2(-dx,-dz)-f;return Math.atan2(Math.sin(k),Math.cos(k))};
 function alarm(){G.al=12;G.rs=3;say(G.cut?'spot2':'spot',3);const P=G.pl;for(const e of foe)if(!e.dead&&!e.mg&&dist(e.x,e.z,P.x,P.z)<(G.cut?28:40)){e.hunt=1;e.sh=rr(.7,1.5)}}
 function noise2(x,z,r){if(!FR||G.stage<31||G.stage>36)return;for(const e of foe)if(!e.dead&&!e.mg&&dist(e.x,e.z,x,z)<r){if(G.al>0){e.hunt=1;G.al=Math.max(G.al,9)}else e.sus=2}}
-function quietAll(){G.al=0;G.tr=[];const P=G.pl;for(const e of foe){if(e.dead||e.mg)continue;e.hunt=0;e.sus=0;e.via=null;if(e.rush){G.ft--;e.dead=1;e.gone=1;e.show(false)}else{e.x=e.p[0][0];e.z=e.p[0][1];e.k2=0}}let k=0;for(const s of men)if(!s.dead){s.x=P.x+1.6+k;s.z=P.z+(k++%2?1:-.6);shove(s);s.y=H(s.x,s.z)}}
-function stealth(dt){const P=G.pl,pc=chest(),v=P.sp,calm=G.t<G.calm,loud=v>5?13:v>1.2&&!P.crouch?5:0,rng=P.crouch?v<.4?7:11:24,hot=G.al>0;let mx=0,sn=false;
+function quietAll(){G.al=0;G.tr=[];const P=G.pl;for(const e of foe){if(e.dead||e.mg)continue;e.hunt=0;e.sus=0;e.via=null;e.path=null;e.hs=null;e.fl=0;if(e.rush){G.ft--;e.dead=1;e.gone=1;e.show(false)}else{e.x=e.p[0][0];e.z=e.p[0][1];e.k2=0}}let k=0;for(const s of men)if(!s.dead){s.x=P.x+1.6+k;s.z=P.z+(k++%2?1:-.6);shove(s);s.y=H(s.x,s.z)}}
+function stealth(dt){const P=G.pl,pc=chest(),pf=flo(P),v=P.sp,calm=G.t<G.calm,loud=v>5?13:v>1.2&&!P.crouch?5:0,rng=P.crouch?v<.4?7:11:24,hot=G.al>0;let mx=0,sn=false;
   for(const e of foe){if(e.mg){gunner(e,dist(e.x,e.z,P.x,P.z),pc,dt);continue}if(e.gone)continue;if(e.dead){if(e.dt<3.2||!e.slp)e.update(dt,cam);e.slp=e.dt>=3?1:0;continue}
+    if(e.path){if(upStep(e,3.4,dt)<0)e.hs=null;e.face=e.yaw-Math.PI;e.show(true);e.update(dt,cam,1);continue}
     const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz),t=turn(e.face,dx,dz),head=V(e.x,e.y+1.55,e.z),see=!calm&&!P.dead&&d<(hot&&e.hunt?45:rng)&&(hot&&e.hunt||Math.abs(t)<.95)&&!blk(head,pc);let go=0,look=null;e.show(d<150);
-    if(hot&&e.hunt){sn=sn||see;if(e.via&&walk(e,...e.via,4,dt)<1)e.via=null;go=e.via?4:0;if(!e.via){if(see&&d<(e.stop||12))look=t;else if(d>2){walk(e,P.x,P.z,3.6,dt);go=3.6}else look=t}
+    if(e.fl&&!(hot&&e.hunt&&pf&&pf[0]===e.hs&&pf[1]===e.fl)){dnGo(e);continue}// 위층까지 쫓아왔다가 내가 떠나면 내려간다
+    if(hot&&e.hunt&&pf&&!e.fl&&!e.via&&d<14&&foe.filter(o=>!o.dead&&o.hs===pf[0]).length<2){upGo(e,pf[0],pf[1],pf[0].x+rr(-.8,.8),pf[0].z+rr(-1.5,1.5));continue}
+    if(hot&&e.hunt){sn=sn||see;if(e.via&&walk(e,...e.via,4,dt)<1)e.via=null;go=e.via?4:0;if(!e.via){if(see&&d<(e.stop||12)||e.fl)look=t;else if(d>2){walk(e,P.x,P.z,3.6,dt);go=3.6}else look=t}
       if(go){const w=e.via||[P.x,P.z];look=turn(e.face,w[0]-e.x,w[1]-e.z)}e.sh-=dt;
       if(see&&!go&&e.sh<=0){e.sh=rr(1.3,2.1);const a=e.muzzle();e.fire=1;A.rifle(Math.max(5,a.distanceTo(cam.position)),pan(a));const m=men.filter(s=>!s.dead&&dist(s.x,s.z,e.x,e.z)<30),s=m.length&&R()<.3?m[Math.floor(R()*m.length)]:null;
         if(s){fx.muzzle(a,s.pos(1).sub(a).normalize(),.9);fx.tracer(a,s.pos(1));if(R()<.1&&alive()>2){s.kill();UI.hud(G);say('man',1.4)}}
@@ -241,7 +276,7 @@ function stealth(dt){const P=G.pl,pc=chest(),v=P.sp,calm=G.t<G.calm,loud=v>5?13:
     else{if(see)e.sus+=dt*(.4+1.6*(1-d/rng));else if(loud>d&&!calm)e.sus+=dt*.9;else e.sus=Math.max(0,e.sus-dt*.3);
       if(e.sus>.3&&(see||loud>d))look=t;else if(e.sus<.3){if(e.wt>0){e.wt-=dt;if(e.wt<1.2)look=turn(e.face,e.p[e.k2][0]-e.x,e.p[e.k2][1]-e.z)}else{const w=e.p[e.k2];go=1.15;look=turn(e.face,w[0]-e.x,w[1]-e.z);if(walk(e,...w,1.15,dt)<.4){e.k2=1-e.k2;e.wt=rr(3,5)}}}
       mx=Math.max(mx,e.sus);if(e.sus>=1&&G.al<=0){alarm();sn=true}}
-    if(look!==null)e.face+=look*Math.min(1,dt*(hot?7:3.2));e.y=H(e.x,e.z);e.yaw=e.face+Math.PI;e.sp=go;e.want=go>3?'run2':go?'walk':'idle';const am=hot&&e.hunt&&!go?1:0;e.aim=lerp(e.aim,am,dt*6);e.port=am?.3:1;e.pit=am?Math.atan2(pc.y-e.y-1.4,Math.max(1,d)):0;e.update(dt,cam,1)}
+    if(look!==null)e.face+=look*Math.min(1,dt*(hot?7:3.2));if(!e.fl)e.y=H(e.x,e.z);e.yaw=e.face+Math.PI;e.sp=go;e.want=go>3?'run2':go?'walk':'idle';const am=hot&&e.hunt&&!go?1:0;e.aim=lerp(e.aim,am,dt*6);e.port=am?.3:1;e.pit=am?Math.atan2(pc.y-e.y-1.4,Math.max(1,d)):0;e.update(dt,cam,1)}
   if(G.al>0){if(sn)G.al=Math.max(G.al,9);if(!foe.some(e=>!e.dead&&e.hunt)&&(G.cut||G.rn>11))G.al=Math.min(G.al,2);G.al-=dt;
     if(!G.cut&&G.al>0&&G.rn<12&&(G.rs-=dt)<=0){G.rs=11;const gap=[0,-15.2,-31,15.2,-46].filter(x=>Math.abs(x-P.x)>12).sort((a,b)=>Math.abs(a-P.x)-Math.abs(b-P.x));let k=0;for(const e of foe)if(k<3&&e.dead&&!e.mg&&(e.gone||e.rush&&e.slp)){const x=gap[k++%2]+rr(-1,1),z=-141+rr(-1,1);G.rn++;G.ft++;e.revive({st:'sen',x,z,p:[[x,-155],[x+4,-155]],k2:0,wt:0,rush:1,hunt:1,via:[x,-154.5],sus:0,face:0,sh:1,stop:rr(8,15),gone:0,slp:0,sp:0});e.show(true)}UI.hud(G)}
     if(G.al<=0){for(const e of foe){e.hunt=0;e.sus=0;e.via=null}say('lost',2.4)}}
@@ -252,21 +287,23 @@ function stealth(dt){const P=G.pl,pc=chest(),v=P.sp,calm=G.t<G.calm,loud=v>5?13:
     const w=T[T.length-1-++k*3],x0=s.x,z0=s.z;let a=null;s.sh-=dt;
     if(G.al>0){let b=32;for(const e of foe)if(!e.dead&&e.hunt){const q=dist(e.x,e.z,s.x,s.z);if(q<b){b=q;a=e}}if(a&&s.sh<=0){s.sh=rr(2,3.4);if(!blk(s.pos(1.2),a.pos(1.1)))shootAt(s,a,.22)}}
     if(w&&dist(w[0],w[1],s.x,s.z)>.5)walk(s,w[0],w[1],P.crouch?2.7:5.4,dt);const m=Math.hypot(s.x-x0,s.z-z0)/Math.max(dt,.001),f=m>.4?Math.atan2(s.x-x0,s.z-z0):a?Math.atan2(a.x-s.x,a.z-s.z):s.yaw;
-    s.yaw+=wrap(f-s.yaw)*Math.min(1,dt*8);s.y=lerp(s.y,H(s.x,s.z),Math.min(1,dt*12));s.sp=m;s.want=m>3.4?'run':m>.4?(P.crouch?'walk':'run2'):(P.crouch||a?'crouch':'idle');s.aim=lerp(s.aim,a&&m<.4?1:0,dt*6);s.port=a?.4:1;s.pit=0;s.show(true);s.update(dt,cam,1)}}
+    s.yaw+=wrap(f-s.yaw)*Math.min(1,dt*8);s.y=lerp(s.y,lift(s.x,s.z,s.y+.12),Math.min(1,dt*14));s.sp=m;s.want=m>3.4?'run':m>.4?(P.crouch?'walk':'run2'):(P.crouch||a?'crouch':'idle');s.aim=lerp(s.aim,a&&m<.4?1:0,dt*6);s.port=a?.4:1;s.pit=0;s.show(true);s.update(dt,cam,1)}}
 
 // ── 독일 편: 참호의 동료와 밀려오는 상륙군 ──
 function defenders(dt){const P=G.pl;for(const e of men){if(e.mg){gunner(e,99,null,dt);continue}if(e.gone)continue;if(e.dead){if(e.dt<3.2||!e.slp)e.update(dt,cam);e.slp=e.dt>=3?1:0;continue}
+  if(e.path){if(upStep(e,3.4,dt)<0)e.hs=null;e.show(true);e.update(dt,cam,1);continue}
   e.cd-=dt;if(e.cd<0){e.up=e.up?0:1;e.cd=e.up?rr(2,3.6):rr(1.5,3)}let b=null,d=75;for(const q of foe)if(!q.dead&&!q.gone){const k=dist(q.x,q.z,e.x,e.z);if(k<d){d=k;b=q}}
-  const tr=CO.trd(e.x,e.z)<.9?.34:0;e.want=e.up?'idle':'crouch';e.sp=0;e.y=lerp(e.y,H(e.x,e.z)+(e.up?tr:0),Math.min(1,dt*9));if(b)e.yaw+=wrap(Math.atan2(b.x-e.x,b.z-e.z)-e.yaw)*Math.min(1,dt*5);e.aim=lerp(e.aim,e.up&&b?1:0,dt*5);e.port=.3;e.pit=b?Math.atan2(b.y+1-e.y-1.4,d):0;e.show(true);e.update(dt,cam,1);
+  const tr=CO.trd(e.x,e.z)<.9?.34:0;e.want=e.up?'idle':'crouch';e.sp=0;e.y=lerp(e.y,e.fl?e.fy:H(e.x,e.z)+(e.up?tr:0),Math.min(1,dt*9));if(b)e.yaw+=wrap(Math.atan2(b.x-e.x,b.z-e.z)-e.yaw)*Math.min(1,dt*5);e.aim=lerp(e.aim,e.up&&b?1:0,dt*5);e.port=.3;e.pit=b?Math.atan2(b.y+1-e.y-1.4,d):0;e.show(true);e.update(dt,cam,1);
   if(!e.up||!b||(e.sh-=dt)>0||e.aim<.8)continue;e.sh=rr(1.6,2.8);const a=e.muzzle(),c=b.pos(b.sp>2?1.1:.6),q=c.clone().sub(a).normalize();e.fire=1;fx.muzzle(a,q,.9);if(R()<.6)fx.tracer(a,c);A.rifle(Math.max(5,a.distanceTo(cam.position)),pan(a));if(R()<clamp(1.7/d,.02,.21)*DR&&(G.clock>180||!blk(a,c))){fx.blood(c,q);killMan(b,q);G.ks[1]++}}}
 const nearDef=s=>{const P=G.pl;let b=P.dead?null:P,d=b?dist(P.x,P.z,s.x,s.z):1e9;for(const e of men)if(!e.dead&&!e.gone){const q=dist(e.x,e.z,s.x,s.z);if(q<d){d=q;b=e}}return b};
-function spawn(i){let m=foe.find(q=>q.gone&&q.nat===(i<33?'gb':i<53?'us':'fr'))||foe.find(q=>q.gone)||foe.filter(q=>q.dead&&q.slp).sort((a,b)=>b.z-a.z)[0];if(!m)return false;const x=rr(-32,32);m.revive({st:'land',x,z:rr(6,14),yaw:Math.PI,gone:0,slp:0,goal:null,sp:3,wait:0,cd:rr(1,4),stp:rr(.95,1.1)});m.show(true);return true}
+function spawn(i){let m=foe.find(q=>q.gone&&q.nat===(i<33?'gb':i<53?'us':'fr'))||foe.find(q=>q.gone)||foe.filter(q=>q.dead&&q.slp).sort((a,b)=>b.z-a.z)[0];if(!m)return false;const x=rr(-32,32);m.revive({st:'land',x,z:rr(6,14),yaw:Math.PI,gone:0,slp:0,goal:null,sp:3,wait:0,cd:rr(1,4),stp:rr(.95,1.1),path:null,hs:null,fl:0});toBren(m,m.nat==='gb'&&foe.filter(q=>q!==m&&q.bren&&!q.dead&&!q.gone).length<2);m.show(true);return true}
 // 상륙군 한 발: 가까운 수비병이나 나를 겨눈다. 해변에서는 잘 안 맞지만 기관총을 잠시 눌러 놓는다
 function allyShot(s,press,k){const P=G.pl,f=nearDef(s);if(!f)return;const me=f===P||R()<.2&&!P.dead,t=me?P:f,a=s.muzzle(),c=me?V(P.x,P.y+P.eye-.14,P.z):t.pos(t.up?1.55:.8),dd=a.distanceTo(c),h=(!me&&(G.clock>180||dd<4.5)||!blk(a,c))&&R()<(me?clamp(9/dd,.1,.5):clamp(6/dd,.05,.6)*press)*k,e=h?c:V(c.x+rr(-2,2),c.y+rr(-.4,1.2),c.z+rr(-1,1)),q=e.clone().sub(a).normalize();s.fire=1;fx.muzzle(a,q,.9);if(R()<.6)fx.tracer(a,e);A.rifle(Math.max(5,a.distanceTo(cam.position)),pan(a));
   if(h&&!me){fx.blood(c,q);t.kill(q);G.ks[3]++;UI.hud(G);if(R()<.5&&G.t-(G.said.man??-99)>8)say('man',1.4)}else if(h)hurt(12);else if(me)near(e);
   if(s.z<-30&&R()<SUP){const L=mgs.filter(g=>g.act&&!g.dead&&dist(g.x,g.z,s.x,s.z)<85),g=L[Math.floor(R()*L.length)];if(g)g.sup=Math.max(g.sup,1.4)}}
 function invaders(dt){const P=G.pl,quiet=mgs.every(g=>!g.on||g.sup>0||g.dead),press=clamp((foe.filter(s=>!s.dead&&!s.gone&&s.z<-91).length/(8+Math.min(G.downs,10)*1.2))**2,G.downs<4&&G.left<80?1.3:.5,3);
   for(const s of foe){if(s.gone)continue;if(s.dead){if(s.dt<3.2||!s.slp)s.update(dt,cam);s.slp=s.dt>=3?1:0;continue}s.show(true);s.wait-=dt;s.cd-=dt;
+    if(s.path){const r=upStep(s,3.6,dt);if(r===1)s.wait=rr(14,24);else if(r)s.wait=rr(1,2);s.update(dt,cam,1);continue}
     if(s.st==='land'){// 해변: 장애물에서 장애물로
       if(!s.goal){if(s.wait>0){s.want='crouch';s.sp=0;s.aim=lerp(s.aim,s.cd<1?1:0,dt*6);s.port=.4;s.yaw+=wrap(Math.PI-s.yaw)*Math.min(1,dt*5);if(s.cd<0&&s.aim>.7){s.cd=rr(2.4,4.6);allyShot(s,press,.5)}s.y=lerp(s.y,H(s.x,s.z),dt*10);s.update(dt,cam,1);continue}
         if(s.z<-78){if(G.blown){s.st='gap';s.goal=[rr(-2,2),-82]}else{s.wait=1}s.update(dt,cam,1);continue}
@@ -278,9 +315,11 @@ function invaders(dt){const P=G.pl,quiet=mgs.every(g=>!g.on||g.sup>0||g.dead),pr
     else{// 모래언덕: 참호 앞까지 와서 가까운 수비병을 쏘고, 참호 안으로 들어온다
       const f=nearDef(s),d=f?dist(f.x,f.z,s.x,s.z):99;
       if(s.goal){const L=step3(s,s.goal[0],s.goal[1],4.6*s.stp,dt);s.port=1;s.aim=lerp(s.aim,0,dt*6);s.gt+=dt;if(L<.8||s.gt>6){s.goal=null;s.wait=rr(1,2.5);if(!G.inn&&s.z<-94){G.inn=1;say('d4',2)}}}
-      else{s.sp=lerp(s.sp,0,dt*8);s.want='crouch';s.y=lerp(s.y,H(s.x,s.z),dt*10);if(f){s.yaw+=wrap(Math.atan2(f.x-s.x,f.z-s.z)-s.yaw)*Math.min(1,dt*5);s.pit=Math.atan2((f===P?P.y+P.eye*.7:f.y+1)-s.y-1,Math.max(1,d))}s.aim=lerp(s.aim,f?1:0,dt*6);s.port=.4;
+      else{s.sp=lerp(s.sp,0,dt*8);s.want=s.fl?'idle':'crouch';s.y=lerp(s.y,s.fl?s.fy:H(s.x,s.z),dt*10);if(f){s.yaw+=wrap(Math.atan2(f.x-s.x,f.z-s.z)-s.yaw)*Math.min(1,dt*5);s.pit=Math.atan2((f===P?P.y+P.eye*.7:f.y+1)-s.y-1,Math.max(1,d))}s.aim=lerp(s.aim,f?1:0,dt*6);s.port=.4;
         if(f&&R()<dt*.62&&s.aim>.8)allyShot(s,press,1);
-        if(s.wait<0&&f){if(d>3){const k=(d-1.6)/d;s.goal=[s.x+(f.x-s.x)*k+rr(-3,3),Math.max(-112,s.z+(f.z-s.z)*k)];s.gt=0}else s.wait=rr(1,2.5)}}}
+        const tf=f===P?flo(P):f&&f.fl?[f.hs,f.fl]:null;// 위층에 있는 수비병을 쫓아 계단으로 올라간다
+        if(s.fl){if(s.wait<0)dnGo(s)}else if(s.wait<0&&tf&&d<10&&foe.filter(o=>!o.dead&&!o.gone&&o.hs===tf[0]).length<2)upGo(s,tf[0],tf[1],tf[0].x+rr(-.8,.8),tf[0].z+rr(-1.5,1.5));
+        else if(s.wait<0&&f){if(d>3){const k=(d-1.6)/d;s.goal=[s.x+(f.x-s.x)*k+rr(-3,3),Math.max(-112,s.z+(f.z-s.z)*k)];s.gt=0}else s.wait=rr(1,2.5)}}}
     s.update(dt,cam,1)}}
 
 // ── 쏘기 ──
@@ -404,7 +443,7 @@ function step(dt){G.t+=dt;G.clock+=dt;U.uT.value=G.t;for(let i=Tm.length-1;i>=0;
   if(!FR){G.fph-=dt;if(G.fph<=0){G.fire=!G.fire;G.fph=DE?(G.fire?rr(3,4):rr(2.4,3.2)):G.fire?rr(4,5.4):rr(2.6,3.4);if(GB&&!G.fire&&G.stage===1&&P.z<-4&&G.t-(G.said.go??-99)>12&&mgs.some(g=>g.k==='bk'&&g.on&&!g.dead))say('go',1.8)}}
   if(GB&&G.stage>=5||DE&&G.blown){G.nt=(G.nt||0)-dt;if(G.nt<0){G.nt=.9;G.nf=nav.field(P.x,P.z)}}
   boatsStep(dt);if(G.auto)G.auto(dt);player(dt);
-  if(GB){friends(dt);enemies(dt)}else if(FR)stealth(dt);else{defenders(dt);invaders(dt)}
+  if(GB){friends(dt);enemies(dt)}else if(FR)stealth(dt);else{defenders(dt);invaders(dt)}if(!FR)brens(dt);
   for(const g of mgs)if(g.act)mgFire(g,dt);nadeStep(dt);amb(dt);for(const g of grassO)g.visible=Math.abs(g.userData.z-P.z)<60;
   G.actT=Math.max(0,G.actT-dt);
   if(!FR){G.shell-=dt;if(G.shell<0){const b=P.boat&&!P.boat.open;G.shell=b?rr(1.1,2.4):P.top?rr(3.5,8):rr(1.6,3.4);let x,z;if(b){x=P.x+(R()<.5?-1:1)*rr(6,22);z=P.z-rr(4,34)}else if(DE){x=rr(-40,40);z=R()<.7?rr(-80,-10):rr(-96,-86);if(dist(x,z,P.x,P.z)<8)z+=16}else if(P.top){const a=R()*6.28,r=rr(16,46);x=clamp(P.x+Math.cos(a)*r,-60,60);z=clamp(P.z+Math.sin(a)*r,-190,-88)}else{do{x=P.x+rr(-24,24);z=P.z-rr(-2,40)}while(dist(x,z,P.x,P.z)<7.5);z=Math.max(z,-82)}if(!G.ending){A.n(0,.7,'bandpass',2400,700,.10,8,clamp((x-P.x)/20,-1,1));later(.65,()=>bomb(x,z,rr(.8,1.25)))}}if(R()<dt*.22)A.far()}
@@ -425,6 +464,6 @@ function pen(r=.011,o=vm.o,gun=vm.gun){const rc=new THREE.Raycaster(),out=[],one
   for(const s of ['R','L']){const h=wp(o.b[s+'_Hand']);for(let i=0;i<5;i++){const p=['','1','2'].map(j=>wp(o.b[s+'_Finger'+i+j])),tip=p[2].clone().add(p[2].clone().sub(p[1]).multiplyScalar(.8)),S=[[h,p[0]],[p[0],p[1]],[p[1],p[2]],[p[2],tip]];S.forEach((q,k)=>{if(hit(q[0],q[1]))out.push(s+i+'.'+k)})}if(hit(wp(o.b[s+'_Forearm']),h))out.push(s+'arm')}return out}
 // 화면에 보일 글의 재료
 const info=()=>({n:NAT,tot:TOT,gun:GUN,suf:G.stage===5?` (${mgs.filter(g=>g.k==='bk'&&g.g===0&&g.dead).length}/2)`:'',them:DE?'ally':'DE',ex:GB?[G.sm,canS(),canB()]:null,key:[G.sm,canS(),canB(),mgs.filter(g=>g.dead).length].join()});
-window.__g={G,NAT,GT,pen,get kit(){return kit},lift,mount,unmount,step,render,begin,setup,bomb,reload,toss,smoke,cover,revive,stage,blk,chest,foes,alive,canS,canB,turn,PH,SAT,SEN,ruin,mkNav,get men(){return men},get foe(){return foe},get boats(){return boats},get cam(){return cam},get scene(){return scene},get vm(){return vm},get mgs(){return mgs},get nav(){return nav},get ren(){return ren},get nades(){return nades},cov,BX,V,H,size,Q,UI,A,CO,W,fx:()=>fx};
+window.__g={G,NAT,GT,pen,R,flo,upGo,dnGo,winAt,toBren,get kit(){return kit},lift,mount,unmount,step,render,begin,setup,bomb,reload,toss,smoke,cover,revive,stage,blk,chest,foes,alive,canS,canB,turn,PH,SAT,SEN,ruin,mkNav,get men(){return men},get foe(){return foe},get boats(){return boats},get cam(){return cam},get scene(){return scene},get vm(){return vm},get mgs(){return mgs},get nav(){return nav},get ren(){return ren},get nades(){return nades},cov,BX,V,H,size,Q,UI,A,CO,W,fx:()=>fx};
 Soldier.lod=touch&&!Qs.has('nolod');UI.init({G,begin,revive,reload,toss,smoke,cover,info,touch,A});
 load().catch(e=>{console.error(e);UI.fail(e)});

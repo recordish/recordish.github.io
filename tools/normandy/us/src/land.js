@@ -144,3 +144,12 @@ export function mg42(){const A=[],D=[],W=[],B=[],rx=Math.PI/2;
   // 탄띠: 급탄구에서 왼쪽으로 늘어진다
   for(let i=0;i<18;i++){const a=i/17,x=-.085-.17*Math.sin(a*1.5),y=.018-.36*a*a;B.push(cyl(.0062,.0062,.046,7,[x,y,-.02+.008*Math.sin(i*2)],[rx,0,0]),cyl(.0042,.002,.022,7,[x,y,.012+.008*Math.sin(i*2)],[rx,0,0]));if(i<17)D.push(bx(.02,.004,.028,x-.006,y-.01,-.025,0,0,.9))}
   const g=new THREE.Group(),S=THREE.MeshStandardMaterial;for(const [L,m] of [[A,new S({color:0x2f3133,roughness:.40,metalness:.8})],[D,new S({color:0x0b0b0c,roughness:.7,metalness:.3})],[W,new S({color:0x4b3322,roughness:.62})],[B,new S({color:0x9a7a3a,roughness:.35,metalness:.85})]])g.add(new THREE.Mesh(merge(L),m));g.traverse(o=>o.castShadow=true);g.scale.setScalar(1.08);return g}
+// 브렌 경기관총(영국 분대 사수가 소총 대신 든다). 소총과 같은 좌표(+x 가 총구, 총구 끝 x .62, 오른손은 개머리판 목, 왼손은 몸통 앞 아래)라 쥔 손 자세를 그대로 쓴다
+let BRN;export function bren(){if(BRN)return BRN.clone();const A=[],D=[],W=[],rx=Math.PI/2;
+  A.push(cyl(.0105,.0115,.47,10,[0,.057,.345],[rx,0,0]),cyl(.019,.012,.055,10,[0,.057,.593],[rx,0,0]),cyl(.0075,.0075,.26,8,[0,.034,.36],[rx,0,0]),cyl(.012,.012,.03,8,[0,.034,.48],[rx,0,0]));// 총열, 나팔 모양 소염기, 가스통
+  A.push(bx(.042,.062,.24,0,.036,-.16),bx(.036,.012,.16,0,.071,-.16),bx(.006,.03,.006,0,.094,.50),bx(.02,.03,.008,0,.10,-.255,-.3));// 몸통, 덮개, 가늠쇠, 가늠자
+  for(let i=0;i<6;i++){const a=i*.17;D.push(bx(.028,.05,.062,0,.100+.040*i*Math.cos(a*.5),-.13+.010*i*i*.5,a))}// 위로 꽂는 굽은 탄창
+  A.push(cyl(.006,.006,.09,6,[.03,.075,.27],[rx,0,0]));// 운반 손잡이
+  for(const s of [-1,1])A.push(cyl(.005,.005,.24,6,[s*.011,.026,.45],[rx,0,0]));A.push(bx(.04,.010,.02,0,.026,.575));// 접은 두 발
+  W.push(bx(.030,.050,.15,0,.011,-.35),bx(.034,.10,.19,0,-.022,-.515,-.16),bx(.024,.040,.27,0,.043,.095));A.push(bx(.038,.112,.012,0,-.034,-.612,-.16));// 개머리판 목과 개머리판, 앞 손잡이 나무, 어깨판
+  const g=new THREE.Group(),S=THREE.MeshStandardMaterial;for(const [L,m] of [[A,new S({color:0x2b2d2f,roughness:.42,metalness:.8})],[D,new S({color:0x1a1b1c,roughness:.5,metalness:.7})],[W,new S({color:0x5a3d26,roughness:.6})]]){const q=merge(L);q.rotateY(rx);const o=new THREE.Mesh(q,m);o.castShadow=true;g.add(o)}BRN=g;return g.clone()}
