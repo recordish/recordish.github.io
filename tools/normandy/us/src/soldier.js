@@ -10,8 +10,8 @@ export function ik(up,fo,ha,T,pole,hq){wp(up,va);wp(fo,vb);wp(ha,vc);const a=va.
   q1.setFromUnitVectors(V().copy(vb).sub(va).normalize(),V().copy(E).sub(va).normalize());wq(up,q2);setWQ(up,q1.clone().multiply(q2));
   wp(fo,vb);wp(ha,vc);const G=V().copy(va).addScaledVector(vd,L);q1.setFromUnitVectors(V().copy(vc).sub(vb).normalize(),G.sub(vb).normalize());wq(fo,q2);setWQ(fo,q1.clone().multiply(q2));if(hq)setWQ(ha,hq)}
 // 쥔 모양: 방아쇠 손, 받치는 손, 주먹, 노리쇠, 수류탄
-const GRIP={trig:[[.25,.2,0],[-.3,-.2,0],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.1,0,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[0,0,0],[.1,.1,0],[.2,.1,0],[.3,.1,0],[.3,.1,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
-GRIP.pull=GRIP.trig.map((a,i)=>i===1?[.30,.55,.35,0]:a);// 방아쇠를 당긴 검지
+const GRIP={trig:[[-.5,.7,.8,0,1.3],[-.3,.3,.4],[.6,.45,.2],[.65,.45,.2],[.7,.45,.2]],cup:[[-.1,0,0],[-.1,0,0],[-.05,0,0],[0,0,0],[.08,0,0]],fist:[[.15,.1,0],[.5,.3,0],[.5,.3,0],[.5,.3,0],[.5,.3,0]],bolt:[[0,0,0],[.1,.1,0],[.2,.1,0],[.3,.1,0],[.3,.1,0]],nade:[[0,0,0],[.2,.1,0],[.2,.1,0],[.2,.1,0],[.2,.1,0]]};
+GRIP.pull=GRIP.trig.map((a,i)=>i===1?[-.1,.62,.55]:a);// 방아쇠를 당긴 검지
 // 닿을 때까지 굽히기: 손가락을 편 데서부터 조금씩 굽히다가 마디가 총 겉면에 닿기 직전에 멈춘다. o 는 총을 쥔 자세로 놓인 병사(1인칭 손), meshes 는 총 모형
 export function fitGrip(kit,o,meshes,side,name,fingers){const rc=new THREE.Raycaster(),spec=GRIP[name].map(a=>a.slice()),hit=(a,b)=>{const d=b.clone().sub(a),L=d.length();rc.set(a,d.normalize());rc.far=L;return rc.intersectObjects(meshes,true).length>0};
   const put=(i,sp)=>{const t=spec.map(a=>a.slice());t[i]=sp;const L=kit.grip(side,t);for(let j=i*3;j<i*3+3;j++)o.b[L[j][0]].quaternion.copy(L[j][1]);o.b[side+'_Hand'].updateWorldMatrix(false,true)};
@@ -21,7 +21,7 @@ export function fitGrip(kit,o,meshes,side,name,fingers){const rc=new THREE.Rayca
   kit.G[name][side]=kit.grip(side,spec);return spec}
 // 총을 쥔 두 손의 손목 자리와 방향. 총의 자리 p와 축(gx 총구 쪽, gy 위, gz 오른쪽)에서 구한다. 오른손은 개머리판 목을 옆·아래에서 감싸고, 왼손은 총몸을 아래에서 받친다
 export function gripT(kit,p,gx,gy,gz,o=GT){const mk=(s,[G,f,n,back,off])=>{const F=V().addScaledVector(gx,f[0]).addScaledVector(gy,f[1]).addScaledVector(gz,f[2]).normalize(),N_=V().addScaledVector(gx,n[0]).addScaledVector(gy,n[1]).addScaledVector(gz,n[2]);N_.addScaledVector(F,-N_.dot(F)).normalize();return {p:p.clone().addScaledVector(gx,G[0]).addScaledVector(gy,G[1]).addScaledVector(gz,G[2]).addScaledVector(F,-back).addScaledVector(N_,-off),q:kit.handQ(s,F,N_)}};return {R:mk('R',o.R),L:mk('L',o.L)}}
-export const GT={R:[[-.37,-.008,0],[.55,.7,-.1],[-.3,.2,-.85],.075,.022],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.03]};
+export const GT={R:[[-.33,-.008,0],[.84,-.24,-.36],[.35,.2,-.9],.075,.022],L:[[.07,.03,0],[.5,.15,.8],[0,1,0],.075,.03]};
 export class Kit{
   constructor(gl,rifle,T){this.root=gl.scene;this.clips={};for(const c of gl.animations)this.clips[c.name]=c;this.rifle=rifle;this.T=T;
     const S=THREE.MeshStandardMaterial,mk=(map,n,o)=>new S({map,normalMap:n,roughness:.92,...o});this.mat={};
@@ -42,7 +42,8 @@ export class Kit{
   // 손가락: 쥔 모양마다 마디의 회전을 한 번만 구해 둔다. spec은 엄지부터 새끼까지 [첫 마디, 둘째, 셋째, 벌림]
   grip(s,spec){const b=n=>this.root.getObjectByName(n),out=[],k=i=>wp(b(s+'_Finger'+i),V());if(!b(s+'_Finger0'))return out;const ac=k(1).sub(k(4)).normalize(),n=ac.clone().cross(k(2).sub(wp(b(s+'_Hand'),V())).normalize()).normalize();if(n.y>0)n.negate();
     for(let i=0;i<5;i++){const B=['','1','2'].map(j=>b(s+'_Finger'+i+j)),d=wp(B[1],V()).sub(wp(B[0],V())).normalize(),t=i?n:n.clone().multiplyScalar(.55).addScaledVector(ac,-.85).normalize(),ax=d.clone().cross(t).normalize();
-      B.forEach((o,j)=>{const r=new THREE.Quaternion().setFromAxisAngle(ax,spec[i][j]);if(!j&&spec[i][3])r.multiply(new THREE.Quaternion().setFromAxisAngle(n,spec[i][3]));out.push([o.name,wq(o.parent,new THREE.Quaternion()).invert().multiply(r).multiply(wq(o,new THREE.Quaternion()))])})}return out}
+      const aim=spec[i][5]&&new THREE.Quaternion().setFromUnitVectors(d,k(2).sub(wp(b(s+'_Hand'),V())).normalize().multiplyScalar(spec[i][5][0]).addScaledVector(ac,spec[i][5][1]).addScaledVector(n,spec[i][5][2]).normalize());
+      B.forEach((o,j)=>{const r=!j&&aim?aim.clone():new THREE.Quaternion().setFromAxisAngle(ax,spec[i][j]);if(!j&&spec[i][3])r.multiply(new THREE.Quaternion().setFromAxisAngle(n,spec[i][3]));if(!j&&spec[i][4])r.premultiply(new THREE.Quaternion().setFromAxisAngle(k(2).sub(wp(b(s+'_Hand'),V())).normalize(),spec[i][4]));out.push([o.name,wq(o.parent,new THREE.Quaternion()).invert().multiply(r).multiply(wq(o,new THREE.Quaternion()))])})}return out}
 }
 const AW={hip:{p:[-.10,-.20,.30],f:[.42,.16,.9]},port:{p:[-.03,-.17,.30],f:[.78,.50,.38]},aim:{p:[-.115,.155,.36],f:[0,0,1]}};
 export class Soldier{
