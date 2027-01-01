@@ -421,7 +421,8 @@ const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),typeof c==='number
 function H0(x,z){const d=Math.hypot(x,z);let r=clamp((d-24)/50,0,1);r=r*r*(3-2*r);
  let h=r*(6*Math.sin(x*.021+1.3)*Math.cos(z*.017)+3*Math.sin(x*.05+z*.043)+1.1*Math.sin(x*.13)*Math.sin(z*.11));
  for(const[mx,mz,mr,mh,k]of HILL){const dx=x-mx,dz=z-mz;if(Math.abs(dx)>mr*1.3||Math.abs(dz)>mr*1.3)continue;const a=Math.atan2(dz,dx),q=Math.hypot(dx,dz)/(mr*(1+.16*Math.sin(a*3+k)+.09*Math.sin(a*5+k*2.3)+.05*Math.sin(a*9+k)));if(q>=1)continue;
-  let u=clamp((1-q)*1.7,0,1);u=u*u*(3-2*u);h+=mh*u*(1+.1*Math.sin(dx*.11+k)*Math.sin(dz*.09)+.22*(1-q)*Math.sin(a*2+k))}
+  let u=clamp((1-q)*2.5,0,1);u=u*u*(3-2*u);u*=1-.16*Math.abs(Math.sin(a*6+k*1.7))*(1-u);const n=Math.max(3,Math.round(mh/7)),t=u*n,fl=Math.floor(t),fr=clamp((t-fl-.3)/.4,0,1);u=u*.25+.75*(fl+fr*fr*(3-2*fr))/n;
+  h+=mh*u*(1+.1*Math.sin(dx*.11+k)*Math.sin(dz*.09)+.2*(1-q)*Math.sin(a*2+k))}
  return h}
 // 걸어서·로버로 오를 수 있는 돌산(사용자 2026-12-31): [x, z, 반지름, 높이, 모양]. 기지와 보급 상자에서 떨어진 곳에만 둔다
 const HILL=[[175,125,72,34,1.1],[-195,65,62,26,2.7],[-60,-225,82,40,4.2],[155,-175,56,22,.4],[-205,-195,66,30,5.3],[40,235,76,36,3.3],[275,-25,64,28,1.9],[-300,-70,70,38,6.1],[-120,250,58,24,2.2]];
@@ -458,6 +459,7 @@ const KEEP=[[9.6,2.4,3.5],[13,6,3],[13,11,3],[13,16,3],[-13,9,2.5],[9,-13,4],[60
  const mk=(n,d0,d1,s0,s1,p)=>{const l=[];while(l.length<n){const a=rnd()*6.283,d=d0+Math.pow(rnd(),p)*d1,x=Math.cos(a)*d,z=Math.sin(a)*d,s=s0+Math.pow(rnd(),2.6)*s1;if(KEEP.some(k=>Math.hypot(x-k[0],z-k[1])<k[2]+s))continue;if(Math.abs(x)<2.5&&z>0&&z<24)continue;
   l.push({x,z,s,a:rnd()*6.283,up:.22,f:.72+rnd()*.4,w:.75+rnd()*.5})}return l};
  const big=mk(170,13,280,.3,2.4,1.9),small=mk(900,9.5,120,.04,.2,1.4);
+ {let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647;for(const[mx,mz,mr]of HILL)for(let i=0;i<34;i++){const a=r()*6.283,d=mr*(.2+.85*r()),s=1.3+Math.pow(r(),2.2)*4.6;big.push({x:mx+Math.cos(a)*d,z:mz+Math.sin(a)*d,s,a:r()*6.283,up:.1,f:.75+r()*.55,w:.7+r()*.6})}}
  [0,1,2].forEach(k=>{const p=plane();put(shape(5,p),shape(1,p),big.filter((s,i)=>i%3===k),48,true)});put(shape(0,plane()),null,small,60,false);
  big.forEach(s=>{stones.push([s.x,s.z,s.s*1.75,.85]);if(s.s>.45)RB.push([s.x,s.z,s.s*.82*Math.max(1,(1+s.w)/2)])});small.forEach(s=>s.s>.09&&stones.push([s.x,s.z,s.s*2,.6]));
 })();
@@ -484,7 +486,10 @@ const tAO=aoMap(1024,AOS,(dot,rect,g)=>{
   col=mix(col,vec3(.60,.195,.092),smoothstep(.5,.75,m1.g+(m2.b-.5)*.3)*.55);
   col=mix(col,vec3(.19,.072,.036),smoothstep(.53,.72,1.-m1.b+(m2.r-.5)*.5)*.4*(1.-rip));
   if(uStorm>.01){float st=texture2D(tNoise,vec2(w.x*.035-uTime*.42,w.y*.13)).r*texture2D(tNoise,vec2(w.x*.011-uTime*.17,w.y*.05)).g;col=mix(col,vec3(.60,.235,.11),smoothstep(.2,.42,st)*.75*uStorm);}
-  {float sl=smoothstep(.93,.8,normalize(vWN).y+(m2.g-.5)*.08);if(sl>0.){float bd=texture2D(tNoise,vec2(.37,vW.y*.045+m1.r*.06)).r;col=mix(col,mix(vec3(.2,.07,.036),vec3(.47,.17,.085),bd)*(.7+.6*b.b),sl);gS*=1.-.6*sl;}}
+  {float ny=normalize(vWN).y,sl=max(smoothstep(.93,.8,ny+(m2.g-.5)*.08),smoothstep(10.5,15.,vW.y+(m2.r-.5)*5.));if(sl>0.){vec3 r1=texture2D(tNoise,w*.043+.11).rgb,r2=texture2D(tNoise,w*.19+vW.y*.07).rgb;
+   float yy=vW.y*.3+r1.r*1.1,lg=fract(yy),bd=mix(texture2D(tNoise,vec2(.37,floor(yy)*.0713)).r,texture2D(tNoise,vec2(.37,floor(yy+1.)*.0713)).r,smoothstep(.8,1.,lg));
+   vec3 rk=mix(vec3(.15,.055,.03),vec3(.5,.19,.095),smoothstep(.25,.75,bd))*(.84+.3*r2.g);rk*=.6+.4*smoothstep(0.,.22,lg);rk=mix(rk,vec3(.09,.035,.022),smoothstep(.7,.85,r2.b)*.3);
+   {float fl=smoothstep(.82,.97,ny),c1=abs(texture2D(tNoise,w*.057+.21).r-.5),c2=abs(texture2D(tNoise,w*.21+.5).g-.5);rk*=mix(1.,(.5+.5*smoothstep(0.,.03,c1))*(.72+.28*smoothstep(0.,.045,c2))*(.8+.45*r1.b),fl);rk=mix(rk,vec3(.44,.13,.055),fl*smoothstep(.55,.75,m2.b)*.3);}col=mix(col,rk,sl);gS*=mix(1.,.3,smoothstep(.96,.82,ny));gS=mix(gS,(r2.rg-.5)*.55+(r1.gb-.5)*.3,sl);}}
   vec2 q=w/${AOS}.+.5;gAO=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?texture2D(tAO,q).r:1.;
   diffuseColor.rgb*=col*mix(1.,gAO,.35)*(.82+.18*smoothstep(.1,.5,hgt));}`)
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(normalize(normalize(vWN)-vec3(gS.x,0.,gS.y)),0.)).xyz);')
@@ -831,13 +836,23 @@ const RVB=(()=>{const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,
   if(!g.userData.game)RV.wh.forEach(w=>{const c=w.clone();c.rotation.set(0,0,0);g.add(c)})};
 return game=>{const g=new THREE.Group(),Y0={value:0},
  // 실감그래픽(사용자 2027-01-01 "4" 전부): 붉은 먼지·흘러내린 얼룩·칠 벗겨짐(Decals/Weathering), 재질 차이(PBR), 밑과 틈의 그늘(AO), 리벳(요철), 밤에 켜지는 창과 등(Emissive)
- dusty=(g.userData.game=game,(c,r,m,e,k,o)=>mat(c,Object.assign({roughness:r,metalness:m,env:e},o||{}),s=>{s.uniforms.uY0=Y0;s.uniforms.uK={value:k};s.fragmentShader='uniform float uY0,uK;float gD;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  {vec3 q=texture2D(tNoise,vW.xz*.9+vW.y*.7).rgb,q2=texture2D(tNoise,vW.xy*3.1+vW.z*2.7).rgb;float h=vW.y-uY0,up=normalize(vWN).y;
-  gD=clamp(smoothstep(2.1,1.15,h+q.r*.7)*.8+smoothstep(.5,.95,up)*.5*(.4+q.g)+smoothstep(.5,.8,q.b)*.16,0.,.88)*uK;
-  diffuseColor.rgb*=1.-.22*smoothstep(.5,.78,texture2D(tNoise,vec2((vW.x+vW.z)*2.3,vW.y*.1)).g)*step(up,.5);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.1,.11),smoothstep(.8,.86,q2.r)*.55);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.17,.075)*(.8+.4*q.g),gD);diffuseColor.rgb*=.66+.34*smoothstep(.95,1.7,h);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,gD);')})),
- W=dusty(0xe6e3dc,.42,.12,.7,1),GY=dusty(0x8d9094,.5,.5,.6,1),DK=dusty(0x24262a,.6,.3,.3,.55),MS=dusty(0xb4b8bd,.32,.85,.9,.7),FE=dusty(0x2e3035,.7,.2,.2,.55,{side:THREE.DoubleSide}),DI=dusty(0xe6e3dc,.45,.12,.6,.6,{side:THREE.DoubleSide}),
+ dusty=(g.userData.game=game,(c,r,m,e,k,o,pn)=>{const mm=mat(c,Object.assign({roughness:r,metalness:m,env:e},o||{}),s=>{s.uniforms.uK={value:k};s.uniforms.uP={value:pn||0};
+  s.vertexShader='varying vec3 vO,vON;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;');
+  s.fragmentShader='varying vec3 vO,vON;uniform float uK,uP;float gD,gH;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  {vec3 an=abs(normalize(vON));vec2 pc=an.z>.6?vO.xy:an.x>.6?vO.zy:vO.xz,cs=vec2(.62,.57),pf=fract(pc/cs+.13),d=(.5-abs(pf-.5))*cs;
+  vec3 q=texture2D(tNoise,pc*.9+vO.z*.3).rgb,q2=texture2D(tNoise,pc*3.1).rgb,q3=texture2D(tNoise,pc*11.).rgb;float h=vO.y,up=normalize(vWN).y,side=step(an.y,.6);
+  float seam=(1.-smoothstep(.004,.013,min(d.x,d.y)))*uP,bolt=smoothstep(.024,.014,length(d-.05))*uP;
+  diffuseColor.rgb*=1.+uP*(texture2D(tNoise,floor(pc/cs+.13)*.137).r-.5)*.11;
+  diffuseColor.rgb*=1.-side*(.16*uP*smoothstep(.5,1.,pf.y)*q.g+.2*smoothstep(.5,.78,texture2D(tNoise,vec2(pc.x*2.3,pc.y*.1)).g));
+  diffuseColor.rgb*=1.-.12*smoothstep(.72,.8,texture2D(tNoise,vec2(pc.x*.5,pc.y*8.)).r)*smoothstep(2.5,1.4,h);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.1,.11),smoothstep(.8,.86,q2.r)*.5);
+  diffuseColor.rgb*=1.-.55*seam;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.31,.33),bolt*.6);
+  gD=clamp(smoothstep(2.1,1.15,h+q.r*.7)*.8+smoothstep(.5,.95,up)*.5*(.4+q.g)+smoothstep(.5,.8,q.b)*.16+seam*.25,0.,.88)*uK;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.47,.17,.075)*(.8+.4*q.g),gD);diffuseColor.rgb*=.66+.34*smoothstep(.95,1.7,h);
+  gH=-.004*seam+.003*bolt+.0008*(q3.r-.5)+.0012*(q2.g-.5)*gD;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,gD);')
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec3 bSx=dFdx(-vViewPosition),bSy=dFdy(-vViewPosition),bR1=cross(bSy,normal),bR2=cross(normal,bSx);float bDt=dot(bSx,bR1);vec3 bGr=sign(bDt)*(dFdx(gH)*bR1+dFdy(gH)*bR2);normal=normalize(abs(bDt)*normal-bGr);}`)});mm.extensions={derivatives:true};return mm}),
+ W=dusty(0xe6e3dc,.42,.12,.7,1,null,1),GY=dusty(0x8d9094,.5,.5,.6,1),DK=dusty(0x24262a,.6,.3,.3,.55),MS=dusty(0xb4b8bd,.32,.85,.9,.7),FE=dusty(0x2e3035,.7,.2,.2,.55,{side:THREE.DoubleSide}),DI=dusty(0xe6e3dc,.45,.12,.6,.6,{side:THREE.DoubleSide}),
  OR=dusty(0xd2561f,.5,.1,.4,.8),SO=solar(),BK=M(0x101114,.95,0,.05),RD=glow(0xff3b2a),AM=glow(0xffa53a),
  // 창: 낮에는 하늘이 비치는 유리, 밤에는 안쪽 불빛(따뜻한 실내등과 푸른 계기판)
  GL=(()=>{const c=document.createElement('canvas');c.width=128;c.height=64;const q=c.getContext('2d'),gr=q.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#ffcf8a');gr.addColorStop(.6,'#c9803a');gr.addColorStop(1,'#3a2414');q.fillStyle=gr;q.fillRect(0,0,128,64);q.fillStyle='#1a1410';q.fillRect(20,30,22,34);q.fillRect(84,30,22,34);q.beginPath();q.arc(31,26,9,0,7);q.arc(95,26,9,0,7);q.fill();q.fillStyle='#4fd8e8';q.fillRect(0,56,128,5);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
@@ -1205,7 +1220,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.36';
+const VER='Red Sand BETA 0.38';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
