@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {V,R,rr,clamp,lerp,ss,noise,H,N,initH,TEX,std,gray,terrain,water,wh,lcvp,obstacles,ships,merge,bx} from './world.js';
 import * as LD from './land.js';import {BX} from './land.js';import * as CO from './coast.js';
-import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip} from './soldier.js';import {A} from './audio.js';
+import {tank} from './tank.js';import {Post} from './post.js';import {FX} from './fx.js';import {Kit,Soldier,ik,gripT,fitGrip,GT} from './soldier.js';import {A} from './audio.js';
 import {Nav} from './nav.js';import {UI} from './ui.js';
 const $=i=>document.getElementById(i),Qs=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches||Qs.has('touch');
 const Q=touch?{hi:0,msaa:2,ao:0,sh:1024,pr:1.25}:{hi:1,msaa:4,ao:1,sh:2048,pr:1.5};if(Qs.get('q')==='low')Object.assign(Q,{hi:0,msaa:0,ao:0,sh:1024,pr:.6});if(Qs.get('pr'))Q.pr=+Qs.get('pr');
@@ -409,8 +409,13 @@ function light(){const P=G.pl;const c=V(P.x-13*Math.sin(P.yaw),P.y,P.z-13*Math.c
 function render(){const P=G.pl;post.render(scene,fx,cam,{T:G.t%10,ads:P.ads,hurt:clamp((70-P.hp)/70,0,1),sup:P.sup,exp_:G.exp||1.22,fl:0})}
 let last=0,fa=0,fn=0;function loop(n){requestAnimationFrame(loop);if(G.hold_)return;let dt=clamp((n-last)/1000,0,.05);last=n;if(G.ph==='pause'||document.hidden)return;if(G.ph==='play')step(dt);else if(G.ph==='menu'){G.t+=dt;U.uT.value=G.t;const z=boats.map(b=>b.z);boatsStep(dt);boats.forEach((b,i)=>b.z=z[i]);player(dt);for(const m of [...men,...foe])if(!m.gone&&!m.dead&&m.st!=='res'){if(m.st==='boat'){const b=m.boat;m.x=b.x+m.sx;m.z=b.z+m.sz_;m.y=b.y+.28}m.update(dt,cam,1)}fx.step(dt,cam);light()}else{G.t+=dt;U.uT.value=G.t;fx.step(dt,cam);amb(dt)}render();
   fa+=dt;fn++;if(fa>2.5&&G.ph==='play'){const f=fn/fa;if(f<34&&Q.pr>.6){Q.pr=Math.max(.6,Math.min(Q.pr,devicePixelRatio)*.8);if(Q.pr<.8)Q.ao=0;size()}fa=fn=0}}
+// 시험용: 손 뼈대가 총을 뚫는 마디 목록(양방향 광선). 손 모양을 고칠 때 쓴다
+function pen(r=.011){const rc=new THREE.Raycaster(),o=vm.o,out=[],one=(a,b)=>{const d=b.clone().sub(a),L=d.length();if(L<1e-4)return 0;d.normalize();rc.far=L;rc.set(a,d);if(rc.intersectObject(vm.gun,true).length)return 1;rc.set(b,d.clone().negate());return rc.intersectObject(vm.gun,true).length?1:0},wp=b=>V().setFromMatrixPosition(b.matrixWorld);vm.gun.updateMatrixWorld(true);vm.g.updateMatrixWorld(true);
+  // 살 두께 r 만큼 둘레 네 쪽으로 옮긴 선도 함께 본다
+  const hit=(a,b)=>{if(one(a,b))return 1;if(!r)return 0;const d=b.clone().sub(a).normalize(),u=d.clone().cross(Math.abs(d.y)<.9?V(0,1,0):V(1,0,0)).normalize(),w=d.clone().cross(u);for(const q of [u,w,u.clone().negate(),w.clone().negate()]){const e=q.clone().multiplyScalar(r);if(one(a.clone().add(e),b.clone().add(e)))return 1}return 0};
+  for(const s of ['R','L']){const h=wp(o.b[s+'_Hand']);for(let i=0;i<5;i++){const p=['','1','2'].map(j=>wp(o.b[s+'_Finger'+i+j])),tip=p[2].clone().add(p[2].clone().sub(p[1]).multiplyScalar(.8)),S=[[h,p[0]],[p[0],p[1]],[p[1],p[2]],[p[2],tip]];S.forEach((q,k)=>{if(hit(q[0],q[1]))out.push(s+i+'.'+k)})}if(hit(wp(o.b[s+'_Forearm']),h))out.push(s+'arm')}return out}
 // 화면에 보일 글의 재료
 const info=()=>({n:NAT,tot:TOT,gun:GUN,suf:G.stage===5?` (${mgs.filter(g=>g.k==='bk'&&g.g===0&&g.dead).length}/2)`:'',them:DE?'ally':'DE',ex:GB?[G.sm,canS(),canB()]:null,key:[G.sm,canS(),canB(),mgs.filter(g=>g.dead).length].join()});
-window.__g={G,NAT,lift,mount,unmount,step,render,begin,setup,bomb,reload,toss,smoke,cover,revive,stage,blk,chest,foes,alive,canS,canB,turn,PH,SAT,SEN,ruin,mkNav,get men(){return men},get foe(){return foe},get boats(){return boats},get cam(){return cam},get scene(){return scene},get vm(){return vm},get mgs(){return mgs},get nav(){return nav},get ren(){return ren},get nades(){return nades},cov,BX,V,H,size,Q,UI,A,CO,W,fx:()=>fx};
+window.__g={G,NAT,GT,pen,lift,mount,unmount,step,render,begin,setup,bomb,reload,toss,smoke,cover,revive,stage,blk,chest,foes,alive,canS,canB,turn,PH,SAT,SEN,ruin,mkNav,get men(){return men},get foe(){return foe},get boats(){return boats},get cam(){return cam},get scene(){return scene},get vm(){return vm},get mgs(){return mgs},get nav(){return nav},get ren(){return ren},get nades(){return nades},cov,BX,V,H,size,Q,UI,A,CO,W,fx:()=>fx};
 UI.init({G,begin,revive,reload,toss,smoke,cover,info,touch,A});
 load().catch(e=>{console.error(e);UI.fail(e)});
