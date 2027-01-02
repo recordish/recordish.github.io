@@ -1137,7 +1137,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.35';
+const VER='Red Sand BETA 0.36';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1305,15 +1305,20 @@ const GN_=(()=>{const r=new THREE.Group(),PI=Math.PI,M=(c,ro,m,e)=>L(c,{roughnes
   bx:(w,h,d,m,x,y,a,ry)=>{const o=box(w,h,d,m,x,y,-a,g);o.rotation.y=ry||0;return o},
   co:(q,a,y,w,m)=>{for(const x of[-1,1]){let o=add(new THREE.CylinderGeometry(q,q,.006,24),lit,x*w,y,-a,g);o.rotation.z=PI/2;o=add(new THREE.CylinderGeometry(q*.45,q*.45,.007,16),core,x*(w+.001),y,-a,g);o.rotation.z=PI/2;o=add(new THREE.TorusGeometry(q*1.12,q*.17,8,26),m,x*w,y,-a,g);o.rotation.y=PI/2}},
   tu:(pts,q,m)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(v=>new THREE.Vector3(v[2]||0,v[1],-v[0]))),40,q,8),m,0,0,0,g),
-  grip:m=>{const o=add(new THREE.TorusGeometry(.024,.0035,6,18),steel,0,-.052,-.018,g);o.rotation.y=PI/2;const t=new THREE.ExtrudeGeometry(new THREE.Shape([[-.03,-.03],[.0,-.03],[-.04,-.165],[-.085,-.155],[-.065,-.05]].map(q=>new THREE.Vector2(...q))),{depth:.024,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2});t.translate(0,0,-.012);t.rotateY(PI/2);add(t,m,0,0,0,g)}});
+  // 손 덮개(사용자 2027-01-02 "손가락이 안 보이게, 손이 총 속에 거의 들어가는 모습으로"): 손잡이 대신 통이 있고 팔이 그 안으로 들어간다
+  grip:m=>{const ax=new THREE.Vector3(0,.4,-.916).normalize(),S=new THREE.Group(),C=(q,a)=>{const o=new THREE.Mesh(q,a);S.add(o);return o};S.position.set(0,-.088,.07);S.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);g.add(S);
+   C(new THREE.LatheGeometry([[.052,-.088],[.064,-.09],[.068,-.082],[.067,-.05],[.062,.01],[.054,.05],[.04,.078],[.02,.092],[0,.096]].map(q=>new THREE.Vector2(...q)),28),m);C(new THREE.CylinderGeometry(.064,.064,.012,28),blk).position.y=-.08;
+   for(const[y,R0,t,a]of[[-.084,.0655,.006,steel],[-.03,.0665,.0035,dk],[-.018,.0655,.0035,dk]]){C(new THREE.TorusGeometry(R0,t,8,30),a).rotation.x=PI/2;S.children[S.children.length-1].position.y=y}
+   for(const x of[-1,1]){const o=C(new THREE.BoxGeometry(.006,.06,.012),lit);o.position.set(x*.0645,.005,0);o.rotation.z=x*.11}
+   const t=new THREE.ExtrudeGeometry(new THREE.Shape([[.07,-.02],[-.1,-.02],[-.09,-.06],[.03,-.07]].map(q=>new THREE.Vector2(...q))),{depth:.03,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2});t.translate(0,0,-.015);t.rotateY(PI/2);add(t,dk,0,0,0,g)}});
  const B=[k=>{k.grip(gr);k.pl([[-.1,-.03],[-.11,.03],[.0,.045],[.08,.03],[.08,-.025]],.054,dk);for(const q of[1,-1])k.pl([[.05,q*.01],[.09,q*.052],[.27,q*.036],[.31,q*.016],[.26,q*.022],[.11,q*.03]],.024,steel);for(let i=0;i<5;i++)k.ri(.019,.0045,i%2?gold:dk,.02+.018*i,.003);
    k.ba(.016,k.lit,0,.003,.105);k.cz(.02,.02,.06,k.lit,-.03,.03);k.ri(.022,.004,gold,-.03,.03);k.ri(.022,.004,gold,-.09,.03)},
   k=>{k.grip(gr);k.pl([[-.12,-.035],[-.12,.025],[-.04,.05],[.06,.04],[.06,-.03]],.05,dk);k.cz(.012,.009,.24,steel,.29,.004);for(let i=0;i<5;i++){const R0=.042-.0045*i;k.ri(R0,.0055,i%2?steel:gold,.09+.045*i,.004);k.ri(R0-.007,.0025,k.lit,.09+.045*i,.004)}
    k.cz(.0165,.013,.2,k.lit,.27,.004,0,8);for(const q of[-1,1])k.bx(.006,.006,.21,dk,q*.036,-.022,.17,q*.09);k.co(.024,-.03,.006,.027,steel);k.ba(.012,k.core,0,.004,.292)},
   k=>{k.grip(blk);k.pl([[-.18,-.045],[-.18,.04],[-.08,.055],[.05,.05],[.05,-.04],[-.05,-.045]],.07,dk);k.cz(.05,.05,.03,blk,.075,.004);k.bx(.074,.012,.09,k.lit,0,.02,-.06);k.bx(.03,.05,.09,blk,0,-.065,.07);k.tu([[-.13,.05,.02],[-.05,.085,.03],[.06,.05,.03]],.006,red)}];
- const hand=new THREE.Group(),ball=(x,y,z,a,b,d,m)=>{const o=add(new THREE.SphereGeometry(1,16,12),m,x,y,z,hand);o.scale.set(a,b,d)},u=new THREE.Vector3(-.3,.42,-.86).normalize();
- ball(.004,-.1,.085,.036,.052,.048,GL);for(let i=0;i<3;i++)ball(-.014,-.082-.027*i,.03+.01*i,.03,.0145,.024,GR);ball(-.026,-.048,.072,.012,.013,.032,GR);
- add(new THREE.CylinderGeometry(.046,.066,.42,18),GL,.075,-.2,.29,hand).quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u);add(new THREE.TorusGeometry(.049,.011,8,22),O,.026,-.13,.13,hand).quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),u);weld([hand],r);
+ // 팔: 소매만 보이고 끝은 덮개 속으로 들어간다
+ const hand=new THREE.Group(),u=new THREE.Vector3(-.12,.41,-.9).normalize(),P0=new THREE.Vector3(0,-.123,.151),arm=(r1,r0,a,b,m)=>{const o=add(new THREE.CylinderGeometry(r1,r0,b-a,22),m,P0.x-u.x*(a+b)/2,P0.y-u.y*(a+b)/2,P0.z-u.z*(a+b)/2,hand);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),u)},rg=(R0,t,a,m)=>add(new THREE.TorusGeometry(R0,t,8,26),m,P0.x-u.x*a,P0.y-u.y*a,P0.z-u.z*a,hand).quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),u);
+ arm(.055,.055,-.03,.03,GR);arm(.054,.074,.022,.46,GL);rg(.056,.008,.026,O);rg(.0575,.0045,.085,GL);rg(.061,.0045,.15,GL);weld([hand],r);
  const gs=B.map((f,i)=>{const o=new THREE.Group(),g=new THREE.Group(),lit=glow(GW[i].c,{fog:false}),core=glow(0xf4ffff,{fog:false});f(K(g,lit,core));weld([g],o);o.visible=false;r.add(o);return{o,lit,core,c0:lit.color.clone(),tip:new THREE.Vector3(0,.004,-GW[i].z)}});
  // 번개 갈래 총: 두 갈래 사이에서 튀는 번개(따로 두어 떨리게 한다)
  {const g=new THREE.Group(),k=K(g,gs[0].lit,gs[0].core),z=[];for(let i=0;i<9;i++)z.push([.1+i*.024,(i%2?1:-1)*.012*(1+i%3*.35),(i%3-1)*.006]);k.tu(z,.0035,k.core);k.tu(z.map(([a,y,x])=>[a+.008,-y*1.1,-x]),.0025,k.lit);gs[0].arc=new THREE.Group();gs[0].arc.position.y=.003;weld([g],gs[0].arc);gs[0].o.add(gs[0].arc)}
@@ -1358,7 +1363,7 @@ function gun(dt){const on=gunOn(),b=$('#fire');GF.forEach((o,i)=>o.visible=!S.gu
  if(sh){b.querySelector('.en').style.strokeDashoffset=276.5*(1-gE/100);b.classList.toggle('lo',gE<Math.max(21,GW[gI].e))}}
 // 기지 바닥에 떨어져 있는 총 셋(사용자 2026-12-30 "기지에 떨어져있고 주워서 쓸수있음"). 주운 것은 S.guns에 저장한다
 // 문 오른쪽 벽(뼈대 기둥 둘 사이)에 걸려 있다(사용자 2026-12-31 "총들은 벽에걸려있다"): 걸이판 셋, 주우면 판과 걸이만 남는다
-const GF=[.53,.62,.71].map((th,i)=>{const R=7.62,x=Math.sin(th)*R,z=Math.cos(th)*R,w=grp(x,z,th+Math.PI,1.52),g=new THREE.Group(),o=GN_.gs[i].o.clone();o.visible=true;o.rotation.y=Math.PI/2;o.position.set(.1,0,.07);o.scale.setScalar(1.2);g.add(o);w.add(g);
+const GF=[.53,.62,.71].map((th,i)=>{const R=7.62,x=Math.sin(th)*R,z=Math.cos(th)*R,w=grp(x,z,th+Math.PI,1.52),g=new THREE.Group(),o=GN_.gs[i].o.clone();o.visible=true;o.rotation.y=Math.PI/2;o.position.set(.1,.03,.095);o.scale.setScalar(1.2);g.add(o);w.add(g);
  add(rb(.66,.03,.5,.04),M.wh,0,-.09,.0,w).rotation.x=Math.PI/2;for(const q of[-.16,.1]){const c=cy(.012,.11,M.al,q,-.035,.06,w);c.rotation.x=Math.PI/2}add(new THREE.BoxGeometry(.4,.014,.012),glow(GW[i].c),0,-.31,.036,w);add(new THREE.BoxGeometry(.56,.04,.01),glow(GW[i].c,{transparent:true,opacity:.16,depthWrite:false}),0,-.31,.034,g);
  w.traverse(m=>{if(m.isMesh){m.castShadow=false;m.frustumCulled=true}});
  it(x,z,()=>S.guns[i]?null:[GW[i].n,'줍기'],()=>{S.guns[i]=1;S.gw=i;setGun(i);toast(GW[i].n);blip(700,.12,'triangle',.08);keep()},2.1);return g});
