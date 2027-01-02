@@ -27,6 +27,10 @@ await sim(90);ok('가까이 온 것도 돌아간다',(await A(3)).off);
 // 광선총: 죽지 않고 달아난다
 await me(60,0,-Math.PI/2);await only(4,true,{x:72,z:0,st:1,wt:99,hp:2.5});await p.evaluate(()=>{G.P.pitch=.12});await p.keyboard.down('Shift');await p.waitForFunction(()=>G.AL[4].st===3,null,{timeout:40000}).catch(()=>{});await p.keyboard.up('Shift');a=await A(4);ok('여러 번 맞으면 달아난다',a.st===3&&!a.off&&(await p.evaluate(()=>G.shot)).k==='alien',a);await p.waitForTimeout(500);await shot('alien_flee.png');await sim(3);{const d=(await A(4)).d;await sim(3);a=await A(4);ok('멀어진다',a.d>d+15,[d,a.d])}await sim(60);ok('달아나 사라진다',(await A(4)).off);
 {const q=await p.evaluate(()=>{const n=[];for(let i=0;i<200;i++){G.aSpawn(G.AL[3],false);n.push(Math.ceil(G.AL[3].hp))}return[...new Set(n)].sort()});ok('맞는 횟수가 그때그때 다르다',q.length>=8&&q[0]===1,q)}
+// 죽는 것은 0.1%뿐
+{const q=await p.evaluate(()=>{const R=Math.random,a=G.AL[3],N=3000;let f=0;const lim=[];G.aSpawn(a,false);for(let i=0;i<N;i++){Object.assign(a,{st:1,hp:.5,off:false,dead:0});G.aHurt(a,a.x,2,a.z,1);if(a.st===3)f++}
+ for(const v of[.0009,.0011]){Object.assign(a,{st:1,hp:.5,dead:0});Math.random=()=>v;G.aHurt(a,a.x,2,a.z,1);Math.random=R;lim.push(a.st)}G.S.kills=0;return{f:f/N,lim}});ok('0.1%만 죽고 나머지는 달아난다',q.f>.99&&q.lim.join()==='4,3',q)}
+await me(60,0,-Math.PI/2);await only(3,true,{x:70,z:0,st:1,wt:99,hp:.5});await p.evaluate(()=>{const R=Math.random,a=G.AL[3];Math.random=()=>.0005;G.aHurt(a,a.x,2,a.z,1);Math.random=R});await sim(1.2);await p.waitForTimeout(400);await shot('alien_die.png');ok('죽으면 쓰러진다',(await A(3)).st===4&&await p.evaluate(()=>G.S.kills)===1);await sim(4);ok('죽으면 사라진다',(await A(3)).off);
 // 기지 둘레
 await p.evaluate(()=>{Object.assign(G.P,{x:0,z:2,in:true});G.AL.forEach(a=>{G.aSpawn(a,true);a.wt=5})});{let m=1e9;for(let t=0;t<40;t++){await sim(1);m=Math.min(m,await p.evaluate(()=>Math.min(...G.AL.filter(a=>!a.off).map(a=>Math.hypot(a.x,a.z)),999)))}ok('기지 둘레에는 안 들어온다',m>22.9,m)}
 // 탐사차에 치이면 달아난다
