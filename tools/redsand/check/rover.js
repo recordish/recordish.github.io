@@ -30,6 +30,13 @@ await p.evaluate(()=>G.S.rv.c=40);await p.tap('#act');await p.waitForTimeout(500
 ok('저장됨',await p.evaluate(()=>{const s=JSON.parse(localStorage.redsand_v1);return Math.abs(s.rv.x-G.S.rv.x)<.1&&s.rv.c>39}));
 q=await p.evaluate(()=>[G.P.x,G.P.z]);await key(['KeyW'],800);w=await p.evaluate(()=>[G.P.x,G.P.z]);ok('내려서 걷는다',Math.hypot(q[0]-w[0],q[1]-w[1])>.3);
 await p.reload({waitUntil:'domcontentloaded'});await p.waitForTimeout(1200);q=await p.evaluate(()=>JSON.parse(localStorage.redsand_v1).rv);await p.tap('#bCont');await p.waitForTimeout(600);w=await st();ok('이어하면 그 자리에 있다',Math.abs(w.x-q.x)<.1&&w.in&&!w.rv,w);
+// 잃어버리지 않게: 멀리 두고 끄거나 탄 채 끄면 기지 옆으로, 밖에서는 어디 있는지 보인다
+await p.evaluate(()=>{Object.assign(G.S.rv,{x:300,z:200});G.keep();G.start(true)});w=await st();ok('멀리 두고 껐다 켜면 기지 옆에 있다',w.x===9&&w.z===-13,w);
+await p.evaluate(()=>{Object.assign(G.S.rv,{x:30,z:-30});G.RI.act();G.keep();G.start(true)});w=await st();ok('탄 채 껐다 켜도 기지 옆에 있다',w.x===9&&w.z===-13&&!w.rv,w);
+{const M=()=>p.evaluate(()=>{const d=[...document.querySelectorAll('.mk')].find(d=>/탐사차/.test(d.textContent)),r=d&&d.getBoundingClientRect();return d&&d.style.display==='block'?{t:d.textContent,l:r.left,r:r.right}:null});
+ await p.evaluate(()=>{G.S.t=10;Object.assign(G.S.rv,{x:45,z:-45});Object.assign(G.P,{x:20,z:-20,yaw:-Math.PI/4,pitch:0,in:false})});await p.waitForTimeout(700);w=await M();ok('탐사차 쪽에 거리가 뜬다',w&&/^탐사차 \d+m$/.test(w.t),w);await shot('rover_8mark.png');
+ await p.evaluate(()=>{G.P.yaw=Math.PI*.75});await p.waitForFunction(()=>[...document.querySelectorAll('.mk')].some(d=>/[◀▶]/.test(d.textContent)),null,{timeout:9000}).catch(()=>{});w=await M();ok('등지면 화면 가장자리에 화살표',w&&/[◀▶]/.test(w.t)&&w.l>=0&&w.r<=390,w);await shot('rover_9edge.png');
+ await p.evaluate(()=>{Object.assign(G.P,{x:0,z:0,in:true})});await p.waitForTimeout(500);ok('기지 안에서는 안 뜬다',!await M())}
 // 옛 저장(rv 없음)
 await p.evaluate(()=>{const s=JSON.parse(localStorage.redsand_v1);delete s.rv;localStorage.redsand_v1=JSON.stringify(s);G.start(true)});w=await st();ok('옛 저장도 열린다',w.x===9&&w.z===-13&&w.c===100);
 // 밤: 탄 채로 쓰러지면 침대에서 깨고 충전된다
