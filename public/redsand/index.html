@@ -1137,7 +1137,7 @@ function full(){wantFS=true;const d=document.documentElement,f=d.requestFullscre
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsLost=Date.now()});addEventListener('blur',()=>away=Date.now());document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now()});
 // 마우스는 Esc로 일부러 나온 것일 수 있어, 다른 창에 다녀오며 풀린 때만 다시 연다
 document.addEventListener('pointerup',e=>{if(playing&&wantFS&&(e.pointerType!=='mouse'||Math.abs(fsLost-away)<1500))full()},true);
-const VER='Red Sand BETA 0.37';
+const VER='Red Sand BETA 0.38';
 // 설정은 첫 화면과 게임 중(오른쪽 위) 어디서나 화면 전체로 연다. 게임 중에 열면 시간이 멈춘다
 const setX=()=>{if(playing)mClose();else $('#mSet').style.display='none'};$('#gear2').innerHTML=$('#gear').innerHTML;
 $('#gear').onclick=()=>$('#mSet').style.display='flex';$('#gear2').onclick=()=>mOpen('#mSet');$('#bSetX').onclick=setX;
@@ -1262,7 +1262,8 @@ function aFlesh(n){const mi=Math.random()<.5?-1:1,j=(v,q)=>v+aR(-q,q),C=(l,q,w)=
  T=[C([[-.02,1.72,0,.40],[.09,2.15,-.03,.46],[-.05,2.62,.02,.46],[.04,3.02,-.03,.40],[.12,3.24,-.02,.29]],.055,.06)];
  for(let i=0,k=2+Math.floor(Math.random()*3),w=mi;i<k;i++){if(Math.random()<.68)w=-w;const a=w*aR(.5,2.3),y=1.68+(i+aR(0,1))*1.4/k,o=aR(.28,.44);T.push([[Math.sin(a)*o,y,Math.cos(a)*o*.6,aR(.15,.27)],[0,y-.05,0,.36]])}
  const G=(n>3?[[[-.26,1.48,.14,.20],[-.42,.96,.27,.125],[-.36,.42,.23,.09],[-.46,.04,.32,.10]],[[.28,1.46,.14,.19],[.40,.98,.24,.105],[.49,.45,.30,.08],[.47,.04,.35,.09]],[[.22,1.48,-.20,.20],[.27,.9,-.34,.14],[.20,.06,-.30,.12]],[[-.24,1.5,-.20,.17],[-.20,.92,-.36,.10],[-.27,.05,-.36,.085]]]
-  :[[[-.28,1.48,.10,.21],[-.50,.98,.22,.13],[-.43,.42,.19,.10],[-.54,.04,.27,.11]],[[.28,1.46,.08,.20],[.47,1.0,.16,.115],[.56,.45,.22,.088],[.53,.04,.27,.098]],[[.03,1.46,-.14,.22],[-.03,.9,-.24,.15],[.06,.06,-.16,.13]]]).map(l=>C(l,.045,.13)),ph=Math.random()*6,
+  // 셋일 때(사용자 2027-01-02 "양쪽2개에 가운데1개보조가 아니고 약간 틀어서 3개다 쓰는것으로"): 둘레에 120도씩 놓고 살짝 튼다. 굵기도 비슷해 셋이 똑같이 받친다
+  :(tw=>[-60,60,180].map(d=>{const a=(d+tw)*Math.PI/180,x=Math.sin(a),z=Math.cos(a);return[[x*.25,1.48,z*.21,.21],[x*.50,.98,z*.42,.128],[x*.46,.42,z*.40,.098],[x*.55,.04,z*.50,.108]]}))(aR(13,24))).map(l=>C(l,.045,.13)),ph=Math.random()*6,
   cone=(x,y,z,a,b)=>{const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],t=clamp(((x-a[0])*u+(y-a[1])*v+(z-a[2])*w)/(u*u+v*v+w*w),0,1);return Math.hypot(x-a[0]-u*t,y-a[1]-v*t,z-a[2]-w*t)-a[3]-(b[3]-a[3])*t},
   sm=(a,b,k)=>{const q=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-q*q*k*.25},ch=(c,x,y,z,k)=>{let d=9;for(let i=0;i+1<c.length;i++)d=sm(d,cone(x,y,z,c[i],c[i+1]),k);return d},
   D=(x,y,z)=>{let d=9;if(y>.9)for(const c of T)d=sm(d,ch(c,x,y,z,.12),.3);if(y<2.1)for(const c of G)d=sm(d,ch(c,x,y,z,.08),.2);return d+.022*Math.sin(x*7.1+y*3.3+ph)*Math.sin(y*5.7-z*4+ph)*Math.sin(z*6.3+x*2.1+2)*Math.min(1,y)};
@@ -1309,9 +1310,9 @@ function aliens(dt){if(aWhen&&S.t>=aWhen&&!P.in&&!P.rv){aWhen=0;AL.slice().sort(
   const f=Math.min(1,a.dead/.9),fall=f*f,sink=a.dead>1.8?(a.dead-1.8)*1.1*s:0,mid=1.93,go=Math.min(1,(a.v+Math.abs(a.tw||0)*.4*s)/(.9*Math.sqrt(s))),w2=a.ph*6.283*a.f.F.length,tm=U.uTime.value;
   a.b.position.set(a.x,a.gy+s*(mid*(1-fall)+.42*fall+((.028*Math.cos(w2)-.05)*go+.008*Math.sin(tm*1.1+a.i))*(1-fall))-sink,a.z);a.b.rotation.set(.045*go+Math.sin(a.lu*3.14)*.25-a.hit*.5,a.y,.03*Math.sin(a.ph*6.283)*go+fall*1.45);a.b.material.emissive.setHex(0x2affc4);a.b.material.emissiveIntensity=a.fl*a.fl*.55;a.b.updateMatrixWorld();
   const c=Math.cos(a.y),n=Math.sin(a.y);let gs=0;
-  const nL=a.f.F.length,wb=a.b.material.wb;let sx=0;a.f.F.forEach(([fx,fz],k)=>{const t=(a.ph+(nL>3?[0,.5,.25,.75][k]:k/3))%1,sw=t>DUTY,u=sw?(t-DUTY)/(1-DUTY):t/DUTY,e=u*u*u*(u*(u*6-15)+10),off=(sw?-1+2*e:1-2*u)*STR*go,up=sw?Math.pow(Math.sin(u*Math.PI),1.4)*.2*go:0,z=fz+off,gh=H(a.x+(fx*c+z*n)*s,a.z+(-fx*n+z*c)*s);gs+=gh;if(!sw)sx+=fx;a.b.material.lg[k].set(0,((gh-a.gy)/s+up+.05*go)*(1-fall),off)});
+  const nL=a.f.F.length,wb=a.b.material.wb;let sx=0,sz=0;a.f.F.forEach(([fx,fz],k)=>{const t=(a.ph+(nL>3?[0,.5,.25,.75][k]:k/3))%1,sw=t>DUTY,u=sw?(t-DUTY)/(1-DUTY):t/DUTY,e=u*u*u*(u*(u*6-15)+10),off=(sw?-1+2*e:1-2*u)*STR*go,up=sw?Math.pow(Math.sin(u*Math.PI),1.4)*.2*go:0,z=fz+off,gh=H(a.x+(fx*c+z*n)*s,a.z+(-fx*n+z*c)*s);gs+=gh;const ou=sw?.07*Math.sin(u*Math.PI)*go/Math.hypot(fx,fz):0;if(!sw){sx+=fx;sz+=fz}a.b.material.lg[k].set(fx*ou,((gh-a.gy)/s+up+.05*go)*(1-fall),off)});
   // 몸통은 딛고 있는 다리 쪽으로 기울고, 서고 돌 때 윗몸이 늦게 따라온다
-  {const ax=clamp(sx*.16*go-(a.tw||0)*.10,-.2,.2)+.02*Math.sin(tm*.8+a.i*2),az=clamp(((a.v0===undefined?a.v:a.v0)-a.v)/Math.max(dt,.001)*.03,-.14,.14)-.03*go+.02*Math.sin(tm*.63+a.i),k=Math.min(.033,dt);a.v0=a.v;a.wx=(a.wx||0)+((ax-wb.x)*26-(a.wx||0)*5.2)*k;a.wz=(a.wz||0)+((az-wb.y)*26-(a.wz||0)*5.2)*k;wb.set(clamp(wb.x+a.wx*k,-.3,.3),clamp(wb.y+a.wz*k,-.3,.3),.018*Math.sin(tm*1.3+a.i*1.7))}
+  {const ax=clamp(sx*.16*go-(a.tw||0)*.10,-.2,.2)+.02*Math.sin(tm*.8+a.i*2),az=clamp(((a.v0===undefined?a.v:a.v0)-a.v)/Math.max(dt,.001)*.03,-.14,.14)+clamp(sz*.10*go,-.07,.07)-.02*go+.02*Math.sin(tm*.63+a.i),k=Math.min(.033,dt);a.v0=a.v;a.wx=(a.wx||0)+((ax-wb.x)*26-(a.wx||0)*5.2)*k;a.wz=(a.wz||0)+((az-wb.y)*26-(a.wz||0)*5.2)*k;wb.set(clamp(wb.x+a.wx*k,-.3,.3),clamp(wb.y+a.wz*k,-.3,.3),.018*Math.sin(tm*1.3+a.i*1.7))}
   a.gy+=(gs/nL-a.gy)*Math.min(1,dt*6)}
  for(let i=0;i<90;i++)if(aDu.l[i]>0){aDu.l[i]-=dt;const v=aDu.v[i];v.y-=2.6*dt;for(let j=0;j<3;j++)aDu.p[i*3+j]+=v.getComponent(j)*dt;if(aDu.l[i]<=0)aDu.p[i*3+1]=-999}aDu.o.geometry.attributes.position.needsUpdate=true}
 
