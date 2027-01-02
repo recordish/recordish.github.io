@@ -1,7 +1,7 @@
 {
   "appId": "com.recordish.app",
   "appName": "Recordish",
-  "webDir": "dist",
+  "webDir": "dist-app",
   "android": {
     "allowMixedContent": false
   },

@@ -148,5 +148,5 @@ Recordish는 간단한 메모 앱입니다.
 ## 6. 다음 버전 올리기
 
 1. `android/app/build.gradle` 의 `versionCode` 를 1 올리고(`2`, `3`, …) `versionName` 도 바꿈
-2. `npm run build && npx cap sync android` 후 `android/` 에서 `./gradlew bundleRelease` (서명 정보는 환경변수, README 참고)
+2. `npm run build:app && npx cap sync android` 후 `android/` 에서 `./gradlew bundleRelease` (서명 정보는 환경변수, README 참고)
 3. 사이트 내용만 바뀐 경우에는 **앱을 다시 올릴 필요가 없습니다** (앱이 사이트를 그대로 띄우기 때문)

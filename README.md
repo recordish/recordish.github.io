@@ -116,7 +116,7 @@ React + Vite로 만든 메모 웹 앱입니다. Google 계정으로 로그인하
 
 **빌드 (AAB / APK)**
 ```bash
-npm run build && npx cap sync android
+npm run build:app && npx cap sync android
 cd android
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 # 서명 정보는 환경변수로만 (저장소에 적지 않음)
